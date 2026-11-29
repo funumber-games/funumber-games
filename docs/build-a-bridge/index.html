@@ -67,20 +67,24 @@
             <button type="button" class="voice-button" id="voiceButton" aria-label="Replay the instruction">🔊 Hear again</button>
         </section>
 
-        <div class="scene" id="scene" aria-label="A rabbit waiting beside a creek with measuring blocks and wooden planks">
-            <img class="scene-background layout-background" id="sceneBackground" src="build-a-bridge-layout-white-rabbit.png" alt="A white rabbit beside a creek between two grassy banks with a wooden work area below.">
-            <button type="button" class="next-button hidden" id="nextButton">Next Crossing →</button>
+        <div class="bridge-stage">
+            <div class="river-view">
+                <div class="scene" id="scene" aria-label="A rabbit waiting beside a creek with measuring blocks and wooden planks">
+                    <img class="scene-background layout-background" id="sceneBackground" src="build-a-bridge-layout-white-rabbit.png" alt="A white rabbit beside a creek between two grassy banks with a wooden work area below.">
+                    <button type="button" class="next-button hidden" id="nextButton">Next Crossing →</button>
 
-            <div class="measure-track" id="measureTrack" aria-label="Creek measuring line">
-                <span class="end-mark start-mark" aria-hidden="true"></span>
-                <div class="guide-slots" id="guideSlots" aria-hidden="true"></div>
-                <div class="placed-blocks" id="placedBlocks"></div>
-                <span class="end-mark finish-mark" aria-hidden="true"></span>
+                    <div class="measure-track" id="measureTrack" aria-label="Creek measuring line">
+                        <span class="end-mark start-mark" aria-hidden="true"></span>
+                        <div class="guide-slots" id="guideSlots" aria-hidden="true"></div>
+                        <div class="placed-blocks" id="placedBlocks"></div>
+                        <span class="end-mark finish-mark" aria-hidden="true"></span>
+                    </div>
+
+                    <img class="rabbit-cover" id="rabbitCover" src="build-a-bridge-crossing.png" alt="" aria-hidden="true">
+                    <div class="bridge-plank hidden" id="bridgePlank" aria-hidden="true"></div>
+                    <canvas class="rabbit-canvas" id="rabbitCanvas" role="img" aria-label="White rabbit waiting beside the creek and running across the bridge"></canvas>
+                </div>
             </div>
-
-            <img class="rabbit-cover" id="rabbitCover" src="build-a-bridge-crossing.png" alt="" aria-hidden="true">
-            <div class="bridge-plank hidden" id="bridgePlank" aria-hidden="true"></div>
-            <canvas class="rabbit-canvas" id="rabbitCanvas" role="img" aria-label="White rabbit waiting beside the creek and running across the bridge"></canvas>
 
             <div class="workbench" id="workbench">
                 <section class="block-supply" aria-labelledby="blockSupplyTitle">

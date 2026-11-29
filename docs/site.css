@@ -244,7 +244,7 @@ body.site-page {
 .home-page .game-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .home-page .game-list-card { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 9px; min-height: 66px; padding: 9px 11px; border-radius: 17px; }
 .home-page .game-list-icon { width: 40px; font-size: 22px; }
-.home-page .game-list-copy h3 { font-size: clamp(14px, 1.45vw, 19px); line-height: 1.1; }
+.home-page .game-list-copy h3 { font-size: clamp(18px, 1.65vw, 24px); line-height: 1.15; }
 .home-page .home-bottom { width: min(1120px, calc(100% - 40px)); margin: 12px auto 8px; padding: 13px 20px; border-radius: 18px; }
 .home-page .home-bottom p { font-size: 18px; }
 @media (max-width: 760px) {
@@ -259,7 +259,7 @@ body.site-page {
     .home-page .game-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .home-page .game-list-card { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 55px; gap: 7px; padding: 7px; }
     .home-page .game-list-icon { width: 32px; font-size: 18px; }
-    .home-page .game-list-copy h3 { font-size: clamp(12px, 2.6vw, 16px); }
+    .home-page .game-list-copy h3 { font-size: clamp(16px, 3vw, 20px); }
     .home-page .home-bottom { display: flex; width: min(calc(100% - 28px), 640px); flex-direction: row; gap: 10px; margin-top: 9px; padding: 10px; }
     .home-page .home-bottom p { font-size: 14px; }
 }
@@ -275,7 +275,7 @@ body.site-page {
     .home-page .game-list { gap: 6px; }
     .home-page .game-list-card { grid-template-columns: 27px minmax(0, 1fr) auto; min-height: 49px; gap: 5px; padding: 6px; border-radius: 12px; }
     .home-page .game-list-icon { width: 26px; border-radius: 9px; font-size: 15px; }
-    .home-page .game-list-copy h3 { font-size: 11px; }
+    .home-page .game-list-copy h3 { font-size: 15px; }
 }
 @media (max-width: 340px) {
     .home-page .game-list { grid-template-columns: 1fr; }
@@ -308,4 +308,37 @@ body.site-page {
     .home-page .skills-heading .eyebrow { margin-bottom:3px; }
     .home-page .skills-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
     .home-page .skills-list li { min-height:34px; padding:6px; font-size:10px; }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+    .global-header .main-nav:has(> button) {
+        flex: 0 0 auto;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .global-header .main-nav:has(> button) > :is(a, button) {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 5px 12px;
+        border: 1px solid #ffffff59;
+        border-radius: 999px;
+        background: #ffffff1f;
+        box-shadow: none;
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 900;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .global-header .main-nav:has(> button) > :is(a, button):hover {
+        background: #ffffff38;
+        transform: none;
+    }
 }

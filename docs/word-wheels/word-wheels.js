@@ -1,6 +1,6 @@
 (() => {
     const rules = globalThis.WordWheelsRules;
-    const { ALPHABET, WORDS, REQUIRED_MATCHES, TOTAL_ROUNDS, DIFFICULTIES } = rules;
+    const { ALPHABET, WORDS, REQUIRED_MATCHES, DIFFICULTIES } = rules;
     const belts = [...document.querySelectorAll(".roller-belt")];
     const modePanel = document.getElementById("modePanel");
     const gamePanel = document.getElementById("gamePanel");
@@ -613,6 +613,12 @@
         if (selected) selected.checked = true;
         backToDifficulty();
     }
+
+    const scores = document.getElementById("roundScores");
+    const compactLayout = window.matchMedia("(max-width: 760px), (orientation: landscape) and (max-height: 550px)");
+    const setScoreLayout = () => { scores.open = !compactLayout.matches; };
+    setScoreLayout();
+    compactLayout.addEventListener?.("change", setScoreLayout);
 
     belts.forEach(clearBelt);
     letterBoard.addEventListener("pointerdown", beginDrag);

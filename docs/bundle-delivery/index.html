@@ -48,27 +48,28 @@
             <span class="status-pill">Packed <strong id="packedValue">0</strong></span>
         </div>
 
-        <div class="bundle-scene" id="bundleScene">
-            <img src="stationery-store.png" alt="A stationery shop with two wooden supply trays and a lined delivery basket">
+        <div class="bundle-layout">
+            <div class="bundle-scene" id="bundleScene">
+                <img src="stationery-store.png" alt="A stationery shop with two wooden supply trays and a lined delivery basket">
 
-            <section class="order-card" aria-live="polite">
-                <span class="order-number" id="orderNumber">34</span>
-                <span class="order-breakdown" id="orderBreakdown">3 tens + 4 ones</span>
-            </section>
+                <section class="order-card" aria-live="polite">
+                    <span class="order-number" id="orderNumber">34</span>
+                    <span class="order-breakdown" id="orderBreakdown">3 tens + 4 ones</span>
+                </section>
 
-            <div class="supply-layer bundle-supply" id="bundleSupply" aria-label="Bundles of ten available"></div>
-            <div class="supply-layer stick-supply" id="stickSupply" aria-label="Loose pencils available"></div>
+                <div class="supply-layer bundle-supply" id="bundleSupply" aria-label="Bundles of ten available"></div>
+                <div class="supply-layer stick-supply" id="stickSupply" aria-label="Loose pencils available"></div>
 
-            <section class="crate-zone tens-zone" aria-label="Tens compartment">
-                <div class="packed-grid bundle-grid" id="packedBundles"></div>
-            </section>
-            <section class="crate-zone ones-zone" aria-label="Ones compartment">
-                <div class="packed-grid stick-grid" id="packedSticks"></div>
-            </section>
-            <span class="crate-label tens-label">Tens <b id="tensCount">0</b></span>
-            <span class="crate-label ones-label">Ones <b id="onesCount">0</b></span>
-            <div class="hop-layer" id="hopLayer" aria-hidden="true"></div>
-
+                <section class="crate-zone tens-zone" aria-label="Tens compartment">
+                    <div class="packed-grid bundle-grid" id="packedBundles"></div>
+                </section>
+                <section class="crate-zone ones-zone" aria-label="Ones compartment">
+                    <div class="packed-grid stick-grid" id="packedSticks"></div>
+                </section>
+                <button class="crate-label tens-label" id="returnBundleButton" type="button" aria-label="Return one bundle of ten" disabled><span>Tens <b id="tensCount">0</b></span></button>
+                <button class="crate-label ones-label" id="returnPencilButton" type="button" aria-label="Return one loose pencil" disabled><span>Ones <b id="onesCount">0</b></span></button>
+                <div class="hop-layer" id="hopLayer" aria-hidden="true"></div>
+            </div>
             <div class="game-controls">
                 <div class="control-row">
                     <button type="button" class="speaker-button" id="speakerButton">🔊 Hear again</button>

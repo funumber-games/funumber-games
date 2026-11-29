@@ -12,6 +12,8 @@
     const orderNumber = $("#orderNumber");
     const orderBreakdown = $("#orderBreakdown");
     const promptText = $("#promptText");
+    const returnBundleButton = $("#returnBundleButton");
+    const returnPencilButton = $("#returnPencilButton");
     const deliverButton = $("#deliverButton");
     const demoOverlay = $("#demoOverlay");
     const speech = window.speechSynthesis;
@@ -139,8 +141,11 @@
         $("#packedValue").textContent = logic.packedValue(state.bundles, state.loose);
         $("#tensCount").textContent = state.bundles;
         $("#onesCount").textContent = state.loose;
+        returnBundleButton.disabled = state.bundles === 0 || state.delivered;
+        returnPencilButton.disabled = state.loose === 0 || state.delivered;
         orderNumber.textContent = state.order;
-        orderBreakdown.textContent = `${digits.tens} tens + ${digits.ones} ones`;
+        orderBreakdown.hidden = state.mode === "difficult";
+        orderBreakdown.textContent = orderBreakdown.hidden ? "" : `${digits.tens} tens + ${digits.ones} ones`;
         deliverButton.classList.toggle("ready", !state.delivered && logic.validatePacking(state.order, state.bundles, state.loose));
     }
 
@@ -237,6 +242,9 @@
         }
         showPackingStatus();
     }
+
+    returnBundleButton.addEventListener("click", () => returnItem("bundle"));
+    returnPencilButton.addEventListener("click", () => returnItem("stick"));
 
     function returnItem(kind) {
         if (state.busy || state.delivered) return;

@@ -158,7 +158,9 @@
     function updateUnitSize() {
         const trackWidth = elements.measureTrack.getBoundingClientRect().width;
         if (!trackWidth) return;
-        elements.scene.style.setProperty("--unit-size", `${trackWidth / state.gap}px`);
+        const unitSize = `${trackWidth / state.gap}px`;
+        elements.scene.style.setProperty("--unit-size", unitSize);
+        elements.workbench.style.setProperty("--unit-size", unitSize);
     }
 
     function renderGuides() {

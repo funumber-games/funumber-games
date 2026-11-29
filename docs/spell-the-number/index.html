@@ -9,7 +9,8 @@
     <style>
         :root { font-family:"Trebuchet MS","Segoe UI",sans-serif; --navy:#073b4c; --gold:#ffd166; --coral:#ff7058; }
         * { box-sizing:border-box; }
-        body { min-height:100vh; min-height:100dvh; margin:0; color:#fff; background:linear-gradient(135deg,#063a4d,#0a8791 65%,#8a9b69); }
+        body { min-height:100vh; margin:0; color:#fff; background:linear-gradient(135deg,#063a4d,#0a8791 65%,#8a9b69); }
+        @supports (min-height: 100dvh) { body { min-height: 100dvh; } }
         button,a { font:inherit; }
         button { touch-action:manipulation; }
         .hidden { display:none !important; }
@@ -39,40 +40,60 @@
         .primary { background:linear-gradient(135deg,#ff745a,#f34e67); }
         .secondary { background:linear-gradient(135deg,#1bc7b7,#138eaa); }
         .game-panel { position:relative; }
-        .circus { position:relative; width:min(1100px,100%,calc(100dvh + 300px)); aspect-ratio:16/9; margin:auto; overflow:hidden; border:6px solid #f5c14d; border-radius:22px; background:#5c1025; box-shadow:0 12px 0 #793315,0 22px 48px rgba(0,0,0,.36); user-select:none; }
+        .circus { position:relative; container-type:inline-size; width:min(1100px,100%,calc((100dvh - 205px) * 16 / 9)); aspect-ratio:16/9; margin:auto; overflow:hidden; border:6px solid #f5c14d; border-radius:22px; background:#5c1025; box-shadow:0 12px 0 #793315,0 22px 48px rgba(0,0,0,.36); user-select:none; }
         .circus-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-        .live-status { position:absolute; z-index:7; top:1.2%; left:23.3%; display:flex; width:53.5%; align-items:center; justify-content:space-between; }
-        .status-card { display:grid; min-height:clamp(25px,4.4vw,48px); place-items:center; border:0; border-radius:999px; background:#fff7dc; box-shadow:none; color:#0b2f61; font-size:clamp(9px,1.8vw,20px); font-weight:1000; }
-        .live-status .status-card { width:29%; }
-        .hearts { color:#ef3c7c; letter-spacing:.05em; }
+        .live-status { display:flex; align-items:center; justify-content:center; gap:8px; margin:0 auto 6px; white-space:nowrap; }
+        .status-card { display:inline-flex; min-height:28px; align-items:center; justify-content:center; padding:3px 11px; border-radius:999px; background:#fff7dc; color:#0b2f61; font-size:clamp(13px,1.55vw,18px); font-weight:1000; white-space:nowrap; }
+        .hearts { color:#c42a63; letter-spacing:.06em; }
+        .stage-display { position:absolute; inset:0; pointer-events:none; }
     /* The yellow marquee is part of the background artwork; this layer adds only its number. */
     .number-marquee { position:absolute; z-index:8; top:8%; left:40%; display:grid; width:20%; height:16.5%; place-items:center; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:#0b2f61; font-size:clamp(34px,6vw,78px); font-weight:1000; line-height:1; overflow:visible; pointer-events:none; }
         .word-slots { position:absolute; z-index:6; top:25.2%; left:22%; display:flex; width:56%; height:14%; align-items:center; justify-content:center; gap:clamp(2px,.35vw,6px); padding:0 1%; border-radius:12px; background:rgba(116,21,41,.8); }
+        /*noinspection CssUnusedSymbol */
         .word-gap { width:clamp(7px,1.1vw,18px); flex:0 0 auto; }
-        .letter-slot { display:grid; min-width:0; max-width:54px; height:76%; flex:1 1 0; place-items:center; border:2px solid #7b8796; border-radius:13%; background:linear-gradient(#fffdf5,#f6ead4); box-shadow:inset 0 -3px 0 #d9c4a5,0 3px 0 rgba(55,30,20,.5); color:#0b2f61; font-size:clamp(13px,3vw,35px); font-weight:1000; }
+        /*noinspection CssUnusedSymbol */
+        .letter-slot { display:grid; min-width:0; max-width:54px; height:76%; flex:1 1 0; place-items:center; border:2px solid #7b8796; border-radius:13%; background:linear-gradient(#fffdf5,#f6ead4); box-shadow:inset 0 -3px 0 #d9c4a5,0 3px 0 rgba(55,30,20,.5); color:#0b2f61; font-size:clamp(10px,3.7cqw,35px); font-weight:1000; line-height:1; padding:0; }
+        /*noinspection CssUnusedSymbol */
         .letter-slot.active { border-color:#2ecf8e; box-shadow:0 0 0 4px rgba(46,207,142,.38),inset 0 -3px #d9c4a5; }
+        /*noinspection CssUnusedSymbol */
         .letter-slot.wrong { animation:shake .38s ease; border-color:#f34e67; }
+        /*noinspection CssUnusedSymbol */
         .circus.mistake-flash { animation:mistakeFlash .42s ease; }
+        /*noinspection CssUnusedSymbol */
         .letter-hit { position:absolute; z-index:7; width:9.5%; height:15%; padding:0; border:0; border-radius:16px; background:transparent; cursor:pointer; }
+        /*noinspection CssUnusedSymbol */
         .letter-hit:focus-visible { outline:4px solid #63f5e1; outline-offset:-5px; background:rgba(99,245,225,.12); }
+        /*noinspection CssUnusedSymbol */
         .letter-hit.correct { animation:bounce .45s ease; }
+        /*noinspection CssUnusedSymbol */
         .letter-mask { position:absolute; z-index:8; display:none; width:9.2%; height:8.2%; transform:translateX(-50%); border:2px solid #d98c23; border-radius:12px; background:linear-gradient(#fffdf0,#ffe8ad); box-shadow:0 4px 0 #8f431e,0 7px 12px rgba(0,0,0,.2); pointer-events:none; }
-        .word-choice { position:absolute; z-index:10; display:block; transform:translateX(-50%); padding:0; border:0; border-radius:14px; background:transparent; color:transparent; cursor:pointer; }
-        .word-choice:hover,.word-choice:focus-visible { outline:4px solid #63f5e1; outline-offset:2px; background:rgba(99,245,225,.12); }
-        .word-choice.correct { outline:5px solid #43e59d; background:rgba(67,229,157,.18); animation:wordBounce .55s ease; }
-        .word-choice.wrong { outline:5px solid #ff6578; background:rgba(255,101,120,.2); animation:wordShake .38s ease; }
-        .word-choice.hint-pulse { outline:6px solid #fff25f; background:rgba(255,242,95,.28); animation:hintPulse .85s ease-in-out infinite alternate; }
+        /*noinspection CssUnusedSymbol */
+        .word-choice { position:absolute; z-index:10; display:block; transform:translateX(-50%); padding:0; border:0; border-radius:clamp(5px,1.4cqw,14px); background:transparent; color:transparent; cursor:pointer; }
+        /*noinspection CssUnusedSymbol */
+        .word-choice:hover,.word-choice:focus-visible { outline:3px solid #63f5e1; outline-offset:-2px; background:rgba(99,245,225,.12); }
+        /*noinspection CssUnusedSymbol */
+        .word-choice.correct { outline:3px solid #43e59d; outline-offset:-2px; background:rgba(67,229,157,.18); }
+        /*noinspection CssUnusedSymbol */
+        .word-choice.wrong { outline:3px solid #ff6578; outline-offset:-2px; background:rgba(255,101,120,.2); animation:wordShake .38s ease; }
+        /*noinspection CssUnusedSymbol */
+        .word-choice.hint-pulse { outline:3px solid #fff25f; outline-offset:-2px; background:rgba(255,242,95,.28); animation:hintPulse .85s ease-in-out infinite alternate; }
+        /*noinspection CssUnusedSymbol */
         .circus.word-mode .letter-hit,.circus.word-mode .word-slots { display:none; }
+        /*noinspection CssUnusedSymbol */
         .circus.word-mode .letter-mask { display:none; }
         .circus.word-mode .word-slots { display:flex; top:25.2%; left:25%; width:50%; height:13.5%; padding:.8% 1.4%; border:3px solid #e49a24; border-radius:18px; background:linear-gradient(#fffdf2,#ffedbd); box-shadow:0 5px 0 #9a451c,0 0 18px rgba(255,224,79,.8); }
+        /*noinspection CssUnusedSymbol */
         .circus.word-mode .letter-slot { height:82%; max-width:70px; border-color:#d79c39; background:#fff8e7; color:#102f64; }
-        .circus.word-mode .letter-slot.reading { color:#fff; border-color:#fff; background:linear-gradient(#46dda5,#14aeb4); transform:translateY(-7%) scale(1.08); box-shadow:0 0 0 4px rgba(255,243,93,.75),0 8px 14px rgba(0,0,0,.24); }
+        /*noinspection CssUnusedSymbol */
+        .circus.word-mode .letter-slot.reading { color:#fff; border-color:#fff; background:linear-gradient(#46dda5,#14aeb4); box-shadow:inset 0 0 0 1px rgba(255,243,93,.85); }
         .hint { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+        /*noinspection CssUnusedSymbol */
         .fly-card { position:fixed; z-index:1000; display:grid; width:50px; aspect-ratio:1.1; place-items:center; border:3px solid #e1a946; border-radius:11px; background:#fff7dc; color:#0b2f61; font-size:30px; font-weight:1000; pointer-events:none; transition:transform .42s cubic-bezier(.25,.85,.4,1),opacity .42s; }
         .celebration { position:absolute; z-index:30; inset:0; display:grid; overflow:hidden; place-items:center; background:rgba(21,3,23,.38); pointer-events:none; }
         .celebration strong { position:relative; z-index:2; padding:18px 32px; border:4px solid #fff; border-radius:22px; background:linear-gradient(135deg,#fff06a,#ff755c); color:#173b55; font-size:clamp(24px,5vw,54px); text-align:center; box-shadow:0 10px 0 #a84435,0 0 38px rgba(255,229,83,.8); animation:pop .45s ease,bounce 1s .45s ease infinite; }
         .confetti { position:absolute; inset:0; overflow:hidden; }
-        .confetti-piece { position:absolute; top:-12%; width:clamp(6px,1vw,12px); height:clamp(12px,2vw,22px); border-radius:3px; animation:confettiFall 1.5s ease-in forwards; }
+        /*noinspection CssUnusedSymbol */
+        .confetti-piece { --spin: 0deg; --drift: 0px;  position:absolute; top:-12%; width:clamp(6px,1vw,12px); height:clamp(12px,2vw,22px); border-radius:3px; animation:confettiFall 1.5s ease-in forwards; }
         .game-actions { display:flex; justify-content:center; gap:12px; margin:16px auto 0; }
         .overlay { position:fixed; z-index:2000; inset:0; display:grid; place-items:center; padding:18px; background:rgba(3,31,45,.76); backdrop-filter:blur(7px); }
         .dialog { position:relative; width:min(620px,100%); max-height:88vh; overflow:auto; padding:30px; border:2px solid #fff; border-radius:26px; background:linear-gradient(145deg,#fffaf0,#e8faf4); color:#173b55; box-shadow:0 24px 70px rgba(0,0,0,.4); text-align:center; }
@@ -82,9 +103,8 @@
         .close { position:absolute; top:12px; right:12px; display:grid; width:42px; aspect-ratio:1; place-items:center; border:0; border-radius:50%; background:#ff7058; color:#fff; cursor:pointer; font-size:26px; }
         .site-footer { margin:7px 10px; color:rgba(255,255,255,.84); font-size:10px; text-align:right; }
         @keyframes bounce { 50% { transform:translateY(-9%); } }
-        @keyframes wordBounce { 50% { transform:translateX(-50%) translateY(-18%) scale(1.08); } }
         @keyframes wordShake { 25% { transform:translateX(calc(-50% - 5px)); } 50% { transform:translateX(calc(-50% + 5px)); } 75% { transform:translateX(calc(-50% - 3px)); } }
-        @keyframes hintPulse { to { transform:translateX(-50%) scale(1.08); box-shadow:0 0 28px 10px rgba(255,242,95,.72); } }
+        @keyframes hintPulse { to { box-shadow:inset 0 0 6px 2px rgba(255,242,95,.9); } }
         @keyframes shake { 25% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 75% { transform:translateX(-3px); } }
         @keyframes pop { from { transform:scale(.5); opacity:0; } }
         @keyframes mistakeFlash { 50% { box-shadow:inset 0 0 0 12px rgba(255,70,93,.75),0 12px 0 #793315,0 22px 48px rgba(0,0,0,.36); } }
@@ -101,6 +121,61 @@
             .mode-option { min-height:78px; grid-template-columns:44px 1fr; align-items:center; text-align:left; }
             .circus { border-width:3px; border-radius:12px; }
             .game-actions { margin-top:10px; }
+        }
+        /*noinspection CssUnusedSymbol */
+        .letter-hit { color:transparent; }
+        /*noinspection CssUnusedSymbol */
+        .awaiting-word { color:#142c57; font-size:clamp(13px,2.15vw,23px); font-weight:900; text-align:center; }
+
+        @media (max-width:760px), (orientation:landscape) and (max-height:550px) {
+            .global-header { min-height:48px; padding:2px 7px; gap:6px; }
+            .brand img { width:44px; height:32px; }
+            .main-nav { gap:5px; }
+            .main-nav a,.how-button { display:inline-flex; align-items:center; min-height:44px; padding:4px 9px; font-size:13px; white-space:nowrap; }
+            main { width:calc(100% - 12px); padding:4px 0 7px; }
+            .page-title p { display:none; }
+            .page-title h1 { font-size:22px; }
+            .page-title { margin-bottom:4px; }
+            body:has(.game-panel:not(.hidden)) .site-footer { display:none; }
+            .game-actions { gap:4px; margin:6px auto 0; }
+            .game-actions button { min-height:44px; padding:4px 7px; font-size:13px; }
+            .circus { border-width:3px; border-radius:12px; box-shadow:0 4px 0 #793315; }
+            .celebration strong { max-width:92%; padding:8px; font-size:clamp(17px,4vw,30px); }
+        }
+
+        @media (orientation:portrait) and (max-width:760px), (max-width:559px) {
+            .circus { width:min(100%,540px); }
+            .number-marquee { font-size:clamp(19px,7cqw,38px); }
+            .circus.word-mode .word-slots { border-width:2px; border-radius:9px; }
+            /*noinspection CssUnusedSymbol */
+            .word-gap { width:2cqw; }
+            /*noinspection CssUnusedSymbol */
+            .letter-slot,.circus.word-mode .letter-slot { border-width:1px; }
+        }
+
+        @media (orientation:landscape) and (max-height:550px) and (min-width:560px) {
+            main:has(.game-panel:not(.hidden)) {
+                display:grid;
+                grid-template-columns:minmax(0,1fr) max-content max-content minmax(0,1fr) 114px;
+                grid-template-areas:". title progress . ." "stage stage stage stage actions";
+                align-items:center;
+                gap:4px 8px;
+                max-width:calc((100dvh - 98px) * 16 / 9 + 130px);
+            }
+            .game-panel:not(.hidden) { display:contents; }
+            .page-title { grid-area:title; margin:0; justify-self:end; }
+            .page-title h1 { font-size:clamp(17px,3vw,22px); white-space:nowrap; }
+            .live-status { grid-area:progress; margin:0; justify-content:flex-start; gap:5px; }
+            .status-card { min-height:28px; padding-inline:8px; font-size:clamp(12px,1.7vw,15px); }
+            .circus {
+                grid-area:stage;
+                width:min(100%,calc((100dvh - 98px) * 16 / 9));
+            }
+            .circus-bg { object-fit:contain; }
+            .game-actions { grid-area:actions; display:grid; margin:0; }
+            .number-marquee { font-size:clamp(24px,10dvh,48px); }
+            /*noinspection CssUnusedSymbol */
+            .word-choice::before { position:absolute; inset:-4px -2px; content:""; }
         }
     </style>
 </head>
@@ -125,11 +200,13 @@
     </section>
 
     <section class="game-panel hidden" id="gamePanel" aria-label="Spell the Number game">
+    <div class="live-status" aria-live="polite"><span class="status-card" id="roundStatus">Number 1 of 3</span><span class="status-card hearts" id="heartStatus" aria-label="3 mistakes remaining">♥ ♥ ♥</span></div>
         <div class="circus" id="circus">
-            <img class="circus-bg" src="spell-the-number-circus-clean.png" alt="A circus stage with friendly animals holding alphabet cards">
-            <div class="live-status" aria-live="polite"><span class="status-card" id="roundStatus">Number 1 of 3</span><span class="status-card hearts" id="heartStatus" aria-label="3 mistakes remaining">♥ ♥ ♥</span></div>
-            <div class="number-marquee" id="targetNumber">4</div>
-            <div class="word-slots" id="wordSlots" aria-label="Number word spelling"></div>
+            <div class="stage-display">
+                <img class="circus-bg" src="spell-the-number-circus-clean.png" alt="">
+                <div class="number-marquee" id="targetNumber">4</div>
+                <div class="word-slots" id="wordSlots" aria-label="Number word spelling"></div>
+            </div>
             <p class="hint" id="hint" aria-live="assertive">Choose the first letter.</p>
             <div class="celebration hidden" id="celebration"><div class="confetti" id="confetti" aria-hidden="true"></div><strong id="celebrationText">Wonderful!</strong></div>
         </div>
@@ -137,7 +214,7 @@
     </section>
 </main>
 
-<div class="overlay hidden" id="instructions" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle"><section class="dialog"><button class="close" id="closeInstructions" type="button" aria-label="Close">×</button><h2 id="instructionsTitle">How to play</h2><ol><li>Look at the large number above the stage.</li><li>Tap the animals holding the letters that spell the number.</li><li>Choose letters from left to right. Repeated letters can be used again.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p></section></div>
+<div class="overlay hidden" id="instructions" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle"><section class="dialog"><button class="close" id="closeInstructions" type="button" aria-label="Close">×</button><h2 id="instructionsTitle">How to play</h2><ol><li>Look at the large number above the stage.</li><li>In Simple or Moderate mode, tap the whole word that matches the number.</li><li>In Difficult mode, tap the letters from left to right. You can use a letter more than once.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p></section></div>
 <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="dialog"><h2 id="resultTitle">Congratulations!</h2><p id="resultMessage">You spelled every number!</p><button class="primary result-button" id="playAgainButton" type="button">Play Again</button></section></div>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
 
@@ -178,8 +255,8 @@
       moderate:"spell-moderate.png",
       difficult:"spell-difficult.png"
     };
-    const $=id=>document.getElementById(id);
-    const elements={modePanel:$("modePanel"),gamePanel:$("gamePanel"),circus:$("circus"),circusBg:document.querySelector(".circus-bg"),wordSlots:$("wordSlots"),modeStatus:$("modeStatus"),roundStatus:$("roundStatus"),heartStatus:$("heartStatus"),targetNumber:$("targetNumber"),hint:$("hint"),celebration:$("celebration"),celebrationText:$("celebrationText"),confetti:$("confetti"),resultOverlay:$("resultOverlay"),resultTitle:$("resultTitle"),resultMessage:$("resultMessage"),playAgainButton:$("playAgainButton")};
+    const byId=id=>document.getElementById(id);
+    const elements={modePanel:byId("modePanel"),gamePanel:byId("gamePanel"),circus:byId("circus"),circusBg:document.querySelector(".circus-bg"),wordSlots:byId("wordSlots"),modeStatus:byId("modeStatus"),roundStatus:byId("roundStatus"),heartStatus:byId("heartStatus"),targetNumber:byId("targetNumber"),hint:byId("hint"),celebration:byId("celebration"),celebrationText:byId("celebrationText"),confetti:byId("confetti"),resultOverlay:byId("resultOverlay"),resultTitle:byId("resultTitle"),resultMessage:byId("resultMessage"),playAgainButton:byId("playAgainButton")};
     const DEFAULT_BACKGROUND=elements.circusBg.src;
     const state={mode:"easy",targets:[],round:0,hearts:3,word:"",letters:[],index:0,locked:false,speechToken:0,hintTimer:0};
     let audioContext;
@@ -338,7 +415,12 @@
         }));
     }
     function renderWordStage(reveal){
+        elements.wordSlots.classList.toggle("awaiting-word", !reveal);
         elements.wordSlots.replaceChildren();
+        if (!reveal) {
+            elements.wordSlots.textContent = "Tap the whole word";
+            return;
+        }
         state.word.split(" ").forEach((group,groupIndex)=>{
             if(groupIndex){ const gap=document.createElement("span"); gap.className="word-gap"; elements.wordSlots.append(gap); }
             [...group].forEach(letter=>{ const slot=document.createElement("span"); slot.className="letter-slot"; slot.textContent=reveal?letter:""; elements.wordSlots.append(slot); });
@@ -356,6 +438,7 @@
         readNext();
     }
     function renderSlots(){
+        elements.wordSlots.classList.remove("awaiting-word");
         elements.wordSlots.replaceChildren(); let letterIndex=0;
         state.word.split(" ").forEach((group,groupIndex)=>{
             if(groupIndex){ const gap=document.createElement("span"); gap.className="word-gap"; elements.wordSlots.append(gap); }
@@ -404,9 +487,9 @@
     function changeMode(){ clearEasyHint(); window.speechSynthesis?.cancel(); elements.resultOverlay.classList.add("hidden"); elements.gamePanel.classList.add("hidden"); elements.modePanel.classList.remove("hidden"); window.scrollTo({top:0,behavior:"auto"}); }
 
     buildAnimalButtons(); buildLetterMasks();
-    $("startButton").addEventListener("click",startGame); $("resetButton").addEventListener("click",startGame); $("changeModeButton").addEventListener("click",changeMode); $("replayPromptButton").addEventListener("click",announceRound); elements.playAgainButton.addEventListener("click",startGame);
-    $("howButton").addEventListener("click",()=>$("instructions").classList.remove("hidden")); $("closeInstructions").addEventListener("click",()=>$("instructions").classList.add("hidden"));
-    document.addEventListener("keydown",event=>{ if(event.key==="Escape") { $("instructions").classList.add("hidden"); return; } if(state.mode!=="difficult") return; const letter=event.key.toUpperCase(); if(LETTERS.includes(letter)){ const button=elements.circus.querySelector(`[data-letter="${letter}"]`); chooseLetter(letter,button); } });
+    byId("startButton").addEventListener("click",startGame); byId("resetButton").addEventListener("click",startGame); byId("changeModeButton").addEventListener("click",changeMode); byId("replayPromptButton").addEventListener("click",announceRound); elements.playAgainButton.addEventListener("click",startGame);
+    byId("howButton").addEventListener("click",()=>byId("instructions").classList.remove("hidden")); byId("closeInstructions").addEventListener("click",()=>byId("instructions").classList.add("hidden"));
+    document.addEventListener("keydown",event=>{ if(event.key==="Escape") { byId("instructions").classList.add("hidden"); return; } if(state.mode!=="difficult") return; const letter=event.key.toUpperCase(); if(LETTERS.includes(letter)){ const button=elements.circus.querySelector(`[data-letter="${letter}"]`); chooseLetter(letter,button); } });
 })();
 </script>
 </body>

@@ -87,7 +87,7 @@ describe('Build a Number game logic', () => {
     expect(html).not.toContain('id="undoBtn"');
     expect(html).toContain('id="hearBtn"');
     expect(html).toContain('id="nextBtn"');
-    expect(script).toContain('setTimeout(resolve,3000)');
+    expect(script).toContain('setTimeout(resolve,1000)');
     expect(script).toContain("launchConfetti()");
   });
 

@@ -90,15 +90,18 @@
                 </div>
             </section>
 
-            <aside class="round-scores" aria-labelledby="roundScoresHeading">
-                <h2 id="roundScoresHeading">Round scores</h2>
-                <div class="score-current">
-                    <span id="roundTotalLabel">Current round</span>
-                    <strong id="roundTotal">0</strong>
+            <details class="round-scores" id="roundScores" open>
+                <summary class="scores-toggle">Scores</summary>
+                <div class="scores-content">
+                    <h2>Round scores</h2>
+                    <div class="score-current">
+                        <span id="roundTotalLabel">Current round</span>
+                        <strong id="roundTotal">0</strong>
+                    </div>
+                    <ol class="round-score-list" id="roundScoreList" aria-live="polite"></ol>
+                    <p class="scores-empty" id="scoresEmpty">Round scores will appear here.</p>
                 </div>
-                <ol class="round-score-list" id="roundScoreList" aria-live="polite"></ol>
-                <p class="scores-empty" id="scoresEmpty">Round scores will appear here.</p>
-            </aside>
+            </details>
         </div>
 
         <div class="game-actions">

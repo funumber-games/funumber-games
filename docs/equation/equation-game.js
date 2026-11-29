@@ -261,8 +261,7 @@ function buildWheel(wheel, labels, isOperator, currentRotation) {
         `${wheelColors[index % wheelColors.length]} ${index * sectionAngle}deg ${(index + 1) * sectionAngle}deg`
     );
     wheel.style.background = `conic-gradient(${stops.join(", ")})`;
-    const center = wheel.clientWidth / 2;
-    const radius = center - (labels.length > 6 ? 31 : 38);
+    const radius = isOperator ? 35 : 42;
     const currentAngle = ((currentRotation % 360) + 360) % 360;
     labels.forEach((value, index) => {
         const label = document.createElement("span");
@@ -271,8 +270,8 @@ function buildWheel(wheel, labels, isOperator, currentRotation) {
         label.textContent = isOperator ? symbolNames[value] : value;
         const angle = index * sectionAngle + sectionAngle / 2;
         const radians = angle * Math.PI / 180;
-        label.style.left = `${center + radius * Math.sin(radians)}px`;
-        label.style.top = `${center - radius * Math.cos(radians)}px`;
+        label.style.left = `${50 + radius * Math.sin(radians)}%`;
+        label.style.top = `${50 - radius * Math.cos(radians)}%`;
         label.style.setProperty("--counter-rotation", `${-currentAngle}deg`);
         wheel.appendChild(label);
     });

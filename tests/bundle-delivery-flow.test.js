@@ -180,3 +180,13 @@ it("discards a pending delivery when the player resets", async () => {
   expect(game.get("deliverButton").textContent).toBe("Deliver");
   expect(game.spoken).not.toContain("Zero pencils.");
 });
+
+it.each(["simple", "moderate", "difficult"])("shows the order breakdown only in supported modes (%s)", async mode => {
+  const game = loadGame(mode, 43);
+  game.start();
+  await vi.runAllTimersAsync();
+
+  expect(game.get("orderNumber").textContent).toBe(43);
+  expect(game.get("orderBreakdown").hidden).toBe(mode === "difficult");
+  expect(game.get("orderBreakdown").textContent).toBe(mode === "difficult" ? "" : "4 tens + 3 ones");
+});

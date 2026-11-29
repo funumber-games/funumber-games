@@ -1,17 +1,16 @@
 (function () {
   const L = window.BuildNumberLogic;
-  const $ = id => document.getElementById(id);
+  const byId = id => document.getElementById(id);
   const state = { mode:'simple', index:0, number:0, numberDeck:[], parts:[], pieces:[], placed:new Set(), selected:null, history:[], locked:false, roundId:0 };
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const board = $('board'), tray = $('tray'), caption = $('caption');
-  const modeNames = { simple:'Simple', moderate:'Moderate', difficult:'Difficult' };
+  const board = byId('board'), tray = byId('tray'), caption = byId('caption');
   const shapePath = { line:'M18 50 L82 50', curve:'M72 20 C30 3 18 32 18 50 C18 74 40 90 72 77', oval:'M50 14 C25 14 20 34 20 50 C20 72 31 86 50 86 C69 86 80 72 80 50 C80 28 69 14 50 14 Z' };
 
-  function speak(text, rate=.82) {
+  function speak(text, { interrupt = true } = {}) {
     caption.textContent = text;
     if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.pitch = 1.12; speechSynthesis.speak(u);
+    if (interrupt) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.rate = .82; u.pitch = 1.12; speechSynthesis.speak(u);
   }
   function svgEl(name, attrs={}) { const el=document.createElementNS(SVG_NS,name); Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v)); return el; }
   function shuffled(list) { return list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
@@ -36,7 +35,7 @@
   function begin(number, announce=true) {
     state.roundId += 1;
     state.number = number; state.parts=L.partsFor(number); state.pieces=makePieces(state.parts); state.placed.clear(); state.selected=null; state.history=[]; state.locked=false;
-    $('targetNumber').textContent=number; $('celebration').hidden=true;
+    byId('targetNumber').textContent=number; byId('celebration').hidden=true;
     render();
     const prompt=`Build the number ${number}. Choose a shape.`;
     caption.textContent=prompt;
@@ -70,13 +69,14 @@
   });
   function renderTray() {
     tray.replaceChildren();
+    tray.dataset.mode = state.mode;
     const slots=[...state.pieces]; while(slots.length<5) slots.push(null);
     slots.forEach(piece=>{
       const slot=document.createElement('span'); slot.className='piece-slot';
-      if(!piece){ tray.append(slot); return; }
+      if(!piece){ slot.classList.add('piece-slot-empty'); tray.append(slot); return; }
       const btn=document.createElement('button'); btn.type='button'; btn.className='piece'; btn.dataset.pieceId=piece.pieceId; btn.setAttribute('aria-label',piece.name);
       btn.dataset.kind=piece.kind;
-      if(state.selected===piece.pieceId) btn.classList.add('selected'); if(piece.used) btn.classList.add('used');
+      if(state.selected===piece.pieceId) btn.classList.add('selected'); if(piece.used){ btn.classList.add('used'); btn.disabled=true; }
       const visibleRotation=((piece.rotation-piece.targetRotation)%180+180)%180;
       btn.style.setProperty('--rotation',`${visibleRotation}deg`);
       btn.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${piece.path}"></path></svg>`;
@@ -106,17 +106,18 @@
       bit.style.setProperty('--color',colors[index%colors.length]);
       bit.style.setProperty('--x',`${(Math.random()-.5)*78}vw`); bit.style.setProperty('--y',`${18+Math.random()*42}vh`);
       bit.style.setProperty('--spin',`${360+Math.random()*720}deg`); bit.style.setProperty('--delay',`${Math.random()*.2}s`);
-      $('celebration').parentElement.append(bit); setTimeout(()=>bit.remove(),1900);
+      byId('celebration').parentElement.append(bit); setTimeout(()=>bit.remove(),1900);
     }
   }
   async function finish(){
+    if (state.locked) return;
     state.locked=true; const completedRound=state.roundId; render();
-    await new Promise(resolve=>setTimeout(resolve,3000));
+    await new Promise(resolve=>setTimeout(resolve,1000));
     if(completedRound!==state.roundId||!state.locked)return;
-    $('celebrationText').textContent=`You built the number ${state.number}!`;
-    $('celebration').hidden=false; launchConfetti(); speak(`Fantastic! You built the number ${state.number}.`);
+    byId('celebrationText').textContent=`You built the number ${state.number}!`;
+    byId('celebration').hidden=false; launchConfetti(); speak(`Fantastic! You built the number ${state.number}.`, { interrupt: false });
   }
-  function updateButtons(){ $('checkBtn').hidden=state.mode!=='difficult'; }
+  function updateButtons(){ byId('checkBtn').hidden=state.mode!=='difficult'; }
   function next(){
     if(!state.numberDeck.length) state.numberDeck=L.shuffledNumbers(Math.random,state.number);
     begin(state.numberDeck.shift());
@@ -135,11 +136,11 @@
   }
   board.addEventListener('click',event=>{if(!state.selected||event.target.closest('.target-hit'))return;const targetId=targetNearPoint(event.clientX,event.clientY,state.selected);if(targetId)placeSelected(targetId);});
   document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
-    state.mode=button.dataset.mode; state.index=0; state.numberDeck=L.shuffledNumbers(); $('modeOverlay').hidden=true; begin(state.numberDeck.shift());
+    state.mode=button.dataset.mode; state.index=0; state.numberDeck=L.shuffledNumbers(); byId('modeOverlay').hidden=true; begin(state.numberDeck.shift());
   }));
-  $('changeModeBtn').addEventListener('click',()=>{$('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});
-  $('hearBtn').addEventListener('click',()=>speak(`Build the number ${state.number}.`)); $('nextBtn').addEventListener('click',next);
-  $('checkBtn').addEventListener('click',check); $('resetBtn').addEventListener('click',()=>begin(state.number));
-  $('helpBtn').addEventListener('click',()=>$('helpDialog').showModal()); $('closeHelp').addEventListener('click',()=>$('helpDialog').close());
+  byId('changeModeBtn').addEventListener('click',()=>{byId('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});
+  byId('hearBtn').addEventListener('click',()=>speak(`Build the number ${state.number}.`)); byId('nextBtn').addEventListener('click',next);
+  byId('checkBtn').addEventListener('click',check); byId('resetBtn').addEventListener('click',()=>begin(state.number));
+  byId('helpBtn').addEventListener('click',()=>byId('helpDialog').showModal()); byId('closeHelp').addEventListener('click',()=>byId('helpDialog').close());
   begin(0,false);
 })();

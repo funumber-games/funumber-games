@@ -54,3 +54,111 @@
     text-align: center;
     white-space: normal;
 }
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 550px) {
+    .equation-page.playing { padding: 0 7px 7px !important; }
+    .equation-page.playing .global-header { min-height: 48px; padding: 2px 5px; flex-wrap: nowrap; }
+    .equation-page.playing .nav-logo { width: 44px; height: 32px; }
+    .equation-page.playing .site-footer { display: none; }
+    .equation-page.playing .equation-main { padding-top: 4px; }
+    .equation-page.playing .equation-game {
+        --cell-size: clamp(28px, calc((100vw - 50px) / 9), 43px);
+        display: grid;
+        width: 100%;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) minmax(0, .87fr);
+        grid-template-areas: "wheel controls" "board board";
+        gap: 6px;
+        align-items: center;
+    }
+    .equation-page .equation-side { grid-area: wheel; width: 100%; min-width: 0; padding: 5px; }
+    .equation-page .wheel-caption { display: none; }
+    .equation-page .equation-controls {
+        grid-area: controls;
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        justify-items: center;
+        gap: 5px;
+    }
+    .equation-page .solution-controls { min-height: 0; gap: 3px; }
+    .equation-page .solution-button,
+    .equation-page .voice-replay-button { min-height: 44px; padding: 3px 7px; font-size: 13px; }
+    .equation-page .equation-status { margin: 0; padding: 3px 6px; font-size: 12px; }
+    .equation-page .equation-result { min-height: 0; font-size: 15px; }
+    .equation-page .equation-result strong { min-width: 24px; min-height: 24px; }
+
+    .equation-page .equation-wheels { width: 100%; }
+    .equation-page .combined-wheel-stage {
+        --operator-wheel-size: 65%;
+        width: min(100%, clamp(132px, 27dvh, 216px));
+        height: auto;
+        aspect-ratio: 1;
+    }
+    .equation-page .combined-wheel-stage > .number-wheel {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+    .equation-page .combined-wheel-stage > .operator-wheel {
+        inset: 17.5%;
+        width: var(--operator-wheel-size);
+        height: var(--operator-wheel-size);
+    }
+    .equation-page .combined-wheel-stage > .wheel { border-width: 3px; }
+    .equation-page .combined-wheel-stage .number-wheel .wheel-number,
+    .equation-page .combined-wheel-stage .operator-wheel .wheel-number {
+        width: clamp(16px, 4.7vw, 22px);
+        height: clamp(16px, 4.7vw, 22px);
+        border-width: 1px;
+        font-size: 12px;
+    }
+    .equation-page .combined-wheel-stage .operator-wheel .wheel-number.operator-label { font-size: 14px; }
+    .equation-page .pointer-top,
+    .equation-page .pointer-bottom { border-inline-width: 6px; }
+    .equation-page .pointer-top { border-top-width: 10px; }
+    .equation-page .pointer-bottom { border-bottom-width: 10px; }
+    .equation-page .operator-pointer-top { top: 16%; }
+    .equation-page .combined-wheel-stage > .spin-button {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        font-size: 12px;
+    }
+
+    .equation-page.playing #grid { grid-area: board; justify-self: center; border-spacing: 3px; }
+    .equation-page.playing #grid td {
+        width: var(--cell-size);
+        height: var(--cell-size);
+        border-radius: 6px;
+        font-size: clamp(15px, 4vw, 20px);
+        box-shadow: 0 2px 0 #1e2a3c57;
+        touch-action: manipulation;
+    }
+    .equation-page.playing #grid:not(:has(td:nth-child(9))) td {
+        width: clamp(38px, calc((100vw - 44px) / 6), 49px);
+        height: clamp(38px, calc((100vw - 44px) / 6), 49px);
+    }
+    .equation-page.playing .action-row { width: fit-content; margin: 6px auto 0; padding: 3px 6px; gap: 5px; }
+    .equation-page.playing .action-row button { min-height: 44px; padding: 3px 9px; font-size: 14px; }
+}
+
+@media (max-width: 420px) {
+    .equation-page.playing .brand span { display: none; }
+}
+
+@media (min-width: 560px) and (orientation: landscape) and (max-height: 550px) {
+    .equation-page.playing .equation-game {
+        --cell-size: clamp(19px, calc((100dvh - 131px) / 9), 40px);
+        grid-template-columns: minmax(0, 1fr) clamp(107px, 17vw, 150px) auto;
+        grid-template-areas: "wheel controls board";
+        max-width: 970px;
+        gap: 7px;
+    }
+    .equation-page .combined-wheel-stage { width: min(100%, clamp(132px, calc(100dvh - 133px), 285px)); }
+    .equation-page.playing #grid { border-spacing: 2px; }
+    .equation-page.playing #grid:not(:has(td:nth-child(9))) td {
+        width: clamp(27px, calc((100dvh - 121px) / 6), 44px);
+        height: clamp(27px, calc((100dvh - 121px) / 6), 44px);
+    }
+}
