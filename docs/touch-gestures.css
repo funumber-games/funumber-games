@@ -1,0 +1,5 @@
+/* Keep native panning and pinch zoom while disabling double-tap zoom. */
+html,
+body {
+    touch-action: manipulation;
+}

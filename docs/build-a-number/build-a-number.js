@@ -124,9 +124,15 @@
   }
   function enableDrag(btn,piece){
     let start=null;
-    btn.addEventListener('pointerdown',e=>{start={x:e.clientX,y:e.clientY};btn.setPointerCapture(e.pointerId);});
-    btn.addEventListener('pointermove',e=>{if(!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){btn.classList.add('dragging');btn.style.translate=`${e.clientX-start.x}px ${e.clientY-start.y}px`;}});
-    btn.addEventListener('pointerup',e=>{if(!start)return;const dragged=btn.classList.contains('dragging');btn.classList.remove('dragging');btn.style.translate='';start=null;if(!dragged)return;state.selected=piece.pieceId;const targetId=targetNearPoint(e.clientX,e.clientY,piece.pieceId);if(targetId)placeSelected(targetId);else render();});
+    btn.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;start={x:e.clientX,y:e.clientY};btn.setPointerCapture(e.pointerId);});
+    btn.addEventListener('pointermove',e=>{if(!e.isPrimary||!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){btn.classList.add('dragging');btn.style.translate=`${e.clientX-start.x}px ${e.clientY-start.y}px`;}});
+    btn.addEventListener('pointercancel', event => {
+      if (!event.isPrimary) return;
+      start = null;
+      btn.classList.remove('dragging');
+      btn.style.translate = '';
+    });
+    btn.addEventListener('pointerup',e=>{if(!e.isPrimary||!start)return;const dragged=btn.classList.contains('dragging');btn.classList.remove('dragging');btn.style.translate='';start=null;if(!dragged)return;state.selected=piece.pieceId;const targetId=targetNearPoint(e.clientX,e.clientY,piece.pieceId);if(targetId)placeSelected(targetId);else render();});
   }
   function targetNearPoint(clientX,clientY,pieceId){
     const targetId=matchingTarget(pieceId); if(!targetId)return null;

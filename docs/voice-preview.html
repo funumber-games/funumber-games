@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="touch-gestures.css">
   <meta name="theme-color" content="#073b4c">
   <title>Voice Preview — FuNumber Games</title>
   <style>
@@ -17,11 +18,13 @@
     * { box-sizing: border-box; }
     body {
       min-height: 100vh;
-      min-height: 100dvh;
       margin: 0;
       background: radial-gradient(circle at 85% 10%, #1ec9bd88, transparent 34%),
         linear-gradient(145deg, #073b4c, #087f89 62%, #29a89d);
       color: #fff;
+    }
+    @supports (min-height: 100dvh) {
+      body { min-height: 100dvh; }
     }
     .topbar {
       display: flex;
@@ -203,8 +206,8 @@
         voiceSelect.appendChild(option);
       });
       const preferred = voices.findIndex(voice => voice.name === previousName);
-      const naturalEnglish = voices.findIndex(voice => /^en(-|_)/i.test(voice.lang) && /Samantha|Ava|Serena|Daniel|Google|Microsoft/i.test(voice.name));
-      const defaultEnglish = voices.findIndex(voice => voice.default && /^en(-|_)/i.test(voice.lang));
+      const naturalEnglish = voices.findIndex(voice => /^en[-_]/i.test(voice.lang) && /Samantha|Ava|Serena|Daniel|Google|Microsoft/i.test(voice.name));
+      const defaultEnglish = voices.findIndex(voice => voice.default && /^en[-_]/i.test(voice.lang));
       voiceSelect.value = String(preferred >= 0 ? preferred : naturalEnglish >= 0 ? naturalEnglish : defaultEnglish >= 0 ? defaultEnglish : 0);
       updateDisplay();
     }
