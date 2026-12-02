@@ -17,6 +17,16 @@ The static pages are organized as:
 - `docs/style.css`, `docs/game.js`, and `docs/game-logic.js` — game styling and behavior
 - `docs/equation/equation.css` and `docs/equation/equation-game.js` — Maths Spin layout and behavior
 
+## Feature flags
+
+`docs/site-features.js` controls optional sections. The For Schools page is implemented but disabled by default with `forSchools: false`.
+
+To enable it later, change that value to `true`. The homepage then shows **For Schools**, and `docs/for-schools/index.html` becomes available. While disabled, direct visits return to Home before the page is shown. The flag is fail-closed: without JavaScript, the link stays hidden and the school page redirects to Home. No query-string or local-storage override is provided.
+
+This is a visibility flag for a static site, not authentication or protection for files shipped with the website. The page remains marked `noindex, nofollow` while you share it directly with school contacts.
+
+The page recommends Build a Number, Vegetable Stall, Number Line-Up and Shape Escape. Feedback uses **Copy feedback**, with a selectable-text fallback when clipboard access is unavailable. Teachers can paste it into their existing conversation. No email address is configured, nothing is submitted, and no feedback is saved in browser storage. Website page analytics follows the existing site configuration.
+
 ## Publish with GitHub Pages
 
 1. Push this project to a GitHub repository.
