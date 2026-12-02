@@ -10,6 +10,7 @@ The static pages are organized as:
 
 - `docs/index.html` — Home page
 - `docs/program/index.html` — the number game (`/program/`)
+- `docs/number-line-up/index.html` — circus number ordering, with ascending/descending rounds (`/number-line-up/`)
 - `docs/equation/index.html` — Maths Spin, the two-wheel math game (`/equation/`)
 - `docs/how-to-play/index.html` — game guide (`/how-to-play/`)
 - `docs/site.css` — shared navigation and page styling

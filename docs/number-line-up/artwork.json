@@ -1,0 +1,21 @@
+{
+  "generator": "Built-in image_gen; derived from the user-approved circus preview.",
+  "background": {
+    "file": "circus-stage.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "prompt": "Convert this approved circus game concept into a CLEAN BACKGROUND ART ASSET for an actual responsive browser game. Retain the gorgeous red velvet curtains with gold fringes, deep blue starry tent, warm wooden stage, gold footlights, and large red-gold illuminated marquee at the top. REMOVE ALL ANIMALS entirely, since separate animated animal sprites will be overlaid at runtime. REMOVE ALL five head badges, all number tiles and digits, the entire turquoise card tray, all buttons including Hear Again and Check Order, every arrow and instruction. REMOVE the words Number Line-Up from inside the marquee but retain the beautiful EMPTY red illuminated gold marquee frame. No text anywhere. The large central blue fabric and wooden floor must be empty and unobstructed so runtime animal sprites can stand on the stage. Preserve a wide, flat stage baseline around 74 percent of the image height with clear wood floor below. Replace bottom UI tray area with matching red stage-front fabric or clean wood, no inset recesses or ghost buttons. Keep all essential artwork within a landscape 3:2 composition matching the reference. This should be rich polished children's storybook painted 3D theatre scenery, not a UI mockup, with no interactive-looking elements except decorative blank theatre marquee. No characters, no numbers, no watermarks."
+  },
+  "animals": {
+    "file": "circus-animals.png",
+    "size": [
+      2172,
+      724
+    ],
+    "transparent": true,
+    "prompt": "Create a transparent PNG SPRITE STRIP for the real browser game shown in this reference. Output exactly SEVEN isolated full-body friendly circus animals on a genuinely transparent background, in one SINGLE HORIZONTAL ROW with SEVEN EQUAL-WIDTH CELLS. Each animal centered horizontally in its own equally spaced cell. Transparent padding above every animal and around each animal. All seven stand with the bottoms of their feet on the SAME horizontal BASELINE at 96 percent of canvas height. Order LEFT TO RIGHT: 1 tiny grey mouse (body height 20 percent canvas), 2 small cream rabbit with tall ears (32 percent canvas), 3 friendly brown puppy dog (42 percent canvas), 4 fluffy golden lion (52 percent canvas), 5 cheerful small chestnut pony (64 percent canvas), 6 friendly grey baby elephant with ears and raised trunk (76 percent canvas), 7 tall friendly giraffe with small horns (92 percent canvas). Every animal's full silhouette including ears, tail and feet stays completely WITHIN ITS OWN equal-width vertical seventh of the image. IMPORTANT visibly increasing total heights in precisely that order; don't make animals equal size. Use a very wide landscape canvas with width about three times its height, seven columns and no extra rows. Preserve the approved animals' gentle expressive faces and polished storybook 3D painted illustration style from the reference. The mouse, rabbit, lion, elephant, and giraffe should match the reference characters closely. Add the dog and pony in the same style. REMOVE EVERY prop and UI element: no head signs, no numbers, no badges, no hats, no tiles, no buttons, no stage, no shadows outside silhouettes, no marquee, no curtains, no ground, no text or labels, no grid separators. The only visible pixels are the seven separate animal sprites. This is a sprite asset, not a scene or poster. True alpha transparency."
+  },
+  "runtime": "Actual sprite bounds are mapped in game-logic.js and cropped with browser SVG viewBoxes. Controls, title, numbers and badges are live HTML. No arrows or order banner are included."
+}

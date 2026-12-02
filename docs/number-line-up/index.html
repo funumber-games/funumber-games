@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#211b43"><meta name="description" content="Order numbers with a circus animal parade. Drag number cards onto animal heads to practise ascending and descending order.">
+    <title>Number Line-Up — FuNumber Games</title>
+    <link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="../touch-gestures.css"><link rel="stylesheet" href="number-line-up.css">
+    <script src="../analytics.js" defer></script><script src="game-logic.js" defer></script><script src="number-line-up.js" defer></script>
+</head>
+<body class="site-page lineup-page">
+<header class="global-header">
+    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img class="nav-logo" src="../FuNumber-logo.jpg" alt=""><span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button class="how-to-play-trigger" type="button" id="openHelp">How to Play</button></nav>
+</header>
+<main class="lineup-shell">
+    <header class="page-heading"><p>LOOK • COMPARE • LINE UP</p><h1>Number Line-Up</h1></header>
+    <section class="lineup-modes" id="modePanel" aria-labelledby="modeHeading">
+        <h2 id="modeHeading">Join the circus parade!</h2><p>Put a smaller number on a shorter animal and a bigger number on a taller animal.</p>
+        <div class="mode-options">
+            <button type="button" data-mode="simple"><span aria-hidden="true">🐭</span><strong>Simple</strong><small>3 numbers · 1–10</small></button>
+            <button type="button" data-mode="moderate"><span aria-hidden="true">🦁</span><strong>Moderate</strong><small>4 numbers · 1–50</small></button>
+            <button type="button" data-mode="difficult"><span aria-hidden="true">🦒</span><strong>Difficult</strong><small>5 numbers · 1–100</small></button>
+        </div>
+        <p class="mode-note">Drag a card onto an animal’s head, or tap a card and then its head. The animals can line up either way!</p>
+    </section>
+    <section id="gamePanel" class="lineup-game" aria-label="Number Line-Up game" hidden>
+        <div class="game-status"><span id="roundStatus">Round 1 of 6</span><span id="modeStatus">Simple</span><span id="placedStatus" aria-live="polite">0 placed</span></div>
+        <div class="play-layout">
+            <div class="stage-cabinet" id="stageCabinet">
+            <section class="circus-scene" id="scene" aria-label="Circus animal stage">
+                <img class="stage-art" src="circus-stage.png" alt="" draggable="false">
+                <div class="marquee-title" aria-hidden="true">Number Line-Up</div>
+                <div id="animals" class="animal-layer"></div>
+                <div id="confetti" class="confetti-layer" aria-hidden="true"></div>
+                <div id="celebration" class="celebration" role="status" hidden><strong>Fantastic!</strong><span id="celebrationText"></span></div>
+            </section>
+                <div class="board-dock" id="boardDock" aria-label="Board controls">
+                    <button id="hearButton" class="hear-button" type="button">🔊 Hear Again</button>
+                    <div id="tray" class="number-tray" role="group" aria-label="Number cards"></div>
+                    <button id="checkButton" class="check-button" type="button">✓ Check Order</button>
+                    <button id="nextButton" class="next-button" type="button" hidden>Next Round</button>
+                </div>
+            </div>
+            <div class="side-controls">
+                <div id="compactBoardActions" class="compact-board-actions" aria-label="Board controls"></div>
+                <div class="session-actions" aria-label="Game controls">
+                    <button id="resetButton" class="reset-button" type="button">Start / Reset</button>
+                    <button id="changeModeButton" class="change-mode-button" type="button">Change Mode</button>
+                </div>
+            </div>
+        </div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+    <section id="finishPanel" class="finish-panel" hidden aria-labelledby="finishHeading"><span aria-hidden="true">🎪 🌟 🎪</span><h2 id="finishHeading">What a wonderful parade!</h2><p>You put numbers in order both ways. Well done!</p><button id="playAgainButton" type="button">Play Again</button><button id="finishModeButton" type="button">Change Mode</button></section>
+</main>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><button id="closeHelp" class="close-help" type="button" aria-label="Close instructions">×</button><p class="help-kicker">NUMBER LINE-UP</p><h2 id="helpTitle">How to play</h2><ol><li>Look at the animals’ heights. A shorter animal needs a smaller number; a taller animal needs a bigger number.</li><li>Drag each number card onto an animal’s head. You can also tap a card, then tap an animal’s head.</li><li>To change a number, drag it to another head, or tap it and then another head. Tap the tray to bring a selected number back.</li><li>Press Check Order when all the cards are placed. You can fix mistakes and try again.</li><li>The animals reverse their line-up between rounds, so you practise both ascending and descending order. Complete six rounds for the final bow!</li></ol><button id="helpDone" type="button">Let’s play!</button></dialog>
+<footer class="site-footer">© 2026 FuNumber Games</footer>
+</body>
+</html>
