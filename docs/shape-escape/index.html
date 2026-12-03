@@ -227,7 +227,26 @@
             .wheel-disk{border-width:2px;border-color:#784314;box-shadow:inset 0 0 0 2px #aa6d32}
             .wheel-pointer{top:4%;border-right-width:clamp(7px,1vw,15px);border-left-width:clamp(7px,1vw,15px);border-top-width:clamp(10px,2vw,26px)}
             .shape-prompt-row{position:absolute;top:var(--prompt-top);left:50%;width:max-content;max-width:125%;transform:translateX(-50%)}
-            body.game-active .shape-prompt-row .active-shape{min-height:34px;font-size:clamp(11px,1.1vw,16px)}
+        }
+        body.game-active .shape-prompt-row .active-shape {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        @media (orientation: landscape) and (max-height: 550px) {
+            .wheel-wrap { container-type: inline-size; }
+            .wheel-hub {
+                padding: 0;
+                border-width: 2px;
+                font-size: clamp(8px, 10cqi, 18px);
+                line-height: 1;
+            }
         }
     </style>
 </head>

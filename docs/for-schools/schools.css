@@ -13,7 +13,6 @@ html[hidden], .schools-page [hidden] { display: none !important; }
 .schools-page .school-button:focus-visible, .schools-page :is(select, textarea, input):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .schools-page .school-button:disabled { opacity: .6; cursor: default; }
 .schools-page .school-gold { border-color: #ffe5aa; background: var(--gold); box-shadow: 0 4px 0 #ab7733; color: var(--navy); }
-.schools-page .school-outline { border-color: #739ba3; background: #164b58; color: var(--cream); }
 .schools-page .school-reassurance { margin-top: 22px; color: #d1e8e5; font-size: .875rem; line-height: 1.5; }
 .schools-page h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.25; font-weight: 900; letter-spacing: -.025em; }
 .schools-page .school-section-intro { margin-top: 10px; color: #d1e8e5; font-size: 1rem; line-height: 1.6; }
@@ -33,24 +32,6 @@ html[hidden], .schools-page [hidden] { display: none !important; }
 .schools-page .school-routine li::marker { color: var(--gold); font-weight: 900; }
 .schools-page .school-routine strong { color: #ffe29b; }
 .schools-page .school-routine p { margin-top: 8px; color: #d1e8e5; font-size: 1rem; line-height: 1.6; }
-.schools-page .school-feedback { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px; padding-block: 38px; border-top: 1px solid #5d8d93; }
-.schools-page .school-feedback-copy h2 { margin-top: 14px; }
-.schools-page .school-feedback-copy > p:not(.school-eyebrow) { margin-top: 18px; color: #e2efeb; font-size: 1rem; line-height: 1.65; }
-.schools-page .school-feedback-copy > .school-feedback-note { color: #d1e8e5; font-size: .875rem; }
-.schools-page form { min-width: 0; }
-.schools-page form label:not(.school-checkbox) { display: block; margin-bottom: 9px; font-size: 1rem; font-weight: 800; }
-.schools-page form :is(select, textarea) { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 12px; border: 1px solid #ccdfdb; border-radius: 10px; background: var(--cream); color: #123e4c; font: inherit; font-size: 1rem; line-height: 1.5; }
-.schools-page form select { margin-bottom: 20px; padding-right: 42px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, #123e4c 50%), linear-gradient(135deg, #123e4c 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
-.schools-page form textarea { resize: vertical; }
-.schools-page .school-checkbox { display: flex; min-height: 44px; align-items: flex-start; gap: 10px; margin-top: 18px; color: #e0efed; font-size: .875rem; line-height: 1.6; cursor: pointer; }
-.schools-page .school-checkbox input { flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--gold); }
-.schools-page form .school-actions { margin-top: 12px; }
-.schools-page .school-copy-note { margin-top: 16px; color: #d1e8e5; font-size: .875rem; line-height: 1.6; }
-.schools-page #feedback-status { margin-top: 14px; color: #ffe29b; font-size: 1rem; line-height: 1.5; }
-.schools-page #feedback-fallback { margin-top: 20px; }
-.schools-page .school-partnership { padding-block: 28px 36px; border-top: 1px solid #5d8d93; }
-.schools-page .school-partnership h2 { color: var(--gold); font-size: 1.5rem; }
-.schools-page .school-partnership p { max-width: 850px; margin-top: 14px; color: #d1e8e5; font-size: 1rem; line-height: 1.65; }
 .schools-page .school-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 22px 32px; background: #07313f; color: #d1e8e5; font-size: .875rem; line-height: 1.5; }
 .schools-page .main-nav a { display: inline-flex; min-height: 44px; align-items: center; }
 @media (max-width: 760px) {
@@ -60,7 +41,6 @@ html[hidden], .schools-page [hidden] { display: none !important; }
     .schools-page .school-game > img { height: clamp(180px, 48vw, 300px); }
     .schools-page .school-game-copy { padding: 22px; }
     .schools-page .school-routine ol { grid-template-columns: 1fr; gap: 22px; }
-    .schools-page .school-feedback { grid-template-columns: 1fr; gap: 26px; }
     .schools-page .global-header { gap: 8px; padding-inline: 14px; }
     .schools-page .brand > span { display: none; }
     .schools-page .nav-logo { width: 60px; height: 42px; }

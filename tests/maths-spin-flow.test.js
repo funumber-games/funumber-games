@@ -28,6 +28,7 @@ function gameWithBoard(numbers) {
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 40, height: 40 }),
       querySelectorAll: () => [],
       replaceChildren() {},
+      appendChild() {},
       remove() {}
     };
   }
@@ -51,7 +52,9 @@ function gameWithBoard(numbers) {
   const context = createContext({
     GameRules, setTimeout, clearTimeout,
     document: {
-      getElementById: get, querySelector: () => null, createElement: element,
+      getElementById: get, querySelector: () => null, querySelectorAll: () => [],
+      createElement: element,
+      createTextNode: text => ({ textContent: text }),
       body: { appendChild: effect => effects.push(effect) }
     },
     window: { speechSynthesis, setTimeout },
@@ -59,7 +62,7 @@ function gameWithBoard(numbers) {
   });
   const run = code => runInContext(code, context);
   run(script);
-  run('currentMode = "simple"; answer = 1; pairComplete = true;');
+  run('currentMode = "simple"; currentOperations = GameRules.getMathSpinOperations(currentMode); answer = 1; pairComplete = true;');
   return {
     get, effects, spoken, run,
     match: column => get("grid").click({ target: { closest: () => rows[1].cells[column] } })
@@ -68,13 +71,13 @@ function gameWithBoard(numbers) {
 
 afterEach(() => vi.useRealTimers());
 
-it("gives the player five seconds to solve an equation before saying Spin Again", async () => {
+it("gives the player five seconds to solve an equation before saying Roll again", async () => {
   const game = gameWithBoard(["1", "2", "3", "4"]);
   game.run('scheduleAnswerReminder(() => missedSpinMessage(getBoard(), 4))');
   await vi.advanceTimersByTimeAsync(4999);
   expect(game.spoken).toHaveLength(0);
   await vi.advanceTimersByTimeAsync(1);
-  expect(game.spoken.map(line => line.text)).toEqual(["Spin Again"]);
+  expect(game.spoken.map(line => line.text)).toEqual(["Roll again"]);
 });
 
 it("offers the solution after five seconds and skips the reminder after a table tap", async () => {
@@ -121,7 +124,67 @@ it("uses the cleared block colour and waits for its announcement before winning"
 
 it("announces late-game choices once and gives the two-spin warning", () => {
   const game = gameWithBoard(["1"]);
-  expect(game.run('missedSpinMessage([["1","2","4"]], 4)')).toBe("You need one of these numbers: 1, 2 or 4. Spin again.");
-  expect(game.run('missedSpinMessage([["1","2","4"]], 3)')).toBe("Spin Again");
-  expect(game.run('missedSpinMessage([["1","2","4"]], 2)')).toBe("2 spins left. Good luck!");
+  expect(game.run('missedSpinMessage([["1","2","4"]], 4)')).toBe("You need one of these numbers: 1, 2 or 4. Roll again.");
+  expect(game.run('missedSpinMessage([["1","2","4"]], 3)')).toBe("Roll again");
+  expect(game.run('missedSpinMessage([["1","2","4"]], 2)')).toBe("2 rolls left. Good luck!");
+});
+
+it.each(["simple", "moderate", "difficult"])("keeps four intervening solutions in %s", mode => {
+  const game = gameWithBoard([]);
+  const results = game.run(`(() => {
+    const history = [];
+    return Array.from({ length: 30 }, () => {
+      const { solution } = choosePuzzle(GameRules.getMathSpinOperations("${mode}"), modes["${mode}"].answerLimit, history, () => 0);
+      history.push(solution);
+      if (history.length > 4) history.shift();
+      return solution;
+    });
+  })()`);
+  for (let i = 0; i < results.length; i++) {
+    expect(results.slice(Math.max(0, i - 4), i)).not.toContain(results[i]);
+  }
+  expect(results[5]).toBe(results[0]);
+});
+
+it("enforces the solution cooldown when the player rolls", async () => {
+  const game = gameWithBoard([]);
+  game.run("Math.random = () => 0");
+  const results = [];
+  for (let roll = 0; roll < 6; roll++) {
+    game.get("operatorSpin").click();
+    await vi.advanceTimersByTimeAsync(650);
+    results.push(game.run("answer"));
+  }
+
+  expect(results.every(Number.isInteger)).toBe(true);
+  expect(new Set(results.slice(0, 5)).size).toBe(5);
+  expect(results[5]).toBe(results[0]);
+});
+
+it("clears the solution cooldown and cancels a pending roll on reset", async () => {
+  const game = gameWithBoard([]);
+  game.run("Math.random = () => 0");
+  game.get("operatorSpin").click();
+  await vi.advanceTimersByTimeAsync(650);
+  const firstAnswer = game.run("answer");
+  expect(Number.isInteger(firstAnswer)).toBe(true);
+
+  game.get("operatorSpin").click();
+  game.run("resetRoundState()");
+  await vi.advanceTimersByTimeAsync(650);
+  expect(game.run("answer")).toBeNull();
+
+  game.run("currentOperations = GameRules.getMathSpinOperations(currentMode)");
+  game.get("operatorSpin").click();
+  await vi.advanceTimersByTimeAsync(650);
+  expect(game.run("answer")).toBe(firstAnswer);
+});
+
+it.each(["<", ">"])("orders operands correctly for %s", operator => {
+  const game = gameWithBoard([]);
+  for (let i = 0; i < 100; i++) {
+    const { first, second } = game.run(`choosePuzzle([${JSON.stringify(operator)}], 9, [], () => ${i / 100})`);
+    if (operator === "<") expect(first).toBeLessThan(second);
+    else expect(first).toBeGreaterThan(second);
+  }
 });

@@ -2,7 +2,7 @@
     'use strict';
 
     // Enable this when the school page is ready to share.
-    const features = Object.freeze({ forSchools: false });
+    const features = Object.freeze({ forSchools: true });
     window.FuNumberFeatures = features;
 
     const requiredFeature = document.documentElement.dataset.featurePage;

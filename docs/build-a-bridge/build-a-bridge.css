@@ -250,3 +250,15 @@ button:disabled { cursor: not-allowed; opacity: .5; }
     .bridge-stage { grid-column: 1 / -1; margin-bottom: 0; }
     .feedback { margin: 0; }
 }
+
+@media (max-width: 760px) and (orientation: portrait) {
+    .bridge-page .global-header { flex-wrap: nowrap; gap: 8px; }
+    .bridge-page .brand > span { display: none; }
+    .bridge-page .main-nav { flex: 0 0 auto; }
+    .bridge-page .main-nav > :is(a, button) {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        white-space: nowrap;
+    }
+}

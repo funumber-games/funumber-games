@@ -38,27 +38,24 @@
 
     <section class="game equation-game hidden" id="game" aria-label="Maths Spin game board">
         <div class="equation-side">
-            <div class="equation-wheels">
-                <p class="wheel-caption">Inner wheel: sign <span aria-hidden="true">•</span> Outer wheel: two numbers</p>
-                <div class="combined-wheel-stage">
-                    <div class="equation-pointer pointer-top number-pointer-top" aria-hidden="true"></div>
-                    <div class="wheel number-wheel" id="numberWheel" aria-label="Two-number wheel"></div>
-                    <div class="wheel operator-wheel" id="operatorWheel" aria-label="Operation wheel"></div>
-                    <div class="equation-pointer pointer-top operator-pointer-top" aria-hidden="true"></div>
-                    <div class="equation-pointer pointer-bottom number-pointer-bottom" aria-hidden="true"></div>
-                    <button type="button" class="spin-button" id="operatorSpin" aria-label="Spin both wheels">Spin</button>
+            <div class="roller-panel">
+                <div class="roller-row" role="group" aria-label="Equation rollers">
+                    <span class="equation-roller" id="firstRoller">?</span>
+                    <span class="equation-roller equation-operator" id="operationRoller">?</span>
+                    <span class="equation-roller" id="secondRoller">?</span>
                 </div>
+                <button type="button" class="solution-button roll-button" id="operatorSpin">Roll</button>
             </div>
-            <p class="equation-hint hidden" id="equationHint">Spin once: the sign wheel spins first, then the number wheel.</p>
+            <p class="equation-hint hidden" id="equationHint">Roll to choose two numbers and an operation.</p>
         </div>
         <div class="equation-controls">
             <div class="solution-controls">
                 <button type="button" class="solution-button" id="solutionButton" aria-controls="equationResult" aria-expanded="false" disabled>Show Solution</button>
                 <p class="equation-result hidden" id="equationResult" aria-live="polite"></p>
             </div>
-            <p class="equation-status" id="roundStatus" aria-live="polite">Spins used: 0/6</p>
+            <p class="equation-status" id="roundStatus" aria-live="polite">Rolls used: 0/6</p>
             <button type="button" class="voice-replay-button" id="replayVoiceButton" aria-label="Replay the spoken instruction">🔊 Hear Again</button>
-            <p id="voiceInstruction" class="visually-hidden" aria-live="polite">Spin both wheels to make an equation.</p>
+            <p id="voiceInstruction" class="visually-hidden" aria-live="polite">Roll to make an equation.</p>
         </div>
         <table id="grid" aria-label="Number grid"></table>
         <div id="gameOver" class="game-over hidden" role="dialog" aria-modal="true">
@@ -80,12 +77,12 @@
         <h2 id="instructionsTitle">How to play</h2>
         <ol class="instruction-steps">
             <li><strong>Choose a mode</strong><span>Pick Simple, Moderate, or Difficult. Difficult mode adds multiplication and division.</span></li>
-            <li><strong>Spin once for both wheels</strong><span>The smaller sign wheel spins first. Once it stops, the larger number wheel spins automatically.</span></li>
+            <li><strong>Roll to make an equation</strong><span>The three rollers show the first number, the operation and the second number.</span></li>
             <li><strong>Read the two numbers</strong><span>The arrows point to the two values for your equation.</span></li>
             <li><strong>Reveal and place the answer</strong><span>Use <strong>Show Solution</strong> when you want help, then click an empty space next to the same answer in its block.</span></li>
-            <li><strong>Complete the group</strong><span>The game fills connected empty spaces when there is enough room. Matching groups disappear and reset your spin counter.</span></li>
+            <li><strong>Complete the group</strong><span>The game fills connected empty spaces when there is enough room. Matching groups disappear and reset your roll counter.</span></li>
         </ol>
-        <p class="instruction-tip">Answers are kept within the mode’s number range. Division spins always make a whole-number result.</p>
+        <p class="instruction-tip">Answers are kept within the mode’s number range. Division rolls always make a whole-number result.</p>
     </section>
 </div>
 <footer class="site-footer">© 2026 FuNumber Games</footer>

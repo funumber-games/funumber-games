@@ -25,7 +25,7 @@ To enable it later, change that value to `true`. The homepage then shows **For S
 
 This is a visibility flag for a static site, not authentication or protection for files shipped with the website. The page remains marked `noindex, nofollow` while you share it directly with school contacts.
 
-The page recommends Build a Number, Vegetable Stall, Number Line-Up and Shape Escape. Feedback uses **Copy feedback**, with a selectable-text fallback when clipboard access is unavailable. Teachers can paste it into their existing conversation. No email address is configured, nothing is submitted, and no feedback is saved in browser storage. Website page analytics follows the existing site configuration.
+The page recommends Build a Number, Vegetable Stall, Number Line-Up and Shape Escape. Website page analytics follows the existing site configuration.
 
 ## Publish with GitHub Pages
 

@@ -2,10 +2,6 @@ const blockColors = [
     "#ea4d4d", "#ecbb46", "#f1efa8", "#6df16d", "#4fa9e3",
     "#d9d0f0", "#ed73e6", "#48e8a2", "#ef9224"
 ];
-const wheelColors = [
-    "#ed2d2d", "#eab127", "#838007", "#0ec50e", "#36abf6",
-    "#7344ea", "#ec61e3", "#56eaa9", "#f1ab57", "#ed7d35"
-];
 const modes = {
     simple: { gridSize: 6, startingNumbers: 6, answerLimit: GameRules.getMathSpinAnswerLimit("simple"), rotationLimit: 6 },
     moderate: { gridSize: 9, startingNumbers: 6, answerLimit: GameRules.getMathSpinAnswerLimit("moderate"), rotationLimit: 10 },
@@ -18,8 +14,7 @@ const game = document.getElementById("game");
 const modePanel = document.getElementById("modePanel");
 const startButton = document.getElementById("startButton");
 const changeModeButton = document.getElementById("changeModeButton");
-const operatorWheel = document.getElementById("operatorWheel");
-const numberWheel = document.getElementById("numberWheel");
+const rollers = ["firstRoller", "operationRoller", "secondRoller"].map(id => document.getElementById(id));
 const operatorSpinButton = document.getElementById("operatorSpin");
 const roundStatus = document.getElementById("roundStatus");
 const equationResult = document.getElementById("equationResult");
@@ -38,16 +33,11 @@ let currentOperands = null;
 let answer = null;
 let rawAnswer = null;
 let digitReductionSteps = [];
-let numberWheelValues = [];
-let operatorRotation = 0;
-let numberRotation = 0;
 let roundsWithoutClear = 0;
-let roundActive = false;
-let operatorSpun = false;
-let numbersSpun = false;
 let pairComplete = false;
-let operatorAnimating = false;
-let numbersAnimating = false;
+let rolling = false;
+let rollTimeout;
+const recentAnswers = [];
 let clearingMatches = false;
 let clearMatchesTimeout = null;
 let currentVoiceInstruction = "";
@@ -111,7 +101,7 @@ function clearAnswerReminder() {
 function scheduleAnswerReminder(getMessage = () => "Check out the solution.") {
     clearAnswerReminder();
     answerReminderTimeout=setTimeout(()=>{
-        if (!pairComplete || operatorAnimating || numbersAnimating || clearingMatches || !gameOverPopup.classList.contains("hidden")) return;
+        if (!pairComplete || rolling || clearingMatches || !gameOverPopup.classList.contains("hidden")) return;
         speakInstruction(getMessage());
     },5000);
 }
@@ -152,8 +142,6 @@ function returnToModeSelection() {
     resetRoundState();
     document.body.classList.remove("playing");
     table.replaceChildren();
-    operatorWheel.replaceChildren();
-    numberWheel.replaceChildren();
     gameOverPopup.classList.add("hidden");
     game.classList.add("hidden");
     modePanel.classList.remove("hidden");
@@ -164,6 +152,12 @@ function returnToModeSelection() {
 
 function resetRoundState() {
     gameVersion++;
+    clearTimeout(rollTimeout);
+    recentAnswers.length = 0;
+    rollers.forEach(roller => {
+        roller.textContent = "?";
+        roller.classList.remove("rolling");
+    });
     document.querySelectorAll(".match-celebration, .block-confetti").forEach(effect => effect.remove());
     matchesSinceLastSpin = 0;
     remainingChoiceGuidanceSpoken = false;
@@ -175,15 +169,8 @@ function resetRoundState() {
     answer = null;
     rawAnswer = null;
     digitReductionSteps = [];
-    numberWheelValues = [];
-    operatorRotation = 0;
-    numberRotation = 0;
-    roundActive = false;
-    operatorSpun = false;
-    numbersSpun = false;
     pairComplete = false;
-    operatorAnimating = false;
-    numbersAnimating = false;
+    rolling = false;
     clearingMatches = false;
     operatorSpinButton.disabled = false;
 }
@@ -197,28 +184,26 @@ function startGame(modeKey) {
     document.body.classList.add("playing");
     const config = modes[currentMode];
     currentOperations = GameRules.getMathSpinOperations(currentMode);
-    roundStatus.textContent = `Spins used: 0/${config.rotationLimit}`;
-    equationResult.textContent = "Spin both wheels to reveal the answer";
+    roundStatus.textContent = `Rolls used: 0/${config.rotationLimit}`;
+    equationResult.textContent = "Roll to reveal an equation";
     equationResult.classList.add("hidden");
     solutionButton.textContent = "Show Solution";
     solutionButton.setAttribute("aria-expanded", "false");
     solutionButton.disabled = true;
-    equationHint.textContent = "Spin once: the sign wheel spins first, then the number wheel.";
+    equationHint.textContent = "Roll to choose two numbers and an operation.";
     gameOverPopup.classList.add("hidden");
     spinButtonReset();
     buildTable(config);
     populateRandomNumbers(config);
     modePanel.classList.add("hidden");
     game.classList.remove("hidden");
-    buildWheel(operatorWheel, currentOperations, true, operatorRotation);
-    buildWheel(numberWheel, Array(10).fill("?"), false, numberRotation);
     startButton.textContent = "Start / Reset";
     changeModeButton.classList.remove("hidden");
-    requestAnimationFrame(() => speakInstruction("Welcome to Maths Spin! Solve the wheel’s maths puzzles to clear the board. Press Spin. The sign wheel spins first, then the number wheel. Work out the answer. Find that number on the board, then tap an empty square next to it."));
+    requestAnimationFrame(() => speakInstruction("Welcome to Maths Spin! Solve maths puzzles to clear the board. Press Roll to choose two numbers and an operation. Work out the answer. Find that number on the board, then tap an empty square next to it."));
 }
 
 function spinButtonReset() {
-    operatorSpinButton.textContent = "Spin";
+    operatorSpinButton.textContent = "Roll";
     operatorSpinButton.disabled = false;
 }
 
@@ -252,124 +237,76 @@ function populateRandomNumbers(config) {
     }
 }
 
-function buildWheel(wheel, labels, isOperator, currentRotation) {
-    wheel.replaceChildren();
-    wheel.style.transition = "none";
-    wheel.style.transform = `rotate(${currentRotation}deg)`;
-    const sectionAngle = 360 / labels.length;
-    const stops = labels.map((_, index) =>
-        `${wheelColors[index % wheelColors.length]} ${index * sectionAngle}deg ${(index + 1) * sectionAngle}deg`
-    );
-    wheel.style.background = `conic-gradient(${stops.join(", ")})`;
-    const radius = isOperator ? 35 : 42;
-    const currentAngle = ((currentRotation % 360) + 360) % 360;
-    labels.forEach((value, index) => {
-        const label = document.createElement("span");
-        label.className = `wheel-number ${isOperator ? "operator-label" : ""}`;
-        label.dataset.index = index;
-        label.textContent = isOperator ? symbolNames[value] : value;
-        const angle = index * sectionAngle + sectionAngle / 2;
-        const radians = angle * Math.PI / 180;
-        label.style.left = `${50 + radius * Math.sin(radians)}%`;
-        label.style.top = `${50 - radius * Math.cos(radians)}%`;
-        label.style.setProperty("--counter-rotation", `${-currentAngle}deg`);
-        wheel.appendChild(label);
-    });
-    requestAnimationFrame(() => { wheel.style.transition = "transform 850ms cubic-bezier(.12,.72,.18,1)"; });
-}
-
 function beginNextRound() {
     if (GameRules.hasReachedSpinLimit(roundsWithoutClear, modes[currentMode].rotationLimit)) {
         endGame("Try again!", "loss");
         return false;
     }
-    roundActive = true;
-    operatorSpun = false;
-    numbersSpun = false;
     pairComplete = false;
     currentOperator = null;
     currentOperands = null;
     answer = null;
     rawAnswer = null;
     digitReductionSteps = [];
-    numberWheelValues = [];
     equationResult.replaceChildren();
     equationResult.classList.add("hidden");
     solutionButton.textContent = "Show Solution";
     solutionButton.setAttribute("aria-expanded", "false");
     solutionButton.disabled = true;
-    equationHint.textContent = "Spin once: the sign wheel spins first, then the number wheel.";
+    equationHint.textContent = "Roll to choose two numbers and an operation.";
     operatorSpinButton.disabled = false;
-    operatorWheel.querySelectorAll(".wheel-number").forEach(label => label.classList.remove("selected"));
-    numberWheel.querySelectorAll(".wheel-number").forEach(label => label.classList.remove("selected"));
     return true;
 }
 
-operatorSpinButton.addEventListener("click", () => {
-    if (!currentMode || operatorAnimating || clearingMatches || !gameOverPopup.classList.contains("hidden")) return;
-    if (!roundActive || pairComplete) {
-        if (!beginNextRound()) return;
-    }
-    if (operatorSpun) return;
-    clearAnswerReminder();
-    matchesSinceLastSpin = GameRules.updateMatchStreak(matchesSinceLastSpin, "spin").count;
-    operatorAnimating = true;
-    operatorSpinButton.disabled = true;
-    operatorRotation += 360 * 5 + Math.random() * 360;
-    operatorWheel.style.transform = `rotate(${operatorRotation}deg)`;
-});
-
-function spinNumberWheel() {
-    if (!GameRules.canSpinMathNumberWheel(
-        roundActive, Boolean(currentOperator), operatorAnimating, numbersAnimating, numbersSpun,
-        clearingMatches, !gameOverPopup.classList.contains("hidden")
-    )) return;
-    numbersAnimating = true;
-    const targetRotation = numberRotation + 360 * 5 + Math.random() * 360;
-    const wheelData = GameRules.createNumberWheelValues(
-        targetRotation, currentOperator, modes[currentMode].answerLimit
-    );
-    numberWheelValues = wheelData.values;
-    buildWheel(numberWheel, numberWheelValues, false, numberRotation);
-    numberRotation = targetRotation;
-    requestAnimationFrame(() => { numberWheel.style.transform = `rotate(${numberRotation}deg)`; });
+function choosePuzzle(operations, answerLimit, history, random = Math.random) {
+    const groups = operations.map(operator => {
+        const pairs = [];
+        for (let first = 1; first <= 9; first++) {
+            for (let second = 1; second <= 9; second++) {
+                if ((operator === "-" || operator === ">") && first <= second) continue;
+                if (operator === "<" && first >= second) continue;
+                const solution = GameRules.calculateOperationResult(operator, first, second);
+                if (solution >= 1 && solution <= answerLimit && !history.includes(solution)) {
+                    pairs.push({ operator, first, second, solution });
+                }
+            }
+        }
+        return pairs;
+    }).filter(pairs => pairs.length);
+    const pairs = groups[Math.floor(random() * groups.length)];
+    return pairs[Math.floor(random() * pairs.length)];
 }
 
-operatorWheel.addEventListener("transitionend", event => {
-    if (event.target !== operatorWheel || event.propertyName !== "transform" || !operatorAnimating) return;
-    operatorAnimating = false;
-    operatorSpun = true;
-    const index = GameRules.getWheelNumber(operatorRotation, currentOperations.length) - 1;
-    currentOperator = currentOperations[index];
-    operatorWheel.querySelectorAll(".wheel-number").forEach(label => {
-        label.classList.toggle("selected", Number(label.dataset.index) === index);
-        label.style.setProperty("--counter-rotation", `${-(((operatorRotation % 360) + 360) % 360)}deg`);
-    });
-    equationHint.textContent = `${symbolNames[currentOperator]} selected. The number wheel is spinning now.`;
-    spinNumberWheel();
+operatorSpinButton.addEventListener("click", () => {
+    if (!currentMode || rolling || clearingMatches || !gameOverPopup.classList.contains("hidden")) return;
+    if (!beginNextRound()) return;
+    clearAnswerReminder();
+    matchesSinceLastSpin = GameRules.updateMatchStreak(matchesSinceLastSpin, "spin").count;
+    const puzzle = choosePuzzle(currentOperations, modes[currentMode].answerLimit, recentAnswers);
+    rolling = true;
+    operatorSpinButton.disabled = true;
+    rollers.forEach(roller => roller.classList.add("rolling"));
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    rollTimeout = setTimeout(() => revealPuzzle(puzzle), reducedMotion ? 0 : 650);
 });
 
-numberWheel.addEventListener("transitionend", event => {
-    if (event.target !== numberWheel || event.propertyName !== "transform" || !numbersAnimating) return;
-    numbersAnimating = false;
-    numbersSpun = true;
+function revealPuzzle({ operator, first, second, solution }) {
+    rolling = false;
     pairComplete = true;
     roundsWithoutClear++;
-    const selectedIndices = GameRules.getOppositeSectorIndices(numberRotation, 10);
-    const [firstIndex, secondIndex] = selectedIndices;
-    const first = numberWheelValues[firstIndex];
-    const second = numberWheelValues[secondIndex];
+    currentOperator = operator;
     currentOperands = [first, second];
-    rawAnswer = GameRules.calculateRawOperationResult(currentOperator, first, second);
+    rawAnswer = GameRules.calculateRawOperationResult(operator, first, second);
     digitReductionSteps = GameRules.getDigitReductionSteps(rawAnswer);
-    answer = GameRules.calculateOperationResult(currentOperator, first, second);
-    numberWheel.querySelectorAll(".wheel-number").forEach(label => {
-        const index = Number(label.dataset.index);
-        label.classList.toggle("selected", selectedIndices.includes(index));
-        label.style.setProperty("--counter-rotation", `${-(((numberRotation % 360) + 360) % 360)}deg`);
+    answer = solution;
+    recentAnswers.push(answer);
+    if (recentAnswers.length > 4) recentAnswers.shift();
+    [first, symbolNames[operator], second].forEach((value, index) => {
+        rollers[index].textContent = String(value);
+        rollers[index].classList.remove("rolling");
     });
     const limit = modes[currentMode].rotationLimit;
-    roundStatus.textContent = `Spins used: ${roundsWithoutClear}/${limit}`;
+    roundStatus.textContent = `Rolls used: ${roundsWithoutClear}/${limit}`;
     operatorSpinButton.disabled = false;
     equationResult.replaceChildren(document.createTextNode(digitReductionSteps.length?`${reductionWorking(first,second,false)} `:`${first} ${symbolNames[currentOperator]} ${second} = `));
     const answerBadge = document.createElement("strong");
@@ -398,21 +335,21 @@ numberWheel.addEventListener("transitionend", event => {
     } else {
         speakInstruction(`${equationPrompt(currentOperator, first, second)}${reductionSpeech()}`);
         scheduleAnswerReminder(() => {
-            equationHint.textContent = "No matching empty cell. Spin again.";
+            equationHint.textContent = "No matching empty cell. Roll again.";
             return missedSpinMessage(board, remainingSpins);
         });
     }
-});
+}
 
 function missedSpinMessage(board, remainingSpins) {
-    if (remainingSpins === 2) return "2 spins left. Good luck!";
+    if (remainingSpins === 2) return "2 rolls left. Good luck!";
     const numbers = [...new Set(board.flat().filter(value => value !== null).map(Number))].sort((a, b) => a - b);
     if (!remainingChoiceGuidanceSpoken && numbers.length > 0 && numbers.length <= 3) {
         remainingChoiceGuidanceSpoken = true;
         if (numbers.length === 1) return `The number you need is ${numbers[0]}. Good luck!`;
-        return `You need one of these numbers: ${numbers.slice(0, -1).join(", ")} or ${numbers.at(-1)}. Spin again.`;
+        return `You need one of these numbers: ${numbers.slice(0, -1).join(", ")} or ${numbers.at(-1)}. Roll again.`;
     }
-    return "Spin Again";
+    return "Roll again";
 }
 
 function showMatchCelebration(message) {
@@ -464,7 +401,7 @@ table.addEventListener("click", event => {
     clearAnswerReminder();
     const cell = event.target.closest("td");
     if (!cell || !currentMode || !GameRules.canPlaceFromCurrentSpin(
-        pairComplete, operatorAnimating || numbersAnimating, clearingMatches,
+        pairComplete, rolling, clearingMatches,
         !gameOverPopup.classList.contains("hidden")
     )) return;
     if (cell.textContent.trim() !== "") return;
@@ -499,7 +436,7 @@ table.addEventListener("click", event => {
             matches.forEach(match => { match.textContent = ""; });
             roundsWithoutClear = GameRules.getNextSpinStreak(roundsWithoutClear, matches.length);
             const limit = modes[currentMode].rotationLimit;
-            roundStatus.textContent = `Spins used: ${roundsWithoutClear}/${limit}`;
+            roundStatus.textContent = `Rolls used: ${roundsWithoutClear}/${limit}`;
             const announcement = GameRules.getCombinedMatchAnnouncement(streak.announcement, Boolean(emptiedBlock));
             if (announcement) showMatchCelebration(emptiedBlock ? "Nice Job!" : announcement);
             if (emptiedBlock) showBlockConfetti(emptiedBlock.anchor, emptiedBlock.color);
