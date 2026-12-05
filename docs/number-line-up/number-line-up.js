@@ -202,6 +202,7 @@
     function nextRound() {
         if (!solved) return;
         if (roundIndex < TOTAL_ROUNDS - 1) { roundIndex++; startRound(); return; }
+        globalThis.FuNumberProgress?.complete();
         clearContext(); ui.gamePanel.hidden = true; ui.finishPanel.hidden = false; document.body.classList.remove('playing');
         speak('What a wonderful parade! You put numbers in ascending and descending order. Well done!'); ui.playAgainButton.focus();
     }

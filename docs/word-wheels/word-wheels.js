@@ -181,6 +181,7 @@
         updateScoreDisplay();
         addRoundScore(round, roundScore);
         if (rules.getRoundCompletion(round, foundKeys.size) === "win") {
+            globalThis.FuNumberProgress?.complete();
             phase = "ending-delay";
             setSpinLabel("Game complete", true);
             setStatus("All ten rounds are complete! Your results are ready.");

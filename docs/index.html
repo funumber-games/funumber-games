@@ -10,6 +10,9 @@
     <meta name="description" content="Play free interactive maths and number games for children. Practise counting, number recognition, place value, shapes, spelling and mental maths.">
     <title>Free Maths Games for Kids | FuNumber Games</title>
     <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="home-map.css">
+    <script defer src="game-progress.js"></script>
+    <script defer src="home-map.js"></script>
 </head>
 <body class="site-page home-page">
 <header class="global-header">
@@ -43,35 +46,74 @@
     </section>
 
     <section class="games-section page-shell" id="games" aria-labelledby="games-title">
-        <div class="section-heading">
-            <p class="eyebrow">PICK YOUR NEXT ADVENTURE</p>
-            <h2 id="games-title">Choose a game</h2>
+        <div class="map-section-heading">
+            <div class="section-heading">
+                <p class="eyebrow">PICK YOUR NEXT ADVENTURE</p>
+                <h2 id="games-title">Choose a game</h2>
+            </div>
+            <div class="map-resume">
+                <a id="map-continue" href="build-a-number/index.html">Continue Playing</a>
+                <small id="map-progress" aria-live="polite"></small>
+            </div>
         </div>
-        <div class="game-list">
-            <a class="game-list-card game-list-gold" href="build-a-number/index.html">
-                <span class="game-list-icon" aria-hidden="true">🎪</span>
-                <div class="game-list-copy">
-                    <p class="game-kicker">CHOOSE • TURN • BUILD</p>
-                    <h3>Build a Number</h3>
-                    <p>Join standing, sleeping, slanting, and curved pieces to make numerals from 0 to 9.</p>
-                </div>
-                <span class="game-tile-arrow" aria-hidden="true">→</span>
-            </a>
-            <a class="game-list-card game-list-gold" href="build-a-bridge/index.html"><span class="game-list-icon" aria-hidden="true">🌉</span><div class="game-list-copy"><p class="game-kicker">MEASURE • MATCH • CROSS</p><h3>Build a Bridge</h3><p>Measure the creek with equal blocks, choose the matching plank, and help the rabbit cross.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-teal" href="find-the-kitten/index.html"><span class="game-list-icon" aria-hidden="true">🐱</span><div class="game-list-copy"><p class="game-kicker">LOOK • LISTEN • DISCOVER</p><h3>Find the Kitten</h3><p>Follow spatial clues, discover hidden digits, and help a playful kitten peek out.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-coral" href="program/index.html"><span class="game-list-icon" aria-hidden="true">🎡</span><div class="game-list-copy"><p class="game-kicker">SPIN • MATCH • CELEBRATE</p><h3>Number Match</h3><p>Spin for a number, fill connected spaces, and clear matching groups.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-teal" href="vegetable-stall/index.html"><span class="game-list-icon" aria-hidden="true">🥕</span><div class="game-list-copy"><p class="game-kicker">LISTEN • COUNT • MATCH</p><h3>Vegetable Stall</h3><p>Fill the customer's basket one vegetable at a time, then choose the matching numeral.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-coral" href="bundle-delivery/index.html"><span class="game-list-icon" aria-hidden="true">🪵</span><div class="game-list-copy"><p class="game-kicker">PACK • BUILD • DELIVER</p><h3>Bundle Delivery</h3><p>Build two-digit orders with tied bundles of ten and loose craft sticks.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-gold" href="place-value/index.html"><span class="game-list-icon" aria-hidden="true">🔢</span><div class="game-list-copy"><p class="game-kicker">SPIN • BUILD • LEARN</p><h3>Place Value Builder</h3><p>Build roller numbers with colorful hundreds, tens, and ones blocks.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-gold" href="number-line-up/index.html"><span class="game-list-icon" aria-hidden="true">🎪</span><div class="game-list-copy"><p class="game-kicker">LOOK • COMPARE • LINE UP</p><h3>Number Line-Up</h3><p>Put number cards on the circus animals’ heads to practise ascending and descending order.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-violet" href="equation/index.html"><span class="game-list-icon" aria-hidden="true">➗</span><div class="game-list-copy"><p class="game-kicker">SPIN • SOLVE • MATCH</p><h3>Maths Spin</h3><p>Spin for an operation and two numbers, then match the answer on the board.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-violet" href="spell-the-number/index.html"><span class="game-list-icon" aria-hidden="true">🔠</span><div class="game-list-copy"><p class="game-kicker">LOOK • LISTEN • SPELL</p><h3>Spell the Number</h3><p>Choose friendly circus animals to spell each number word from left to right.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-teal" href="shape-escape/index.html"><span class="game-list-icon" aria-hidden="true">🏠</span><div class="game-list-copy"><p class="game-kicker">SPIN • MATCH • ESCAPE</p><h3>Shape Escape</h3><p>Spin for a shape and help it escape through the matching window.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-gold" href="roll-or-stack/index.html"><span class="game-list-icon" aria-hidden="true">🎪</span><div class="game-list-copy"><p class="game-kicker">TURN • TEST • DISCOVER</p><h3>Roll or Stack?</h3><p>Test playful toys on a slide and block to discover how shapes move and balance.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-violet" href="sort-and-send/index.html"><span class="game-list-icon" aria-hidden="true">🚪</span><div class="game-list-copy"><p class="game-kicker">SPIN • SORT • LEARN</p><h3>Sort &amp; Send</h3><p>Sort two playful items through the right category doors.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-coral" href="skipping-frog/index.html"><span class="game-list-icon" aria-hidden="true">🐸</span><div class="game-list-copy"><p class="game-kicker">SPIN • SKIP • SPLASH</p><h3>Skipping Frog</h3><p>Skip count across a winding river and help the frog find every stone.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-teal" href="./word-wheels/index.html"><span class="game-list-icon" aria-hidden="true">🔤</span><div class="game-list-copy"><p class="game-kicker">SPIN • SEARCH • REVEAL</p><h3>Word Wheels</h3><p>Make a three-letter word, find it in the letter board, and uncover numbers.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
-            <a class="game-list-card game-list-gold" href="memory-box/index.html"><span class="game-list-icon" aria-hidden="true">🎁</span><div class="game-list-copy"><p class="game-kicker">MEMORIZE • SPIN • MATCH</p><h3>Memory Box</h3><p>Remember the number and emoji pairs, then find each hidden match.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span></a>
+        <div class="adventure-map">
+            <div class="map-start"><strong>Start here</strong></div>
+            <svg class="map-road" aria-hidden="true">
+                <path class="map-road-edge"></path>
+                <path class="map-road-sand"></path>
+                <path class="map-road-markings"></path>
+            </svg>
+            <div class="map-penguin" aria-hidden="true">
+                <div class="penguin-facing"><div class="penguin-pose">
+                    <img class="penguin-piece penguin-foot-far" src="map-art/penguin.png" alt="">
+                    <img class="penguin-piece penguin-foot-near" src="map-art/penguin.png" alt="">
+                    <img class="penguin-piece penguin-body" src="map-art/penguin.png" alt="">
+                    <img class="penguin-piece penguin-flipper" src="map-art/penguin.png" alt="">
+                </div></div>
+            </div>
+            <div class="game-list">
+                <a class="game-list-card game-list-gold" href="build-a-number/index.html"><img class="map-stop-art" src="map-art/build-a-number.jpg" alt="" loading="lazy" width="440" height="247">
+                    <span class="game-list-icon" aria-hidden="true">🎪</span>
+                    <div class="game-list-copy">
+                        <p class="game-kicker">CHOOSE • TURN • BUILD</p>
+                        <h3>Build a Number</h3>
+                        <p>Join standing, sleeping, slanting, and curved pieces to make numerals from 0 to 9.</p>
+                    </div>
+                    <span class="game-tile-arrow" aria-hidden="true">→</span>
+                <span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-gold" href="build-a-bridge/index.html"><img class="map-stop-art" src="map-art/build-a-bridge.jpg" alt="" loading="lazy" width="440" height="247"><span class="game-list-icon" aria-hidden="true">🌉</span><div class="game-list-copy"><p class="game-kicker">MEASURE • MATCH • CROSS</p><h3>Build a Bridge</h3><p>Measure the creek with equal blocks, choose the matching plank, and help the rabbit cross.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-teal" href="find-the-kitten/index.html"><img class="map-stop-art" src="map-art/find-the-kitten.jpg" alt="" loading="lazy" width="440" height="290"><span class="game-list-icon" aria-hidden="true">🐱</span><div class="game-list-copy"><p class="game-kicker">LOOK • LISTEN • DISCOVER</p><h3>Find the Kitten</h3><p>Follow spatial clues, discover hidden digits, and help a playful kitten peek out.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-coral" href="program/index.html"><img class="map-stop-art" src="map-art/program.jpg" alt="" loading="lazy" width="440" height="266"><span class="game-list-icon" aria-hidden="true">🎡</span><div class="game-list-copy"><p class="game-kicker">SPIN • MATCH • CELEBRATE</p><h3>Number Match</h3><p>Spin for a number, fill connected spaces, and clear matching groups.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-teal" href="vegetable-stall/index.html"><img class="map-stop-art" src="map-art/vegetable-stall.jpg" alt="" loading="lazy" width="440" height="247"><span class="game-list-icon" aria-hidden="true">🥕</span><div class="game-list-copy"><p class="game-kicker">LISTEN • COUNT • MATCH</p><h3>Vegetable Stall</h3><p>Fill the customer's basket one vegetable at a time, then choose the matching numeral.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-coral" href="bundle-delivery/index.html"><img class="map-stop-art" src="map-art/bundle-delivery.jpg" alt="" loading="lazy" width="440" height="247"><span class="game-list-icon" aria-hidden="true">🪵</span><div class="game-list-copy"><p class="game-kicker">PACK • BUILD • DELIVER</p><h3>Bundle Delivery</h3><p>Build two-digit orders with tied bundles of ten and loose craft sticks.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-gold" href="place-value/index.html"><img class="map-stop-art" src="map-art/place-value.jpg" alt="" loading="lazy" width="440" height="290"><span class="game-list-icon" aria-hidden="true">🔢</span><div class="game-list-copy"><p class="game-kicker">SPIN • BUILD • LEARN</p><h3>Place Value Builder</h3><p>Build roller numbers with colorful hundreds, tens, and ones blocks.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-gold" href="number-line-up/index.html"><img class="map-stop-art" src="map-art/number-line-up.jpg" alt="" loading="lazy" width="440" height="258"><span class="game-list-icon" aria-hidden="true">🎪</span><div class="game-list-copy"><p class="game-kicker">LOOK • COMPARE • LINE UP</p><h3>Number Line-Up</h3><p>Put number cards on the circus animals’ heads to practise ascending and descending order.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-violet" href="equation/index.html"><img class="map-stop-art" src="map-art/equation.jpg" alt="" loading="lazy" width="440" height="270"><span class="game-list-icon" aria-hidden="true">➗</span><div class="game-list-copy"><p class="game-kicker">SPIN • SOLVE • MATCH</p><h3>Maths Spin</h3><p>Spin for an operation and two numbers, then match the answer on the board.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-violet" href="spell-the-number/index.html"><img class="map-stop-art" src="map-art/spell-the-number.jpg" alt="" loading="lazy" width="440" height="247"><span class="game-list-icon" aria-hidden="true">🔠</span><div class="game-list-copy"><p class="game-kicker">LOOK • LISTEN • SPELL</p><h3>Spell the Number</h3><p>Choose friendly circus animals to spell each number word from left to right.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-teal" href="shape-escape/index.html"><img class="map-stop-art" src="map-art/shape-escape.jpg" alt="" loading="lazy" width="440" height="220"><span class="game-list-icon" aria-hidden="true">🏠</span><div class="game-list-copy"><p class="game-kicker">SPIN • MATCH • ESCAPE</p><h3>Shape Escape</h3><p>Spin for a shape and help it escape through the matching window.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-gold" href="roll-or-stack/index.html"><img class="map-stop-art" src="map-art/roll-or-stack.jpg" alt="" loading="lazy" width="440" height="220"><span class="game-list-icon" aria-hidden="true">🎪</span><div class="game-list-copy"><p class="game-kicker">TURN • TEST • DISCOVER</p><h3>Roll or Stack?</h3><p>Test playful toys on a slide and block to discover how shapes move and balance.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-violet" href="sort-and-send/index.html"><img class="map-stop-art" src="map-art/sort-and-send.jpg" alt="" loading="lazy" width="440" height="247"><span class="game-list-icon" aria-hidden="true">🚪</span><div class="game-list-copy"><p class="game-kicker">SPIN • SORT • LEARN</p><h3>Sort &amp; Send</h3><p>Sort two playful items through the right category doors.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-coral" href="skipping-frog/index.html"><img class="map-stop-art" src="map-art/skipping-frog.jpg" alt="" loading="lazy" width="440" height="241"><span class="game-list-icon" aria-hidden="true">🐸</span><div class="game-list-copy"><p class="game-kicker">SPIN • SKIP • SPLASH</p><h3>Skipping Frog</h3><p>Skip count across a winding river and help the frog find every stone.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-teal" href="./word-wheels/index.html"><img class="map-stop-art" src="map-art/word-wheels.jpg" alt="" loading="lazy" width="440" height="266"><span class="game-list-icon" aria-hidden="true">🔤</span><div class="game-list-copy"><p class="game-kicker">SPIN • SEARCH • REVEAL</p><h3>Word Wheels</h3><p>Make a three-letter word, find it in the letter board, and uncover numbers.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-gold" href="memory-box/index.html"><img class="map-stop-art" src="map-art/memory-box.jpg" alt="" loading="lazy" width="660" height="400"><span class="game-list-icon" aria-hidden="true">🎁</span><div class="game-list-copy"><p class="game-kicker">MEMORIZE • SPIN • MATCH</p><h3>Memory Box</h3><p>Remember the number and emoji pairs, then find each hidden match.</p></div><span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+            </div>
+
+            <section class="map-team" id="team-games" aria-labelledby="team-games-title">
+            <div class="section-heading">
+                <h2 id="team-games-title">Team Games</h2>
+            </div>
+            <div class="game-list">
+                <a class="game-list-card game-list-coral" href="number-match-team/index.html"><img class="map-stop-art" src="map-art/number-match-team.jpg" alt="" loading="lazy" width="440" height="266">
+                    <span class="game-list-icon" aria-hidden="true">🎡</span>
+                    <div class="game-list-copy">
+                        <h3>Number Match Team Game</h3>
+                        <p>Share one wheel, take turns matching on your own boards, and race to clear yours first.</p>
+                    </div>
+                    <span class="game-tile-arrow" aria-hidden="true">→</span>
+                <span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+            </div>
+        </section>
+
         </div>
     </section>
 

@@ -44,6 +44,27 @@
         return { niceJobMs: 1100, finalDelayMs: 1150 };
     }
 
+    function createNumberMatchBoard(gridSize, wheelNumbers, random = Math.random) {
+        const board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+        const blockCount = gridSize / 3;
+        for (let blockRow = 0; blockRow < blockCount; blockRow++) {
+            for (let blockCol = 0; blockCol < blockCount; blockCol++) {
+                const positions = Array.from({ length: 9 }, (_, index) => index);
+                for (let i = positions.length - 1; i > 0; i--) {
+                    const j = Math.floor(random() * (i + 1));
+                    [positions[i], positions[j]] = [positions[j], positions[i]];
+                }
+
+                for (const position of positions.slice(0, 4)) {
+                    const row = blockRow * 3 + Math.floor(position / 3);
+                    const col = blockCol * 3 + position % 3;
+                    board[row][col] = Math.floor(random() * wheelNumbers) + 1;
+                }
+            }
+        }
+        return board;
+    }
+
     function inSameBlock(row, column, startRow, startColumn, blockSize) {
         return Math.floor(row / blockSize) === Math.floor(startRow / blockSize) &&
             Math.floor(column / blockSize) === Math.floor(startColumn / blockSize);
@@ -198,6 +219,7 @@
     }
 
     return {
+        createNumberMatchBoard,
         getWheelNumber,
         getWheelLabelPosition,
         updateMatchStreak,

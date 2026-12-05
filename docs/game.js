@@ -1,3 +1,4 @@
+const { showMatchCelebration, showBlockConfetti } = NumberMatchEffects;
 const blockColors = [
     "#ea4d4d", "#ecbb46", "#f1efa8",
     "#6df16d", "#4fa9e3", "#d9d0f0",
@@ -124,23 +125,11 @@ function buildTable(config) {
 }
 
 function populateRandomNumbers(config) {
-    const blockCount = config.gridSize / 3;
-    for (let blockRow = 0; blockRow < blockCount; blockRow++) {
-        for (let blockCol = 0; blockCol < blockCount; blockCol++) {
-            const positions = Array.from({ length: 9 }, (_, index) => index);
-            for (let i = positions.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [positions[i], positions[j]] = [positions[j], positions[i]];
-            }
-
-            for (const position of positions.slice(0, 4)) {
-                const row = blockRow * 3 + Math.floor(position / 3);
-                const col = blockCol * 3 + position % 3;
-                table.rows[row].cells[col].textContent =
-                    Math.floor(Math.random() * config.wheelNumbers) + 1;
-            }
-        }
-    }
+    GameRules.createNumberMatchBoard(config.gridSize, config.wheelNumbers).forEach((row, rowIndex) => {
+        row.forEach((number, column) => {
+            table.rows[rowIndex].cells[column].textContent = number ?? "";
+        });
+    });
 }
 
 function buildWheel(config) {
@@ -231,16 +220,6 @@ wheel.addEventListener("transitionend", event => {
     }
 });
 
-function showMatchCelebration() {
-    document.querySelector(".match-celebration")?.remove();
-    const celebration=document.createElement("div");
-    celebration.className="match-celebration";
-    celebration.setAttribute("aria-hidden","true");
-    celebration.textContent="✨ Nice Job! ✨";
-    document.body.appendChild(celebration);
-    window.setTimeout(()=>celebration.remove(),celebrationTimings.niceJobMs);
-}
-
 function blockEmptiedBy(matches) {
     if(!matches.length)return null;
     const first=matches[0];
@@ -254,26 +233,6 @@ function blockEmptiedBy(matches) {
     return blockCells.every(cell=>matched.has(cell)||cell.textContent.trim()==="")
         ? {anchor:table.rows[startRow+1].cells[startColumn+1],color:first.style.backgroundColor}
         : null;
-}
-
-function showBlockConfetti(anchor,color) {
-    const bounds=anchor.getBoundingClientRect();
-    const originX=bounds.left+bounds.width/2;
-    const originY=bounds.top+bounds.height/2;
-    for(let index=0;index<28;index++){
-        const particle=document.createElement("span");
-        const angle=(Math.PI*2*index/28)+(Math.random()*.22-.11);
-        const distance=55+Math.random()*85;
-        particle.className="block-confetti";
-        particle.style.setProperty("--origin-x",`${originX}px`);
-        particle.style.setProperty("--origin-y",`${originY}px`);
-        particle.style.setProperty("--burst-x",`${Math.cos(angle)*distance}px`);
-        particle.style.setProperty("--burst-y",`${Math.sin(angle)*distance-24}px`);
-        particle.style.setProperty("--confetti-color",GameRules.getBlockConfettiColor(color));
-        particle.style.setProperty("--confetti-rotation",`${Math.random()*540-270}deg`);
-        document.body.appendChild(particle);
-        window.setTimeout(()=>particle.remove(),1000);
-    }
 }
 
 table.addEventListener("click", event => {
@@ -349,6 +308,7 @@ function checkForLastNumber() {
 }
 
 function endGame(message, outcome) {
+    if (outcome === "win") globalThis.FuNumberProgress?.complete();
     gameOverTitle.textContent = message;
     gameOverCard.classList.toggle("win-banner", outcome === "win");
     gameOverCard.classList.toggle("loss-banner", outcome === "loss");

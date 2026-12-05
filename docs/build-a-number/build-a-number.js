@@ -114,6 +114,7 @@
     state.locked=true; const completedRound=state.roundId; render();
     await new Promise(resolve=>setTimeout(resolve,1000));
     if(completedRound!==state.roundId||!state.locked)return;
+    globalThis.FuNumberProgress?.complete();
     byId('celebrationText').textContent=`You built the number ${state.number}!`;
     byId('celebration').hidden=false; launchConfetti(); speak(`Fantastic! You built the number ${state.number}.`, { interrupt: false });
   }

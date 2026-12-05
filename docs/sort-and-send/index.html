@@ -58,6 +58,7 @@
     @keyframes wrong-door{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}@keyframes wrong-item{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}60%{transform:translateX(6px)}}@keyframes star-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-25deg)}55%{opacity:1;transform:translate(-50%,-70%) scale(1.2) rotate(12deg)}100%{opacity:0;transform:translate(-50%,-110%) scale(.8) rotate(25deg)}}@keyframes success-pop{0%{transform:scale(.96)}55%{transform:scale(1.035)}100%{transform:scale(1)}}@keyframes retry-pop{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
   </style>
   <link rel="stylesheet" href="themes.css">
+    <script defer src="../game-progress.js" data-game="sort-and-send"></script>
 </head>
 <body>
   <header class="global-header">
@@ -313,7 +314,7 @@
           if(runId!==state.runId)return;
           setItem(remaining,null);document.querySelectorAll(".door").forEach(d=>d.classList.remove("open","correct","wrong","shake"));
           state.score+=2;state.round++;state.selected=null;updateStatus();
-          if(state.round>=MODES[state.mode].rounds){state.phase="over";feedback.className="feedback success";feedback.textContent="Every item found its home! You did it!";narration.then(()=>{if(runId===state.runId)speak("Wonderful sorting! You answered every question!");});showModal("Wonderful sorting!",`You sorted all ${MODES[state.mode].rounds} rounds and sent ${state.score} items to the right doors!`,true);return;}
+          if(state.round>=MODES[state.mode].rounds){globalThis.FuNumberProgress?.complete();state.phase="over";feedback.className="feedback success";feedback.textContent="Every item found its home! You did it!";narration.then(()=>{if(runId===state.runId)speak("Wonderful sorting! You answered every question!");});showModal("Wonderful sorting!",`You sorted all ${MODES[state.mode].rounds} rounds and sent ${state.score} items to the right doors!`,true);return;}
           state.phase="ready";state.busy=false;spinButton.textContent="Next Question";spinButton.disabled=false;
         },ITEM_TRAVEL_MS+100);
       },ITEM_TRAVEL_MS);

@@ -354,6 +354,7 @@
         if (version !== state.orderVersion) return;
         state.delivered = correct;
         if (correct) {
+            globalThis.FuNumberProgress?.complete();
             createCelebration();
             deliverButton.textContent = "Next Order →";
         }

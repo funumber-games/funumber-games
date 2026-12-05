@@ -199,6 +199,7 @@
       .game-layout.reverse-layout{grid-template-columns:minmax(0,1.5fr) auto minmax(92px,.5fr)}
     }
   </style>
+    <script defer src="../game-progress.js" data-game="place-value"></script>
 </head>
 <body>
   <header class="global-header"><a class="brand" href="../index.html">FuNumber <strong>Games</strong><sup>®</sup></a><nav class="nav"><a href="../index.html">Home</a><button id="howButton" type="button">How to Play</button></nav></header>
@@ -387,6 +388,7 @@
       state.round++;
       updateStatus();
       if(state.round>=MODES[state.mode].rounds){
+        globalThis.FuNumberProgress?.complete();
         byId("endOverlay").classList.remove("hidden");
         byId("replayButton").focus();
         speak("You are a Place Value Star!");

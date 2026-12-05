@@ -376,6 +376,7 @@
     }
 
     function finishCrossing() {
+        globalThis.FuNumberProgress?.complete();
         state.phase = "complete";
         drawWaitingRabbit("right");
         elements.nextButton.classList.remove("hidden");

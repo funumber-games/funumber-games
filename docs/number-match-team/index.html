@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Number Match Team Game | FuNumber Games</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="team.css">
+    <script defer src="../game-logic.js"></script>
+    <script defer src="../number-match-effects.js"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="team.js"></script>
+    <script defer src="../game-progress.js" data-game="number-match-team"></script>
+</head>
+<body class="site-page team-match">
+<header class="global-header">
+    <a class="brand" href="../index.html"><img class="nav-logo" src="../FuNumber-logo.jpg" alt="">FuNumber <strong>Games</strong></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a></nav>
+</header>
+<main class="page-shell">
+    <h1>Number Match Team Game</h1>
+    <form id="setup" class="team-panel">
+        <p>Play together on one screen. Choose a name for each team.</p>
+        <div class="team-options">
+            <label>Teams <select id="teamCount"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <label>Mode <select id="mode"><option value="simple">Simple</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option></select></label>
+        </div>
+        <div id="teamNames" class="team-options"></div>
+        <p id="setupError" role="alert"></p>
+        <button class="team-primary" type="submit">Start Game</button>
+    </form>
+    <section id="teamGame" aria-label="Team game" hidden>
+        <p id="status" class="team-status" role="status" tabindex="-1"></p>
+        <div class="team-play">
+            <div class="team-panel team-spinner">
+                <div class="team-wheel-frame" aria-hidden="true"><div id="teamWheel" class="team-wheel"></div></div>
+                <p id="spinNumber"></p>
+                <div class="team-spin-actions">
+                    <button id="spin" class="team-primary" type="button">Spin</button>
+                    <button id="replay" class="voice-replay-button" type="button">🔊 Hear Again</button>
+                </div>
+            </div>
+            <div class="team-panel team-board-panel">
+                <div id="boards" class="team-board-picker" aria-label="Team boards"></div>
+                <div class="team-board-heading">
+                    <h2 id="boardTitle" aria-live="polite"></h2>
+                    <button id="done" class="team-primary" type="button">Done Matching</button>
+                </div>
+                <div id="teamTables"></div>
+            </div>
+        </div>
+        <p class="team-help">Choose an empty square beside the spun number in the same 3×3 block. Keep matching until you’re done. Clearing a group resets your spin count. Use up your spins without another clear and your team is out. The first team to clear its board wins.</p>
+        <button id="reset" class="team-primary" type="button">New Game</button>
+        <dialog id="result" class="popup team-result" aria-labelledby="resultTitle">
+            <h2 id="resultTitle"></h2>
+            <button id="restart" class="team-primary" type="button">Play Again</button>
+        </dialog>
+    </section>
+</main>
+</body>
+</html>

@@ -3,6 +3,7 @@
     const $ = selector => document.querySelector(selector);
     const modePanel = $("#modePanel");
     const gamePanel = $("#gamePanel");
+    const startButton = $("#startButton");
     const stallScene = $("#stallScene");
     const stockLayer = $("#stockLayer");
     const basketLayer = $("#basketLayer");
@@ -318,6 +319,7 @@
         const completionMessage = logic.completionText(state.order);
         answerQuestion.textContent = completionMessage;
         setFeedback(completionMessage);
+        globalThis.FuNumberProgress?.complete();
         createCelebration();
         await Promise.all([speak(completionMessage), wait(1400)]);
         answerQuestion.textContent = "Next order!";
@@ -421,10 +423,10 @@
         clearReceivingBasket();
         gamePanel.classList.add("hidden");
         modePanel.classList.remove("hidden");
-        $("#startButton").focus();
+        startButton.focus();
     }
 
-    $("#startButton").addEventListener("click", startGame);
+    startButton.addEventListener("click", startGame);
     $("#resetButton").addEventListener("click", resetGame);
     $("#changeModeButton").addEventListener("click", changeMode);
     $("#speakerButton").addEventListener("click", () => speak(orderCaption.textContent));

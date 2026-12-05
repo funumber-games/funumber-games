@@ -116,6 +116,7 @@
     .end-card.win .primary { background: #eab94c; color: #183522; box-shadow: 0 4px #896627; }
 
   </style>
+    <script defer src="../game-progress.js" data-game="skipping-frog"></script>
 </head>
 <body>
   <header class="global-header"><a class="brand" href="../index.html">FuNumber <strong>Games</strong><sup>®</sup></a><nav class="nav"><a href="../index.html">Home</a><button id="howButton" type="button">How to Play</button></nav></header>
@@ -407,6 +408,7 @@
     function completeJump(){const jump=state.jump;if(!jump)return;state.cameraX=jump.cameraEnd;state.jump=null;if(jump.correct){state.currentValue=jump.to;state.jumps++;updateStatus();byId("feedback").className="feedback success";byId("feedback").textContent=`Great jump! ${jump.to} is correct.`;speak(String(jump.to));const next=expectedValue();if(isRoundComplete(state.mode,state.jumps,next)){state.phase="celebrating";render();const runId=state.runId;window.setTimeout(()=>{if(runId===state.runId)finish(true)},650);return}byId("promptText").textContent=`${jump.to} + ${state.activeSkip} = ?`;state.phase="playing";render();return}window.speechSynthesis?.cancel();state.errors++;updateStatus();state.sink={value:jump.to,start:performance.now(),duration:820};playSinkSound();render();const runId=state.runId;window.setTimeout(()=>{if(runId!==state.runId)return;speak(WRONG_NUMBER_MESSAGE);if(state.errors>=MAX_ERRORS){finish(false);return}state.sink=null;state.phase="playing";byId("promptText").textContent=`Back on ${state.currentValue}. ${state.currentValue} + ${state.activeSkip} = ?`;byId("feedback").className="feedback retry";const remaining=mistakesRemaining(state.errors);byId("feedback").textContent=`Try again! ${remaining} mistake chance${remaining===1?"":"s"} left.`;render()},850)}
     function chooseStone(value){if(state.phase!=="playing")return;beginJump(value,isCorrectStone(state.currentValue,state.activeSkip,value))}
     function finish(won) {
+      if (won) globalThis.FuNumberProgress?.complete();
       state.phase = "over";
       state.sink = null;
       if (won) playFinishSound();

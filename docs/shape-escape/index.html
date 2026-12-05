@@ -249,6 +249,7 @@
             }
         }
     </style>
+    <script defer src="../game-progress.js" data-game="shape-escape"></script>
 </head>
 <body>
 <header class="global-header">
@@ -483,6 +484,7 @@
     }
 
     function finish(won){
+        if (won) globalThis.FuNumberProgress?.complete();
         phase="ended";clearTimeout(spinTimeout);clearTimeout(flashTimeout);spinButton.disabled=true;
         for(const button of windowGrid.querySelectorAll(".shape-window"))button.disabled=true;
         endCard.className=`dialog-card ${won?"win":"loss"}`;

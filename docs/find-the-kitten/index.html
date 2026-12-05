@@ -307,6 +307,7 @@
             *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
         }
     </style>
+    <script defer src="../game-progress.js" data-game="find-the-kitten"></script>
 </head>
 <body>
 <header class="global-header">
@@ -621,6 +622,7 @@
     }
 
     function finishGame() {
+        globalThis.FuNumberProgress?.complete();
         state.locked = true;
         progressCounter.textContent = `${state.round.length - 1} / ${state.round.length - 1}`;
         clueCaption.textContent = "The kitten is peeking out!";

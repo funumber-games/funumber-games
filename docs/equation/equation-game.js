@@ -464,6 +464,7 @@ function getBoard() {
 }
 
 function endGame(message, outcome) {
+    if (outcome === "win") globalThis.FuNumberProgress?.complete();
     clearAnswerReminder();
     gameOverTitle.textContent = message;
     gameOverCard.classList.toggle("win-banner", outcome === "win");

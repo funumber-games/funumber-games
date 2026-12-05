@@ -256,6 +256,7 @@
     function nextToy() {
         if (state.busy) return;
         if (state.toyIndex >= state.deck.length - 1) {
+            globalThis.FuNumberProgress?.complete();
             ui.completionOverlay.classList.remove("hidden");
             speak("Wonderful discovering! You tested every toy in this mode.");
             return;
