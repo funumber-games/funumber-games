@@ -222,7 +222,7 @@ describe("Vegetable Stall game logic", () => {
     expect(script).toContain("function clearReceivingBasket()");
     expect(script).toContain("basketLayer.replaceChildren()");
     const startGame=script.slice(script.indexOf("async function startGame()"),script.indexOf("function resetGame()"));
-    const changeMode=script.slice(script.indexOf("function changeMode()"),script.indexOf('$("#startButton")'));
+    const changeMode=script.slice(script.indexOf("function changeMode()"),script.indexOf("startButton.addEventListener"));
     expect(startGame).toContain("clearReceivingBasket()");
     expect(changeMode).toContain("clearReceivingBasket()");
   });

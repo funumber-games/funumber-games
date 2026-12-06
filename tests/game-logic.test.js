@@ -11,6 +11,22 @@ describe("wheel selection", () => {
     expect(rules.getWheelNumber(360 * 5, 9)).toBe(1);
   });
 
+  it.each([6, 9])("keeps four intervening spins before a %i-sector wheel can repeat a number", count => {
+    const history = [];
+    const results = [];
+    let rotation = 0;
+    for (let i = 0; i < 24; i++) {
+      const nextRotation = rules.getNumberMatchSpinRotation(rotation, count, history, () => 0);
+      expect(nextRotation).toBeGreaterThanOrEqual(rotation + 360 * 5);
+      rotation = nextRotation;
+      const number = rules.getWheelNumber(rotation, count);
+      expect(history).not.toContain(number);
+      results.push(number);
+      rules.rememberSpinResult(history, number);
+    }
+    expect(results.slice(0, 6)).toEqual([1, 2, 3, 4, 5, 1]);
+  });
+
   it.each([6, 9])("keeps all %i wheel labels centred and clear of the hub on phone layouts", count => {
     const positions=Array.from({length:count},(_,index)=>rules.getWheelLabelPosition(index,count));
     positions.forEach(({left,top}) => {

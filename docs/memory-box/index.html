@@ -124,11 +124,9 @@
         .dialog-card { width:min(600px,100%); padding:clamp(20px,4vw,32px); border:2px solid rgba(255,255,255,.8); border-radius:24px; background:linear-gradient(145deg,#fffaf0,#e6f9f4); color:#17384d; text-align:center; box-shadow:0 22px 70px rgba(0,0,0,.48); }
         .banner-card { position:relative; width:min(960px,calc(100vw - 32px),calc((100dvh - 32px)*1.6)); overflow:hidden; border-radius:22px; box-shadow:0 22px 70px rgba(0,0,0,.5); }
         .banner-image { display:block; width:100%; height:auto; }
+        #endDialog [hidden] { display:none; }
         .banner-actions { position:absolute; right:4%; bottom:4%; z-index:2; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
         .banner-actions .action-button { min-height:40px; padding:7px 13px; font-size:clamp(12px,1.5vw,16px); }
-        .lucky-pair { position:absolute; top:72%; left:50%; display:flex; align-items:center; gap:12px; transform:translate(-50%,-50%); color:#17384d; font-size:clamp(48px,8vw,106px); font-weight:1000; line-height:1; text-shadow:0 3px 0 white,0 6px 9px rgba(0,0,0,.3); }
-        .lucky-pair[hidden] { display:none; }
-        .lucky-pair span:last-child { font-size:.8em; }
         .dialog-card h2 { margin:0 0 12px; color:#0a5464; font-size:clamp(24px,5vw,36px); }
         .dialog-card p { margin:8px 0; line-height:1.55; }
         .dialog-emoji { font-size:42px; }
@@ -143,7 +141,7 @@
         /*noinspection CssUnusedSymbol */
         .piece-face{gap:0;font-size:clamp(15px,5vw,24px)}.piece-number{font-size:clamp(14px,4.4vw,21px)}.wheel-wrap{width:min(100%,min(44vw,42vh,300px));margin-bottom:3px}.wheel-disk{border-width:5px}
         /*noinspection CssUnusedSymbol */
-        .wheel-label{min-width:30px;font-size:10px}.wheel-label-content{padding:1px 3px;border-width:1px;border-radius:9px}.wheel-label-emoji{font-size:14px}.wheel-hub{width:25%;border-width:3px;font-size:11px}.wheel-pointer{border-right-width:12px;border-left-width:12px;border-top-width:22px}.target-callout{min-height:34px;margin:3px 0;padding:4px;font-size:12px}.target-callout strong{font-size:16px}.target-emoji{font-size:18px}.game-status{min-height:16px;margin:3px 0;font-size:10px}.game-controls{gap:7px;margin-top:6px}.game-controls .action-button{flex:1 1 120px;min-height:40px;padding:7px 10px;font-size:13px}.banner-actions{right:3%;bottom:3%;gap:5px}.banner-actions .action-button{min-height:32px;padding:5px 8px;font-size:11px}.lucky-pair{gap:5px;font-size:clamp(42px,12vw,74px)} }
+        .wheel-label{min-width:30px;font-size:10px}.wheel-label-content{padding:1px 3px;border-width:1px;border-radius:9px}.wheel-label-emoji{font-size:14px}.wheel-hub{width:25%;border-width:3px;font-size:11px}.wheel-pointer{border-right-width:12px;border-left-width:12px;border-top-width:22px}.target-callout{min-height:34px;margin:3px 0;padding:4px;font-size:12px}.target-callout strong{font-size:16px}.target-emoji{font-size:18px}.game-status{min-height:16px;margin:3px 0;font-size:10px}.game-controls{gap:7px;margin-top:6px}.game-controls .action-button{flex:1 1 120px;min-height:40px;padding:7px 10px;font-size:13px}.banner-actions{right:3%;bottom:3%;gap:5px}.banner-actions .action-button{min-height:32px;padding:5px 8px;font-size:11px} }
         @media (max-width:600px), (orientation:landscape) and (max-height:550px) {
             .global-header { position:relative; min-height:48px; gap:8px; padding:2px 10px; }
             .brand { font-size:clamp(14px,4vw,18px); }
@@ -228,6 +226,8 @@
         @media (prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
     </style>
     <script defer src="../game-progress.js" data-game="memory-box"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../penguin-win.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -284,16 +284,18 @@
 <footer class="game-footer">© 2026 FuNumber Games</footer>
 
 <div class="dialog-backdrop" id="instructionsDialog" hidden role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
-    <section class="dialog-card"><button class="dialog-close" type="button" data-close aria-label="Close instructions">×</button><div class="dialog-emoji" aria-hidden="true">🧠</div><h2 id="instructionsTitle">How to Play Memory Box</h2><p>1. Study the number and emoji pairs for 10 seconds.</p><p>2. When the pieces drop into the box, spin the wheel to reveal a pair.</p><p>3. Tap the empty square that held that pair. A correct match stays revealed and leaves the wheel.</p><p>4. Find all but one pair to win. Too many wrong picks end the game.</p><button type="button" class="action-button secondary-button" data-close>Got it!</button></section>
+    <section class="dialog-card"><button class="dialog-close" type="button" data-close aria-label="Close instructions">×</button><div class="dialog-emoji" aria-hidden="true">🧠</div><h2 id="instructionsTitle">How to Play Memory Box</h2><p>1. Study the number and emoji pairs for 10 seconds.</p><p>2. When the pieces drop into the box, spin the wheel to reveal a pair.</p><p>3. Tap the empty square that held that pair. A correct match stays revealed and leaves the wheel.</p><p>4. Find every pair to win. Too many wrong picks end the game.</p><button type="button" class="action-button secondary-button" data-close>Got it!</button></section>
 </div>
 
 <div class="dialog-backdrop" id="endDialog" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">
-    <section class="banner-card">
-        <img class="banner-image" id="endBanner" alt="">
-        <h2 class="sr-only" id="endTitle"></h2>
-        <p class="sr-only" id="endMessage"></p>
-        <div class="lucky-pair" id="luckyPair" hidden><span id="luckyNumber"></span><span id="luckyEmoji"></span></div>
-        <div class="banner-actions"><button type="button" class="action-button" id="playAgainButton">Play Again</button><button type="button" class="action-button mode-button" id="endModeButton">Change Mode</button></div>
+    <section class="banner-card" id="endCard">
+        <img class="banner-image" id="endBanner" src="../loss-banner.jpg" alt="">
+        <span class="penguin-win-character" id="endPenguin" aria-hidden="true" hidden></span>
+        <div id="endCopy">
+            <h2 class="sr-only" id="endTitle"></h2>
+            <p class="sr-only" id="endMessage"></p>
+            <div class="banner-actions" id="endActions"><button type="button" class="action-button" id="playAgainButton">Play Again</button><button type="button" class="action-button mode-button" id="endModeButton">Change Mode</button></div>
+        </div>
     </section>
 </div>
 
@@ -346,7 +348,7 @@ window.MemoryBoxRules = (() => {
 
     function getOutcome(remainingCount, misses, pieceCount) {
         if (misses >= pieceCount) return "loss";
-        return remainingCount === 1 ? "win" : "continue";
+        return remainingCount === 0 ? "win" : "continue";
     }
 
     return { MODES, EMOJIS, PALETTE, getSegmentGeometry, shuffle, createRound, chooseTarget, checkGuess, getOutcome };
@@ -375,9 +377,6 @@ window.MemoryBoxRules = (() => {
     const endBanner = document.getElementById("endBanner");
     const endTitle = document.getElementById("endTitle");
     const endMessage = document.getElementById("endMessage");
-    const luckyPair = document.getElementById("luckyPair");
-    const luckyNumber = document.getElementById("luckyNumber");
-    const luckyEmoji = document.getElementById("luckyEmoji");
     const modeInputs = [...document.querySelectorAll('input[name="mode"]')];
     let mode = "easy";
     let pieces = [];
@@ -449,6 +448,7 @@ window.MemoryBoxRules = (() => {
     }
 
     function beginMemorization() {
+        globalThis.PenguinWin?.stop();
         clearTimers();
         mode = document.querySelector('input[name="mode"]:checked')?.value || "easy";
         pieces = rules.createRound(mode);
@@ -593,8 +593,7 @@ window.MemoryBoxRules = (() => {
             updateCounters();
             const outcome = rules.getOutcome(pieces.length - removedIds.size, misses, pieces.length);
             if (outcome === "win") {
-                const lucky = pieces.find(piece => !removedIds.has(piece.id));
-                showEnd(true, lucky);
+                showEnd(true);
                 return;
             }
             phase = "choose";
@@ -625,27 +624,28 @@ window.MemoryBoxRules = (() => {
         setStatus("Not that square. The glowing empty piece held this pair. Spin again and try once more.");
     }
 
-    function showEnd(won, lucky = null) {
+    function showEnd(won) {
         if (won) globalThis.FuNumberProgress?.complete();
         clearTimers();
         phase = "ended";
         spinButton.disabled = true;
-        endBanner.src = won ? "../win-banner.jpg" : "../loss-banner.jpg";
-        endBanner.alt = won ? "Congratulations! Your lucky number is shown on the banner." : "Nevermind, try again!";
+        const endCard = document.getElementById("endCard");
+        endCard.className = won ? "penguin-win" : "banner-card";
+        endBanner.hidden = won;
+        document.getElementById("endPenguin").hidden = !won;
+        document.getElementById("endCopy").classList.toggle("penguin-win-copy", won);
+        document.getElementById("endActions").className = won ? "penguin-win-actions" : "banner-actions";
+        endTitle.classList.toggle("sr-only", !won);
+        endMessage.classList.toggle("sr-only", !won);
         endTitle.textContent = won ? "Congratulations! You win!" : "Nevermind, try again!";
-        endMessage.textContent = won
-            ? `Your lucky number is ${lucky.number} and its emoji is ${lucky.emoji}. One special pair remains.`
-            : "Your lucky number is waiting. Take a breath and try another round.";
-        luckyPair.hidden = !won;
-        if (won) {
-            luckyNumber.textContent = String(lucky.number);
-            luckyEmoji.textContent = lucky.emoji;
-        }
+        endMessage.textContent = won ? "You matched every pair!" : "Take a breath and try another round.";
         endDialog.hidden = false;
         document.getElementById("playAgainButton").focus();
+        if (won) globalThis.PenguinWin?.speak(endCard, `${endTitle.textContent} ${endMessage.textContent}`);
     }
 
     function returnToModes() {
+        globalThis.PenguinWin?.stop();
         clearTimers();
         phase = "mode";
         target = null;

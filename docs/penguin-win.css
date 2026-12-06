@@ -1,0 +1,106 @@
+.penguin-win {
+    display: grid;
+    grid-template-columns: minmax(80px, 26%) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(8px, 3vw, 28px);
+    width: min(100%, 700px);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: clamp(12px, 3vw, 28px);
+    border: 4px solid #ffdf83;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #962522, #b7342a);
+    box-shadow: 0 7px #62251f, 0 15px 32px #0007;
+    color: #fff2cd;
+    text-align: center;
+}
+.penguin-win-character {
+    position: relative;
+    width: 100%;
+    max-width: 170px;
+    aspect-ratio: 1203 / 1307;
+    justify-self: center;
+    background: url("map-art/penguin.png") center / contain no-repeat;
+}
+.penguin-win-character::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    clip-path: polygon(54% 32%, 59% 34%, 66% 31%, 66% 37%, 63% 40%, 59% 39%, 55% 36%);
+    transform-origin: 65% 32%;
+}
+.penguin-win.is-speaking .penguin-win-character::after {
+    animation: penguin-win-beak .29s ease-in-out infinite;
+}
+@keyframes penguin-win-beak {
+    42% { transform: translateY(2%) rotate(-9deg); }
+    70% { transform: translateY(.3%) rotate(-2deg); }
+}
+.penguin-win-copy { display: grid; min-width: 0; justify-items: center; gap: 10px; }
+.penguin-win-copy h2 {
+    margin: 0;
+    max-width: 100%;
+    color: inherit;
+    font-size: clamp(1.35rem, 5vw, 2.8rem);
+    line-height: 1.12;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.penguin-win-copy p { margin: 0; }
+.penguin-win-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+@media (max-width: 380px) and (orientation: portrait) {
+    .penguin-win { grid-template-columns: minmax(0, 1fr); }
+    .penguin-win-character { max-width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .penguin-win.is-speaking .penguin-win-character::after { animation: none; }
+}
+
+.penguin-celebration.penguin-win {
+    background: linear-gradient(145deg, #962522, #b7342a);
+    border-color: #ffdf83;
+    color: #fff2cd;
+    aspect-ratio: auto;
+    min-height: 0;
+    grid-auto-rows: auto;
+    justify-content: stretch;
+    justify-items: stretch;
+    white-space: normal;
+}
+.penguin-celebration.penguin-win::before { content: none; }
+.penguin-celebration.penguin-win .penguin-win-copy :is(h2, h3, p) {
+    max-width: 100%;
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+.penguin-celebration.penguin-win .penguin-win-copy h2 {
+    font-size: clamp(1.25rem, 4.5vw, 2.65rem);
+}
+.penguin-celebration-compact.penguin-win {
+    width: max-content;
+    max-width: min(90vw, 390px);
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 12px;
+    font-size: clamp(1rem, 3.6vw, 1.7rem);
+}
+.penguin-celebration-compact .penguin-win-copy { gap: 2px; }
+.penguin-win[hidden], dialog.penguin-win:not([open]) { display: none; }
+
+.penguin-celebration-compact.penguin-win .penguin-win-copy strong {
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    overflow-wrap: anywhere;
+}
+.penguin-celebration-compact.penguin-win .penguin-win-copy span {
+    font-size: inherit;
+    overflow-wrap: anywhere;
+}
+.celebration.penguin-win { left: 50%; right: auto; transform: translateX(-50%); }
+.penguin-feedback-toast.penguin-win { animation-duration: 1.5s; }

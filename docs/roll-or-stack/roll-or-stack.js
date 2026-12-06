@@ -259,6 +259,7 @@
             globalThis.FuNumberProgress?.complete();
             ui.completionOverlay.classList.remove("hidden");
             speak("Wonderful discovering! You tested every toy in this mode.");
+            globalThis.PenguinWin?.celebrate(ui.completionOverlay.querySelector(".completion-card"));
             return;
         }
         state.toyIndex += 1;

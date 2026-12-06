@@ -56,6 +56,7 @@
         result.classList.toggle("win-banner", Boolean(winner));
         if (winner) globalThis.FuNumberProgress?.complete();
         result.showModal();
+        globalThis.PenguinWin?.celebrate(result, Boolean(winner));
         speakInstruction(winner ? `Congratulations, ${winner}! You completed Number Match.`
             : "All teams used up their spins. Start a new game when you are ready.", true);
     }

@@ -59,6 +59,8 @@
   </style>
   <link rel="stylesheet" href="themes.css">
     <script defer src="../game-progress.js" data-game="sort-and-send"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../penguin-win.js"></script>
 </head>
 <body>
   <header class="global-header">
@@ -224,7 +226,7 @@
     byId("modal").addEventListener("click",event=>{if(event.target===byId("modal"))byId("modal").classList.add("hidden");});
     [0,1].forEach(index=>byId("item"+index).addEventListener("click",()=>selectItem(index)));
     byId("hearQuestionButton").addEventListener("click",speakCurrentQuestion);
-    function showModal(title,message,win=false){byId("modalTitle").textContent=title;byId("modalText").textContent=message;byId("modal").classList.remove("hidden");const actions=byId("modal").querySelector(".dialog-actions");actions.innerHTML=win?'<button class="primary-button" id="replayButton" type="button">Play Again</button><button class="secondary-button" id="modalModeButton" type="button">Choose Mode</button>':'<button class="secondary-button" id="closeModal" type="button">Close</button>';if(win){byId("replayButton").addEventListener("click",()=>{ byId("modal").classList.add("hidden");beginGame(state.mode);});byId("modalModeButton").addEventListener("click",()=>{byId("modal").classList.add("hidden");byId("changeModeButton").click();});}else byId("closeModal").addEventListener("click",()=>byId("modal").classList.add("hidden"));}
+    function showModal(title,message,win=false){byId("modalTitle").textContent=title;byId("modalText").textContent=message;byId("modal").classList.remove("hidden");globalThis.PenguinWin?.celebrate(byId("modal").querySelector(".dialog"), win);const actions=byId("modal").querySelector(".dialog-actions");actions.innerHTML=win?'<button class="primary-button" id="replayButton" type="button">Play Again</button><button class="secondary-button" id="modalModeButton" type="button">Choose Mode</button>':'<button class="secondary-button" id="closeModal" type="button">Close</button>';if(win){byId("replayButton").addEventListener("click",()=>{ byId("modal").classList.add("hidden");beginGame(state.mode);});byId("modalModeButton").addEventListener("click",()=>{byId("modal").classList.add("hidden");byId("changeModeButton").click();});}else byId("closeModal").addEventListener("click",()=>byId("modal").classList.add("hidden"));}
     let narratorVoice=null;
     function refreshNarratorVoice(){
       const voices=window.speechSynthesis.getVoices();

@@ -29,6 +29,7 @@ const replayVoiceButton = document.getElementById("replayVoiceButton");
 
 let currentMode = null;
 let rotation = 0;
+const recentNumbers = [];
 let rotationsWithoutClick = 0;
 let clearMatchesTimeout = null;
 let isClearingMatches = false;
@@ -73,6 +74,7 @@ function returnToModeSelection() {
     currentMode = null;
     document.body.classList.remove("playing");
     rotation = 0;
+    recentNumbers.length = 0;
     rotationsWithoutClick = 0;
     table.replaceChildren();
     wheel.replaceChildren();
@@ -89,6 +91,7 @@ function startGame(modeKey) {
     document.body.classList.add("playing");
     const config = modes[currentMode];
     rotation = 0;
+    recentNumbers.length = 0;
     rotationsWithoutClick = 0;
     isClearingMatches = false;
     isSpinning = false;
@@ -183,7 +186,7 @@ spinButton.addEventListener("click", () => {
 
     isSpinning = true;
     matchesSinceLastSpin = GameRules.updateMatchStreak(matchesSinceLastSpin,"spin").count;
-    rotation += 360 * 5 + Math.random() * 360;
+    rotation = GameRules.getNumberMatchSpinRotation(rotation, config.wheelNumbers, recentNumbers);
     rotationsWithoutClick++;
     spinsUsedDisplay.textContent = `Spins used: ${rotationsWithoutClick}/${config.rotationLimit}`;
     wheel.style.transform = `rotate(${rotation}deg)`;
@@ -199,6 +202,7 @@ wheel.addEventListener("transitionend", event => {
     });
     updateWheelSelection();
     const selectedNumber = GameRules.getWheelNumber(rotation, modes[currentMode].wheelNumbers);
+    GameRules.rememberSpinResult(recentNumbers, selectedNumber);
     const remainingNumbers=[...new Set([...table.querySelectorAll("td")]
         .map(cell=>cell.textContent.trim()).filter(Boolean).map(Number))].sort((a,b)=>a-b);
     const numberStillAvailable=remainingNumbers.includes(selectedNumber);
@@ -313,6 +317,7 @@ function endGame(message, outcome) {
     gameOverCard.classList.toggle("win-banner", outcome === "win");
     gameOverCard.classList.toggle("loss-banner", outcome === "loss");
     gameOverPopup.classList.remove("hidden");
+    globalThis.PenguinWin?.celebrate(gameOverCard, outcome === "win");
     spinButton.disabled = true;
     speakInstruction(outcome === "win" ? "Congratulations! You completed Number Match." : "Try again. Start a new game when you are ready.");
 }

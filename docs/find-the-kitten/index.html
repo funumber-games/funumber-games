@@ -308,6 +308,8 @@
         }
     </style>
     <script defer src="../game-progress.js" data-game="find-the-kitten"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../penguin-win.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -629,10 +631,11 @@
         statusText.textContent = "You followed every clue.";
         updateKittenProgress();
         makeConfetti();
-        speak("You found the kitten! Wonderful listening!");
         window.setTimeout(() => {
             document.getElementById("endScene").textContent = rules.SCENES[state.theme].name;
             endDialog.hidden = false;
+            speak("You found the kitten! Wonderful listening!");
+            globalThis.PenguinWin?.celebrate(endDialog.querySelector(".dialog"));
         }, 1700);
     }
 

@@ -9,6 +9,19 @@
         return Math.floor(arrowAngle / sectionAngle) + 1;
     }
 
+    function rememberSpinResult(history, number) {
+        history.push(number);
+        if (history.length > 4) history.shift();
+    }
+
+    function getNumberMatchSpinRotation(rotation, count, history, random = Math.random) {
+        const available = Array.from({ length: count }, (_, index) => index + 1)
+            .filter(number => !history.includes(number));
+        const number = available[Math.floor(random() * available.length)];
+        const target = (360 - (number - .5) * 360 / count) % 360;
+        return rotation + 360 * 5 + (target - rotation % 360 + 360) % 360;
+    }
+
     function getWheelLabelPosition(index, count, radiusPercent = 38) {
         const sectionAngle = 360 / count;
         const angle = index * sectionAngle + sectionAngle / 2;
@@ -221,6 +234,8 @@
     return {
         createNumberMatchBoard,
         getWheelNumber,
+        getNumberMatchSpinRotation,
+        rememberSpinResult,
         getWheelLabelPosition,
         updateMatchStreak,
         getCombinedMatchAnnouncement,

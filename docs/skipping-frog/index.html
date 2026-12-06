@@ -117,6 +117,8 @@
 
   </style>
     <script defer src="../game-progress.js" data-game="skipping-frog"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../penguin-win.js"></script>
 </head>
 <body>
   <header class="global-header"><a class="brand" href="../index.html">FuNumber <strong>Games</strong><sup>®</sup></a><nav class="nav"><a href="../index.html">Home</a><button id="howButton" type="button">How to Play</button></nav></header>
@@ -419,6 +421,8 @@
         : `${state.currentValue} + ${state.activeSkip} = ${expectedValue()}. That was the next stone.`;
       byId("replayButton").textContent = won ? "Play Again" : "Try Again";
       byId("endOverlay").showModal();
+      if (won) speak("Brilliant hopping!");
+      globalThis.PenguinWin?.celebrate(byId("endCard"), won);
       render();
     }
     function stoneAtEvent(event){const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*W/rect.width,y=(event.clientY-rect.top)*H/rect.height;let result=null,nearest=46;for(let value=0;value<=MAX_STONE;value++){const point=screenPoint(value);if(point.x<-60||point.x>W+60)continue;const distance=Math.hypot(point.x-x,(point.y-y)*1.15);if(distance<nearest){nearest=distance;result=value}}return result}

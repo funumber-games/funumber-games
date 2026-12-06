@@ -117,6 +117,7 @@
     globalThis.FuNumberProgress?.complete();
     byId('celebrationText').textContent=`You built the number ${state.number}!`;
     byId('celebration').hidden=false; launchConfetti(); speak(`Fantastic! You built the number ${state.number}.`, { interrupt: false });
+    globalThis.PenguinWin?.celebrate(byId('celebration'), true, true);
   }
   function updateButtons(){ byId('checkBtn').hidden=state.mode!=='difficult'; }
   function next(){

@@ -6,6 +6,7 @@ const NumberMatchEffects = (() => {
         celebration.setAttribute("aria-hidden","true");
         celebration.textContent="✨ Nice Job! ✨";
         root.appendChild(celebration);
+        globalThis.PenguinWin?.celebrate(celebration, true, true);
         window.setTimeout(()=>celebration.remove(),GameRules.getCelebrationTimings().niceJobMs);
     }
 

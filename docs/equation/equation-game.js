@@ -299,8 +299,7 @@ function revealPuzzle({ operator, first, second, solution }) {
     rawAnswer = GameRules.calculateRawOperationResult(operator, first, second);
     digitReductionSteps = GameRules.getDigitReductionSteps(rawAnswer);
     answer = solution;
-    recentAnswers.push(answer);
-    if (recentAnswers.length > 4) recentAnswers.shift();
+    GameRules.rememberSpinResult(recentAnswers, answer);
     [first, symbolNames[operator], second].forEach((value, index) => {
         rollers[index].textContent = String(value);
         rollers[index].classList.remove("rolling");
@@ -359,6 +358,7 @@ function showMatchCelebration(message) {
     celebration.setAttribute("aria-hidden","true");
     celebration.textContent=`✨ ${message} ✨`;
     document.body.appendChild(celebration);
+    globalThis.PenguinWin?.celebrate(celebration, true, true);
     window.setTimeout(()=>celebration.remove(),celebrationTimings.niceJobMs);
 }
 
@@ -470,6 +470,7 @@ function endGame(message, outcome) {
     gameOverCard.classList.toggle("win-banner", outcome === "win");
     gameOverCard.classList.toggle("loss-banner", outcome === "loss");
     gameOverPopup.classList.remove("hidden");
+    globalThis.PenguinWin?.celebrate(gameOverCard, outcome === "win");
     operatorSpinButton.disabled = true;
     speakInstruction(outcome === "win" ? "Congratulations! You completed Maths Spin." : "Try again. Start a new game when you are ready.");
 }

@@ -97,8 +97,9 @@ describe("Memory Box matching and endings", () => {
     expect(rules.getOutcome(2, result.misses, pairs.length)).toBe("loss");
   });
 
-  it("wins when only one pair remains on the wheel", () => {
-    expect(rules.getOutcome(1, 0, 4)).toBe("win");
+  it("lets the player match the final pair before winning", () => {
+    expect(rules.getOutcome(1, 0, 4)).toBe("continue");
+    expect(rules.getOutcome(0, 0, 4)).toBe("win");
     expect(rules.getOutcome(2, 0, 4)).toBe("continue");
   });
 });

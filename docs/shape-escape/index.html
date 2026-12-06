@@ -250,6 +250,8 @@
         }
     </style>
     <script defer src="../game-progress.js" data-game="shape-escape"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../penguin-win.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -492,6 +494,7 @@
         document.getElementById("endTitle").textContent=won?"You Win! All Shapes Are Free!":"Nevermind, Try Again!";
         document.getElementById("endMessage").textContent=won?"Every shape found a window and made it outside. Great matching!":"Three tricky windows in a row. Take a breath and give it another try!";
         endDialog.hidden=false;document.getElementById("playAgainButton").focus();speakInstruction(won?"Congratulations! All the shapes are free.":"Try again. Three wrong windows in a row ended the game.");if(won)showConfetti();
+        globalThis.PenguinWin?.celebrate(endCard, won);
     }
 
     function startGame(){

@@ -234,6 +234,7 @@
         endCard.classList.toggle("loss", outcome === "loss");
         endTitle.textContent = outcome === "win" ? "Congratulations!" : "Try again!";
         endOverlay.classList.remove("hidden");
+        globalThis.PenguinWin?.celebrate(endCard, outcome === "win");
         speakInstruction(outcome === "win" ? "Congratulations! You completed Word Wheels." : "Try again. Start a new game when you are ready.");
         endButton.focus();
     }

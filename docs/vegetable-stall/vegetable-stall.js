@@ -321,6 +321,7 @@
         setFeedback(completionMessage);
         globalThis.FuNumberProgress?.complete();
         createCelebration();
+        globalThis.PenguinWin?.toast(completionMessage);
         await Promise.all([speak(completionMessage), wait(1400)]);
         answerQuestion.textContent = "Next order!";
         setFeedback("Next order!");

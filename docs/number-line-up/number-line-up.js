@@ -196,6 +196,7 @@
         const message = ['Fantastic!', `${round.placed.join(', ')}. You arranged the numbers in ${round.direction === 'ascending' ? 'ascending' : 'descending'} order!`];
         ui.celebrationText.textContent = round.direction === 'ascending' ? 'Your numbers get bigger!' : 'Your numbers get smaller!';
         ui.celebration.hidden = false; launchConfetti(); prompt = message; feedback('Well done! Your animals are taking a bow.'); speak(message);
+        globalThis.PenguinWin?.celebrate(ui.celebration, true, true);
         const version = sessionVersion;
         celebrationTimer = setTimeout(() => { if (sessionVersion === version) { ui.celebration.hidden = true; ui.confetti.replaceChildren(); } }, 2200);
     }
@@ -204,7 +205,9 @@
         if (roundIndex < TOTAL_ROUNDS - 1) { roundIndex++; startRound(); return; }
         globalThis.FuNumberProgress?.complete();
         clearContext(); ui.gamePanel.hidden = true; ui.finishPanel.hidden = false; document.body.classList.remove('playing');
-        speak('What a wonderful parade! You put numbers in ascending and descending order. Well done!'); ui.playAgainButton.focus();
+        speak('What a wonderful parade! You put numbers in ascending and descending order. Well done!');
+        globalThis.PenguinWin?.celebrate(ui.finishPanel);
+        ui.playAgainButton.focus();
     }
     document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => startGame(button.dataset.mode)));
     ui.checkButton.addEventListener('click', checkOrder); ui.nextButton.addEventListener('click', nextRound);

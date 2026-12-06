@@ -181,6 +181,8 @@
         }
     </style>
     <script defer src="../game-progress.js" data-game="spell-the-number"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../penguin-win.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -211,7 +213,7 @@
                 <div class="word-slots" id="wordSlots" aria-label="Number word spelling"></div>
             </div>
             <p class="hint" id="hint" aria-live="assertive">Choose the first letter.</p>
-            <div class="celebration hidden" id="celebration"><div class="confetti" id="confetti" aria-hidden="true"></div><strong id="celebrationText">Wonderful!</strong></div>
+            <div class="celebration hidden" id="celebration"><div class="confetti" id="confetti" aria-hidden="true"></div><div id="spellRoundBanner"><strong id="celebrationText">Wonderful!</strong></div></div>
         </div>
         <div class="game-actions"><button class="secondary" id="replayPromptButton" type="button">🔊 Hear Again</button><button class="secondary" id="resetButton" type="button">Start / Reset</button><button class="primary" id="changeModeButton" type="button">Change Mode</button></div>
     </section>
@@ -477,6 +479,7 @@
         clearEasyHint();
         state.locked=true; elements.hint.textContent=state.mode==="difficult"?`${state.word} — wonderful spelling!`:`${state.word} — correct!`; elements.celebrationText.textContent=`Great job! ${state.word}!`; fillConfetti(); elements.celebration.classList.remove("hidden"); playSuccessSound();
         if(withSpeech) speak(`Wonderful spelling! ${numberWord(state.targets[state.round])}.`);
+        globalThis.PenguinWin?.celebrate(byId("spellRoundBanner"), true, true);
         window.setTimeout(()=>{ elements.celebration.classList.add("hidden"); state.round++; if(state.round>=state.targets.length) showResult(true); else startRound(); },2300);
     }
     function updateHearts(){
@@ -485,6 +488,7 @@
     function showResult(win){
         clearEasyHint();
         state.locked=true; elements.resultTitle.textContent=win?"Congratulations!":"Try Again"; elements.resultMessage.textContent=win?(state.mode==="difficult"?"You spelled every number!":"You matched every number word!"):"The circus animals are ready for another game."; elements.playAgainButton.textContent=win?"Play Again":"Try Again"; elements.resultOverlay.classList.remove("hidden");
+        globalThis.PenguinWin?.celebrate(elements.resultOverlay.querySelector(".dialog"), win);
         if (win) globalThis.FuNumberProgress?.complete();
         if(win){ playSuccessSound(); speak(state.mode==="difficult"?"Congratulations! You spelled every number.":"Congratulations! You matched every number word."); } else { playMistakeSound(); speak("Try again. The circus animals are ready for another game."); }
     }
