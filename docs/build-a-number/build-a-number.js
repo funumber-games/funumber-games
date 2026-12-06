@@ -41,20 +41,23 @@
     caption.textContent=prompt;
     if (announce) requestAnimationFrame(()=>requestAnimationFrame(()=>speak(prompt)));
   }
-  function render() { renderBoard(); renderTray(); updateButtons(); }
+  function render() { renderBoard(); renderTray(); }
   function renderBoard() {
     board.replaceChildren();
-    const openTargets=[];
-    state.parts.forEach(part=>{
-      if (state.mode !== 'difficult' || state.placed.has(part.id)) board.append(svgEl('path',{d:part.path,class:state.placed.has(part.id)?'placed':'guide'}));
-      if (!state.placed.has(part.id)) {
-        openTargets.push(part);
-      }
+    const matchingId = state.selected ? matchingTarget(state.selected) : null;
+    const openTargets = [];
+    state.parts.forEach(part => {
+      const placed = state.placed.has(part.id);
+      const path = svgEl('path', { d: part.path, class: placed ? 'placed' : 'guide' });
+      if (!placed && part.id === matchingId) path.classList.add('guide-active');
+      else if (!placed && state.mode === 'difficult') path.setAttribute('visibility', 'hidden');
+      board.append(path);
+      if (!placed) openTargets.push(part);
     });
-    const matchingId=state.selected?matchingTarget(state.selected):null;
+    const { x, y, width, height } = board.getBBox();
+    board.setAttribute('viewBox', `${x + width / 2 - 50} ${y + height / 2 - 50} 100 100`);
     openTargets.sort((a,b)=>(a.id===matchingId)-(b.id===matchingId)).forEach(part=>{
       const hit=svgEl('path',{d:part.path,class:'target-hit','aria-label':`Place ${part.name}`,'data-id':part.id});
-      if(matchingId===part.id) hit.classList.add('ready');
       hit.addEventListener('click',()=>placeSelected(part.id));
       board.append(hit);
     });
@@ -79,12 +82,19 @@
       if(state.selected===piece.pieceId) btn.classList.add('selected'); if(piece.used){ btn.classList.add('used'); btn.disabled=true; }
       const visibleRotation=((piece.rotation-piece.targetRotation)%180+180)%180;
       btn.style.setProperty('--rotation',`${visibleRotation}deg`);
-      btn.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${piece.path}"></path></svg>`;
+      const preview = svgEl('svg', { 'aria-hidden': 'true' });
+      const shape = svgEl('path', { d: piece.path });
+      preview.append(shape);
+      btn.append(preview);
       btn.addEventListener('click',()=>selectPiece(piece.pieceId)); enableDrag(btn,piece);
       const rotate=document.createElement('button'); rotate.type='button'; rotate.className='piece-turn'; rotate.textContent='↻'; rotate.setAttribute('aria-label',`Turn ${piece.name}`);
       rotate.hidden=state.mode==='simple'||piece.used;
       rotate.addEventListener('click',event=>{event.stopPropagation();turnPiece(piece.pieceId);});
-      slot.append(btn,rotate); tray.append(slot);
+      slot.append(btn, rotate);
+      tray.append(slot);
+      const { x, y, width, height } = shape.getBBox();
+      const size = Math.hypot(width, height) + 14;
+      preview.setAttribute('viewBox', `${x + (width - size) / 2} ${y + (height - size) / 2} ${size} ${size}`);
     });
   }
   function selectPiece(id) { if(state.locked)return; state.selected=state.selected===id?null:id; render(); if(state.selected){const p=getPiece(id);speak(`Selected ${p.name}. Tap its place on the board.`);} }
@@ -98,7 +108,6 @@
     if(L.isComplete(state.parts,[...state.placed])) finish(); else speak(`Great! ${state.placed.size} part${state.placed.size===1?'':'s'} placed.`);
   }
   function turnPiece(pieceId){ if(state.locked)return; const p=getPiece(pieceId); if(!p||p.used)return; state.selected=pieceId; state.history.push({type:'turn',pieceId:p.pieceId,from:p.rotation}); p.rotation=(p.rotation+45)%180; render(); speak(`Turned ${p.name}.`); }
-  function check(){ if(L.isComplete(state.parts,[...state.placed]))finish(); else {const left=state.parts.length-state.placed.size;speak(`${left} part${left===1?'':'s'} still need a place.`);} }
   function launchConfetti(){
     const colors=['#ff4d6d','#ffd166','#22c55e','#38bdf8','#a855f7','#fb923c'];
     for(let index=0;index<60;index+=1){
@@ -119,7 +128,6 @@
     byId('celebration').hidden=false; launchConfetti(); speak(`Fantastic! You built the number ${state.number}.`, { interrupt: false });
     globalThis.PenguinWin?.celebrate(byId('celebration'), true, true);
   }
-  function updateButtons(){ byId('checkBtn').hidden=state.mode!=='difficult'; }
   function next(){
     if(!state.numberDeck.length) state.numberDeck=L.shuffledNumbers(Math.random,state.number);
     begin(state.numberDeck.shift());
@@ -148,7 +156,7 @@
   }));
   byId('changeModeBtn').addEventListener('click',()=>{byId('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});
   byId('hearBtn').addEventListener('click',()=>speak(`Build the number ${state.number}.`)); byId('nextBtn').addEventListener('click',next);
-  byId('checkBtn').addEventListener('click',check); byId('resetBtn').addEventListener('click',()=>begin(state.number));
+  byId('resetBtn').addEventListener('click',()=>begin(state.number));
   byId('helpBtn').addEventListener('click',()=>byId('helpDialog').showModal()); byId('closeHelp').addEventListener('click',()=>byId('helpDialog').close());
   begin(0,false);
 })();

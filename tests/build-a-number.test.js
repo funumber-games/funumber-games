@@ -108,8 +108,9 @@ describe('Build a Number game logic', () => {
     expect(script).toContain('btn.dataset.kind=piece.kind');
     expect(script).toContain("rotate.className='piece-turn'");
     expect(script).toContain('turnPiece(piece.pieceId)');
-    expect(css).toContain('.piece[data-kind="curve"] svg');
-    expect(css).toContain('.piece-turn { position:absolute');
-    expect(css).toContain('left:25.5%; right:25.5%');
+    expect(script).toContain('const size = Math.hypot(width, height) + 14');
+    expect(css).toContain('.guide-active');
+    expect(css).toContain('inset: 79% 25.5% 4.5%');
+    expect(css).toContain('grid-template-rows: minmax(0, 72%) minmax(0, 28%)');
   });
 });

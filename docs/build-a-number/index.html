@@ -39,15 +39,16 @@
       <img src="build-a-number-background-v6.png" alt="A rabbit ringmaster beside a blank construction board and five empty shape trays">
       <div id="targetNumber" class="target-number" aria-label="Target number"></div>
       <svg id="board" class="board" viewBox="0 0 100 100" role="group" aria-label="Number building board"></svg>
-      <p class="portrait-piece-prompt">Choose or drag a piece.</p>
-      <div id="tray" class="tray" aria-label="Shape pieces"></div>
+      <div class="piece-bank">
+        <p class="piece-prompt">Choose or drag a piece.</p>
+        <div id="tray" class="tray" aria-label="Shape pieces"></div>
+      </div>
       <div id="celebration" class="celebration" role="status" aria-live="assertive" hidden>
         <span>Fantastic!</span><small id="celebrationText"></small>
       </div>
     </section>
 
     <section class="actions" aria-label="Building controls">
-      <button id="checkBtn" type="button">✓ Check</button>
       <button id="resetBtn" class="reset-button" type="button">Start / Reset</button>
       <button id="changeModeBtn" class="change-mode-button" type="button">Change Mode</button>
     </section>
@@ -58,9 +59,9 @@
       <p>BUILD A NUMBER</p>
       <h2 id="modeTitle">Choose a mode</h2>
       <div class="mode-options">
-        <button type="button" data-mode="simple"><span>⭐</span><strong>Simple Mode</strong><small>Guided pieces, ready to place</small></button>
-        <button type="button" data-mode="moderate"><span>🎪</span><strong>Moderate Mode</strong><small>Turn the pieces to make them fit</small></button>
-        <button type="button" data-mode="difficult"><span>🏆</span><strong>Difficult Mode</strong><small>Extra pieces and no starting outline</small></button>
+        <button type="button" data-mode="simple"><span class="mode-icon" aria-hidden="true">⭐</span><span class="mode-copy"><strong>Simple Mode</strong><small>Guided pieces, ready to place</small></span></button>
+        <button type="button" data-mode="moderate"><span class="mode-icon" aria-hidden="true">🎪</span><span class="mode-copy"><strong>Moderate Mode</strong><small>Turn the pieces to make them fit</small></span></button>
+        <button type="button" data-mode="difficult"><span class="mode-icon" aria-hidden="true">🏆</span><span class="mode-copy"><strong>Difficult Mode</strong><small>Extra pieces and no starting outline</small></span></button>
       </div>
     </section>
   </div>
