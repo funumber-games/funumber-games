@@ -103,4 +103,21 @@
     overflow-wrap: anywhere;
 }
 .celebration.penguin-win { left: 50%; right: auto; transform: translateX(-50%); }
-.penguin-feedback-toast.penguin-win { animation-duration: 1.5s; }
+.penguin-feedback-toast.penguin-win {
+    position: absolute;
+    z-index: 40;
+    top: 50%;
+    left: 50%;
+    max-width: min(calc(100% - 16px), 390px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: penguin-toast-pop 1.5s ease-out both;
+}
+@keyframes penguin-toast-pop {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+    18%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .penguin-feedback-toast.penguin-win { animation: none; }
+}

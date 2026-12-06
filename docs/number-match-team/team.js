@@ -256,9 +256,7 @@
 
     spin.addEventListener("click", () => {
         if (spin.disabled) return;
-        const index = Math.floor(Math.random() * game.numbers);
-        const target = (360 - (index + 0.5) * 360 / game.numbers) % 360;
-        rotation += 720 + (target - rotation % 360 + 360) % 360;
+        rotation = GameRules.getNumberMatchSpinRotation(rotation, game.numbers, game.recentNumbers);
         wheel.style.transform = `rotate(${rotation}deg)`;
         wheel.style.setProperty("--counter-rotation", `-${rotation}deg`);
         spinTimer = setTimeout(() => {

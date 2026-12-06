@@ -198,6 +198,8 @@
     @media(orientation:landscape) and (max-height:570px){
       .game-layout.reverse-layout{grid-template-columns:minmax(0,1.5fr) auto minmax(92px,.5fr)}
     }
+      #rollerDisplay { container-type: inline-size; }
+    #rolledNumber { min-width: 0; padding-block: .16em; font-size: min(112px, 42cqi); }
   </style>
     <script defer src="../game-progress.js" data-game="place-value"></script>
     <link rel="stylesheet" href="../penguin-win.css">

@@ -81,15 +81,15 @@ globalThis.PenguinWin = (() => {
         if (won) followSpeech(banner);
     }
 
-    function toast(message, duration = 1600) {
-        document.querySelector(".penguin-feedback-toast")?.remove();
+    function toast(scene, message) {
+        scene.querySelector(".penguin-feedback-toast")?.remove();
         const banner = document.createElement("div");
-        banner.className = "match-celebration penguin-feedback-toast";
+        banner.className = "penguin-feedback-toast";
         banner.setAttribute("aria-hidden", "true");
         banner.textContent = message;
-        document.body.append(banner);
+        scene.append(banner);
         celebrate(banner, true, true);
-        setTimeout(() => banner.remove(), duration);
+        setTimeout(() => banner.remove(), 1600);
     }
 
     return { speak, stop, celebrate, toast };

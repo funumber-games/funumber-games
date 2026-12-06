@@ -383,7 +383,7 @@
         elements.feedback.textContent = "The rabbit reached the far bank. Wonderful measuring!";
         setInstruction("The rabbit made it across!", "Choose Next Crossing for another creek gap.");
         speak("The rabbit made it across. Wonderful measuring!");
-        globalThis.PenguinWin?.toast("Wonderful measuring!");
+        globalThis.PenguinWin?.toast(elements.scene, "Wonderful measuring!");
     }
 
     function resetGame() {

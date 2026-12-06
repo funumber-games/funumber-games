@@ -350,7 +350,7 @@
         if (version !== state.orderVersion) return;
         items.forEach(item => item.classList.remove("counting"));
         setPrompt(reply);
-        if (correct) globalThis.PenguinWin?.toast(reply);
+        if (correct) globalThis.PenguinWin?.toast(scene, reply);
         await speakAndWait(reply, "lucy");
         if (version !== state.orderVersion) return;
         state.delivered = correct;

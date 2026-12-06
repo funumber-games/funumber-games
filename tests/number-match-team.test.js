@@ -125,3 +125,27 @@ it("shows the placed and autofilled numbers before clearing, and holds the turn 
     expect(game.teams[0].spins).toBe(0);
     expect(game.winner).toBe(0);
 });
+
+it("keeps the last four shared results while each team tracks its own spins", () => {
+    const wheel = require("../docs/game-logic.js");
+    const game = gameWithDigits([1, 6]);
+    game.teams[0].board[2][2] = 6;
+    const results = [];
+    let rotation = 0;
+    for (let i = 0; i < 6; i++) {
+        rotation = wheel.getNumberMatchSpinRotation(rotation, game.numbers, game.recentNumbers, () => 0);
+        const number = wheel.getWheelNumber(rotation, game.numbers);
+        expect(startSpin(game, number)).toBe(true);
+        results.push(number);
+        if (i === 0) {
+            expect(place(game, 0, 1).group).toBeTruthy();
+            expect(clearMatch(game)).toBe(true);
+            expect(game.teams.map(team => team.spins)).toEqual([0, 1]);
+        }
+        expect(game.turn).toBeNull();
+    }
+    expect(results).toEqual([1, 2, 3, 4, 5, 1]);
+    expect(game.teams.map(team => team.spins)).toEqual([5, 6]);
+    expect(game.teams.map(team => team.out)).toEqual([false, true]);
+    expect(gameWithDigits([1, 6]).recentNumbers).toEqual([]);
+});
