@@ -102,7 +102,6 @@
         .dialog h2 { margin:0 0 14px; font-size:clamp(30px,6vw,46px); }
         .dialog p,.dialog li { line-height:1.5; }
         .dialog ol { text-align:left; }
-        .close { position:absolute; top:12px; right:12px; display:grid; width:42px; aspect-ratio:1; place-items:center; border:0; border-radius:50%; background:#ff7058; color:#fff; cursor:pointer; font-size:26px; }
         .site-footer { margin:7px 10px; color:rgba(255,255,255,.84); font-size:10px; text-align:right; }
         @keyframes bounce { 50% { transform:translateY(-9%); } }
         @keyframes wordShake { 25% { transform:translateX(calc(-50% - 5px)); } 50% { transform:translateX(calc(-50% + 5px)); } 75% { transform:translateX(calc(-50% - 3px)); } }
@@ -183,6 +182,7 @@
     <script defer src="../game-progress.js" data-game="spell-the-number"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
+    <link rel="stylesheet" href="../instruction-close.css">
 </head>
 <body>
 <header class="global-header">
@@ -219,7 +219,7 @@
     </section>
 </main>
 
-<div class="overlay hidden" id="instructions" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle"><section class="dialog"><button class="close" id="closeInstructions" type="button" aria-label="Close">×</button><h2 id="instructionsTitle">How to play</h2><ol><li>Look at the large number above the stage.</li><li>In Simple or Moderate mode, tap the whole word that matches the number.</li><li>In Difficult mode, tap the letters from left to right. You can use a letter more than once.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p></section></div>
+<div class="overlay hidden" id="instructions" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle"><section class="dialog help-window"><button class="instruction-close" id="closeInstructions" type="button" aria-label="Close instructions">×</button><h2 id="instructionsTitle">How to play</h2><ol><li>Look at the large number above the stage.</li><li>In Simple or Moderate mode, tap the whole word that matches the number.</li><li>In Difficult mode, tap the letters from left to right. You can use a letter more than once.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p></section></div>
 <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="dialog"><h2 id="resultTitle">Congratulations!</h2><p id="resultMessage">You spelled every number!</p><button class="primary result-button" id="playAgainButton" type="button">Play Again</button></section></div>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
 

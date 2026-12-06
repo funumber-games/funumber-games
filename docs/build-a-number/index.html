@@ -11,6 +11,9 @@
     <script defer src="../game-progress.js" data-game="build-a-number"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
+    <link rel="stylesheet" href="../how-to-play-clip.css">
+    <script src="../how-to-play-clip.js" defer></script>
+    <link rel="stylesheet" href="../instruction-close.css">
 </head>
 <body>
   <header class="global-header">
@@ -66,11 +69,15 @@
     </section>
   </div>
 
-  <dialog id="helpDialog">
-    <h2>How to Play</h2>
+  <dialog id="helpDialog" class="help-window" aria-labelledby="helpTitle">
+    <button class="instruction-close" id="closeHelp" type="button" aria-label="Close instructions">×</button>
+    <h2 id="helpTitle">How to Play</h2>
+    <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Build a Number how-to-play video">
+        <source src="how-to-play.mp4" type="video/mp4">
+        <a href="how-to-play.mp4">Download the how-to-play video</a>.
+    </video>
     <p>Choose a shape, then tap its matching dotted place on the board. You can also drag a shape into place.</p>
     <p>Use <strong>Turn Piece</strong> when a shape faces the wrong way. Finish every part to build the number.</p>
-    <button id="closeHelp" type="button">Let’s Build!</button>
   </dialog>
   <script src="game-logic.js"></script>
   <script src="build-a-number.js"></script>

@@ -7,7 +7,7 @@
         'nextButton', 'confetti', 'celebration', 'modePanel', 'finishPanel',
         'roundStatus', 'modeStatus', 'celebrationText', 'playAgainButton', 'resetButton',
         'changeModeButton', 'finishModeButton', 'hearButton', 'openHelp', 'helpDialog',
-        'closeHelp', 'helpDone'
+        'closeHelp'
     ].map(id => [id, document.getElementById(id)]));
     const TOTAL_ROUNDS = 6, SUCCESS_SPEECH_PAUSE_MS = 900, ns = 'http://www.w3.org/2000/svg';
     const cardColors = ['#ffdb54', '#f57fae', '#ca91f7', '#b4df39', '#65caf0', '#ffab6d', '#7de5bc'];
@@ -215,7 +215,7 @@
     ui.playAgainButton.addEventListener('click', () => startGame(mode)); ui.finishModeButton.addEventListener('click', showModes);
     ui.hearButton.addEventListener('click', () => speak(prompt, true));
     ui.openHelp.addEventListener('click', () => { cancelDrag(); cancelSpeech(); ui.helpDialog.showModal(); });
-    const closeHelp = () => ui.helpDialog.close(); ui.closeHelp.addEventListener('click', closeHelp); ui.helpDone.addEventListener('click', closeHelp);
+    const closeHelp = () => ui.helpDialog.close(); ui.closeHelp.addEventListener('click', closeHelp);
     tray.addEventListener('click', event => { if (event.target === tray && selected !== null && performance.now() >= suppressClickUntil) backToTray(selected); });
     cabinet.addEventListener('pointerdown', event => {
         const source = event.target.closest('.number-card, .head-drop[data-number]');

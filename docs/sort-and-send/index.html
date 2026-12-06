@@ -61,6 +61,7 @@
     <script defer src="../game-progress.js" data-game="sort-and-send"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
+    <link rel="stylesheet" href="../instruction-close.css">
 </head>
 <body>
   <header class="global-header">
@@ -105,7 +106,7 @@
     </section>
   </main>
   <footer class="site-footer">© 2026 FuNumber Games</footer>
-  <div class="overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><h2 id="modalTitle">How to Play</h2><p id="modalText">Spin to hear the door labels, the two roller items, and a sorting question. Tap the item that answers the question. It will slide through its matching door, and the other item will follow automatically. The next question starts after that.</p><div class="dialog-actions"><button class="secondary-button" id="closeModal" type="button">Close</button></div></div></div>
+  <div class="overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog help-window"><button class="instruction-close" id="closeModal" type="button" aria-label="Close instructions">×</button><h2 id="modalTitle">How to Play</h2><p id="modalText">Spin to hear the door labels, the two roller items, and a sorting question. Tap the item that answers the question. It will slide through its matching door, and the other item will follow automatically. The next question starts after that.</p><div class="dialog-actions" hidden></div></div></div>
   <script>
     const CONTENT = {
       simple: [
@@ -222,11 +223,11 @@
     byId("resetButton").addEventListener("click",()=>beginGame(state.mode));
     byId("changeModeButton").addEventListener("click",()=>{state.runId++;if("speechSynthesis" in window)window.speechSynthesis.cancel();clearRound();document.body.classList.remove("playing");gamePanel.classList.add("hidden");modePanel.classList.remove("hidden");state.phase="choose";});
     byId("howButton").addEventListener("click",()=>showModal("How to Play","Spin to hear the door labels, the two roller items, and a sorting question. Tap the item that answers the question. It will slide through its matching door, and the other item will follow automatically. The next question starts after that."));
-    byId("closeModal").addEventListener("click",()=>byId("modal").classList.add("hidden"));
+    byId("closeModal").addEventListener("click",()=>{byId("modal").classList.add("hidden");byId("howButton").focus();});
     byId("modal").addEventListener("click",event=>{if(event.target===byId("modal"))byId("modal").classList.add("hidden");});
     [0,1].forEach(index=>byId("item"+index).addEventListener("click",()=>selectItem(index)));
     byId("hearQuestionButton").addEventListener("click",speakCurrentQuestion);
-    function showModal(title,message,win=false){byId("modalTitle").textContent=title;byId("modalText").textContent=message;byId("modal").classList.remove("hidden");globalThis.PenguinWin?.celebrate(byId("modal").querySelector(".dialog"), win);const actions=byId("modal").querySelector(".dialog-actions");actions.innerHTML=win?'<button class="primary-button" id="replayButton" type="button">Play Again</button><button class="secondary-button" id="modalModeButton" type="button">Choose Mode</button>':'<button class="secondary-button" id="closeModal" type="button">Close</button>';if(win){byId("replayButton").addEventListener("click",()=>{ byId("modal").classList.add("hidden");beginGame(state.mode);});byId("modalModeButton").addEventListener("click",()=>{byId("modal").classList.add("hidden");byId("changeModeButton").click();});}else byId("closeModal").addEventListener("click",()=>byId("modal").classList.add("hidden"));}
+    function showModal(title,message,win=false){byId("modalTitle").textContent=title;byId("modalText").textContent=message;byId("modal").classList.remove("hidden");globalThis.PenguinWin?.celebrate(byId("modal").querySelector(".dialog"), win);const actions=byId("modal").querySelector(".dialog-actions");byId("closeModal").hidden=win;actions.hidden=!win;if(!win)byId("closeModal").focus();actions.innerHTML=win?'<button class="primary-button" id="replayButton" type="button">Play Again</button><button class="secondary-button" id="modalModeButton" type="button">Choose Mode</button>':"";if(win){byId("replayButton").addEventListener("click",()=>{ byId("modal").classList.add("hidden");beginGame(state.mode);});byId("modalModeButton").addEventListener("click",()=>{byId("modal").classList.add("hidden");byId("changeModeButton").click();});}}
     let narratorVoice=null;
     function refreshNarratorVoice(){
       const voices=window.speechSynthesis.getVoices();

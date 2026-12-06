@@ -204,6 +204,7 @@
     <script defer src="../game-progress.js" data-game="place-value"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
+    <link rel="stylesheet" href="../instruction-close.css">
 </head>
 <body>
   <header class="global-header"><a class="brand" href="../index.html">FuNumber <strong>Games</strong><sup>®</sup></a><nav class="nav"><a href="../index.html">Home</a><button id="howButton" type="button">How to Play</button></nav></header>
@@ -243,7 +244,7 @@
   </main>
   <footer class="site-footer">© 2026 FuNumber Games</footer>
 
-  <div class="overlay hidden" id="instructions"><div class="instruction-card"><button class="close" id="closeHow" type="button" aria-label="Close">×</button><h2>How to Play</h2><ol><li>Watch the roller choose a three-digit number.</li><li>Tap a block in each column. Every block below it lights up.</li><li>If a digit is zero, tap the <strong>0 / None</strong> button.</li><li>All three choices are checked automatically. Change any red column and try again.</li></ol></div></div>
+  <div class="overlay hidden" id="instructions"><div class="instruction-card help-window"><button class="instruction-close" id="closeHow" type="button" aria-label="Close instructions">×</button><h2>How to Play</h2><ol><li>Watch the roller choose a three-digit number.</li><li>Tap a block in each column. Every block below it lights up.</li><li>If a digit is zero, tap the <strong>0 / None</strong> button.</li><li>All three choices are checked automatically. Change any red column and try again.</li></ol></div></div>
   <div class="overlay hidden" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="placeValueWinTitle">
     <section class="penguin-win" id="placeValueWin">
       <span class="penguin-win-character" aria-hidden="true"></span>

@@ -72,7 +72,6 @@ body.site-page.lineup-page { background: radial-gradient(ellipse at top, #482049
 .lineup-page dialog h2 { margin-top: 5px; font-size: 30px; }
 .lineup-page dialog ol { padding-left: 23px; line-height: 1.5; }
 .lineup-page dialog li { margin: 12px 0; }
-.lineup-page dialog .close-help { position: absolute; top: 12px; right: 12px; min-width: 44px; padding: 3px; font-size: 27px; }
 .help-kicker { margin: 0; color: #a54660; font-size: 11px; font-weight: 900; letter-spacing: .15em; }
 .lineup-page [hidden] { display: none !important; }
 @keyframes lineup-confetti-burst {

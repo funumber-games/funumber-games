@@ -1,0 +1,32 @@
+/* Keep the close control anchored to the instruction panel in every game. */
+.help-window:not(dialog) { position: relative; }
+.help-window { padding-block-start: max(3.65rem, 1em); }
+.help-window > .instruction-close {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #bd3546;
+    color: #fff;
+    box-shadow: 0 3px 0 #842339;
+    font: 800 29px/1 system-ui, sans-serif;
+    cursor: pointer;
+}
+.help-window > .instruction-close[hidden],
+.help-window > .dialog-actions[hidden] { display: none; }
+.help-window > .instruction-close:hover { background: #a32b3d; }
+.help-window > .instruction-close:focus-visible {
+    outline: 3px solid #133a50;
+    outline-offset: 2px;
+}

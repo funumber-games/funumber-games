@@ -1,0 +1,30 @@
+:root {
+    --tutorial-vh: 1vh;
+}
+
+@supports (height: 1dvh) {
+    :root { --tutorial-vh: 1dvh; }
+}
+
+video.tutorial-clip {
+    display: block;
+    width: min(100%, 270px, calc(32 * var(--tutorial-vh)));
+    aspect-ratio: 9 / 16;
+    margin: 0 auto 1rem;
+    border: 2px solid #c99335;
+    border-radius: 14px;
+    background: #092c3b;
+}
+#helpDialog:has(video.tutorial-clip) {
+    max-height: calc(90 * var(--tutorial-vh));
+    overflow-y: auto;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    video.tutorial-clip {
+        width: min(100%, 360px);
+        height: calc(56 * var(--tutorial-vh));
+        aspect-ratio: auto;
+        object-fit: contain;
+    }
+}

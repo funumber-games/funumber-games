@@ -93,7 +93,6 @@ body.site-page {
 .instruction-card { position: relative; width: min(680px,100%); max-height: min(86vh,850px); overflow-y: auto; padding: clamp(26px,5vw,44px); border: 2px solid rgba(255,255,255,.78); border-radius: 28px; background: linear-gradient(145deg,#fffaf0,#e7f9f3); color: #183a4d; box-shadow: 0 24px 75px rgba(0,0,0,.4); }
 .instruction-card .eyebrow { margin-bottom: 7px; color: #c2505d; }
 .instruction-card h2 { margin: 0 50px 20px 0; color: #123c50; font-size: clamp(30px,6vw,42px); letter-spacing: -.04em; }
-.instruction-close { position: absolute; top: 16px; right: 17px; display: grid; width: 42px; aspect-ratio: 1; place-items: center; border: 0; border-radius: 50%; background: #ff7058; color: #fff; cursor: pointer; font-size: 29px; font-weight: 800; line-height: 1; box-shadow: 0 4px 0 #bd4b50; }
 .instruction-steps { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; counter-reset: instruction-step; }
 .instruction-steps li { position: relative; min-height: 60px; padding: 11px 13px 11px 57px; border-radius: 15px; background: rgba(10,119,133,.09); counter-increment: instruction-step; }
 .instruction-steps li::before { position: absolute; top: 12px; left: 12px; display: grid; width: 32px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: #ffd166; color: #183a4d; content: counter(instruction-step); font-weight: 1000; }
