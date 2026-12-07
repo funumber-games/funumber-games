@@ -456,6 +456,11 @@
             selectCellByClick(clickedIndex);
             return;
         }
+        if (DIFFICULTIES[difficulty].seconds - currentElapsedSeconds() <= 0) {
+            resetSelection();
+            handleTimeout();
+            return;
+        }
         if (selection.length !== currentWord.length || !rules.isStraightLinePath(selection, boardSize)) {
             resetSelection();
             setStatus("Select all three letters in a straight line by clicking or dragging.");

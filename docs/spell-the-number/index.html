@@ -275,6 +275,20 @@
     const DEFAULT_BACKGROUND=elements.circusBg.src;
     const state={mode:"easy",targets:[],round:0,hearts:3,word:"",letters:[],index:0,locked:false,speechToken:0,hintTimer:0};
     let audioContext;
+    let lifecycle=0;
+
+    function later(callback, delay){
+        const expected=lifecycle;
+        return window.setTimeout(()=>{ if(expected===lifecycle) callback(); },delay);
+    }
+    function abandonRound(){
+        lifecycle++;
+        state.speechToken++;
+        clearEasyHint();
+        elements.celebration.classList.add("hidden");
+        document.querySelectorAll(".fly-card").forEach(card=>card.remove());
+        window.speechSynthesis?.cancel();
+    }
 
     function preferredVoice(){
         const voices=window.speechSynthesis?.getVoices?.()||[];
@@ -282,11 +296,12 @@
     }
     function speak(text,onDone){
         if(!("speechSynthesis" in window)){ onDone?.(); return; }
+        const expected=lifecycle;
         window.speechSynthesis.cancel();
         const utterance=new SpeechSynthesisUtterance(text),voice=preferredVoice();
         if(voice) utterance.voice=voice;
         utterance.lang=voice?.lang||"en-IN"; utterance.rate=1; utterance.pitch=1; utterance.volume=.9;
-        if(onDone){ let finished=false; const finish=()=>{ if(finished) return; finished=true; onDone(); }; utterance.onend=finish; utterance.onerror=finish; }
+        if(onDone){ let finished=false; const finish=()=>{ if(finished) return; finished=true; if(expected===lifecycle) onDone(); }; utterance.onend=finish; utterance.onerror=finish; }
         window.speechSynthesis.speak(utterance);
     }
     function tone(frequency,duration,delay=0,volume=.055){
@@ -364,7 +379,7 @@
     function scheduleEasyHint(){
         clearEasyHint();
         if(state.mode!=="easy"||state.locked) return;
-        state.hintTimer=window.setTimeout(()=>{
+        state.hintTimer=later(()=>{
             if(state.mode!=="easy"||state.locked) return;
             const target=state.targets[state.round],button=elements.circus.querySelector(`.word-choice[data-value="${target}"]`);
             button?.classList.add("hint-pulse");
@@ -386,8 +401,7 @@
         });
     }
     function startGame(){
-        clearEasyHint();
-        window.speechSynthesis?.cancel();
+        abandonRound();
         state.mode=document.querySelector('input[name="mode"]:checked')?.value||"easy";
         const config=MODES[state.mode];
         state.targets=config.options ? sampleOptions(config.options,config.rounds) : sample(config.min,config.max,config.rounds); state.round=0; state.hearts=config.hearts;
@@ -395,6 +409,7 @@
         startRound(); window.scrollTo({top:0,behavior:"auto"});
     }
     function startRound(){
+        lifecycle++;
         const config=MODES[state.mode],target=state.targets[state.round];
         clearEasyHint();
         state.speechToken++; state.word=numberWord(target).toUpperCase(); state.letters=[...state.word].filter(c=>/[A-Z]/.test(c)); state.index=0; state.locked=false;
@@ -404,7 +419,7 @@
         elements.circus.classList.toggle("word-mode",wordMode); renderWordChoices(); updateHearts();
         if(wordMode) renderWordStage(false); else renderSlots();
         elements.hint.classList.remove("mistake"); elements.circus.classList.remove("mistake-flash"); elements.hint.textContent=wordMode?"Choose the matching number word.":"Choose the first letter.";
-        window.setTimeout(announceRound,220);
+        later(announceRound,220);
         if(state.mode==="easy") scheduleEasyHint();
     }
     function chooseWord(value,button){
@@ -412,10 +427,10 @@
         clearEasyHint();
         const target=state.targets[state.round];
         if(value!==target){
-            state.hearts--; updateHearts(); button.classList.remove("wrong"); void button.offsetWidth; button.classList.add("wrong");
+            state.hearts=Math.max(0,state.hearts-1); state.locked=state.hearts===0; updateHearts(); button.classList.remove("wrong"); void button.offsetWidth; button.classList.add("wrong");
             elements.hint.textContent=`Try again. Find the spelling for ${target}.`; elements.hint.classList.add("mistake"); playMistakeSound(); speak(`Try again. Find the spelling for number ${target}.`);
-            window.setTimeout(()=>{ button.classList.remove("wrong"); elements.hint.classList.remove("mistake"); },620);
-            if(state.hearts<=0) window.setTimeout(()=>showResult(false),350);
+            later(()=>{ button.classList.remove("wrong"); elements.hint.classList.remove("mistake"); },620);
+            if(state.hearts<=0) later(()=>showResult(false),350);
             else if(state.mode==="easy") scheduleEasyHint();
             return;
         }
@@ -446,9 +461,9 @@
         const readNext=()=>{
             if(state.speechToken!==speechToken||!state.locked) return;
             slots.forEach(slot=>slot.classList.remove("reading"));
-            if(index>=slots.length){ window.setTimeout(onDone,220); return; }
+            if(index>=slots.length){ later(onDone,220); return; }
             slots[index].classList.add("reading");
-            speak(slots[index].textContent,()=>{ index++; window.setTimeout(readNext,100); });
+            speak(slots[index].textContent,()=>{ index++; later(readNext,100); });
         };
         readNext();
     }
@@ -464,11 +479,11 @@
         if(state.locked||state.index>=state.letters.length) return;
         const expected=state.letters[state.index];
         if(letter!==expected){
-            state.hearts--; updateHearts(); const active=elements.wordSlots.querySelector(".active"); active?.classList.remove("wrong"); void active?.offsetWidth; active?.classList.add("wrong");
+            state.hearts=Math.max(0,state.hearts-1); state.locked=state.hearts===0; updateHearts(); const active=elements.wordSlots.querySelector(".active"); active?.classList.remove("wrong"); void active?.offsetWidth; active?.classList.add("wrong");
             elements.hint.textContent=`Oops! Try the letter ${expected}.`; elements.hint.classList.add("mistake"); elements.circus.classList.remove("mistake-flash"); void elements.circus.offsetWidth; elements.circus.classList.add("mistake-flash");
             playMistakeSound(); speak(`Oops. Try the letter ${expected}.`);
-            window.setTimeout(()=>{ elements.hint.classList.remove("mistake"); elements.circus.classList.remove("mistake-flash"); },620);
-            if(state.hearts<=0) window.setTimeout(()=>showResult(false),350);
+            later(()=>{ elements.hint.classList.remove("mistake"); elements.circus.classList.remove("mistake-flash"); },620);
+            if(state.hearts<=0) later(()=>showResult(false),350);
             return;
         }
         state.locked=true; button?.classList.remove("correct"); if(button) void button.offsetWidth; button?.classList.add("correct"); playLetterSound();
@@ -478,7 +493,7 @@
         const from=button.getBoundingClientRect(),to=active.getBoundingClientRect(),fly=document.createElement("span");
         fly.className="fly-card"; fly.textContent=letter; fly.style.left=`${from.left+from.width/2-25}px`; fly.style.top=`${from.top+from.height*.08}px`; document.body.append(fly);
         requestAnimationFrame(()=>{ fly.style.transform=`translate(${to.left+to.width/2-(from.left+from.width/2)}px,${to.top+to.height/2-(from.top+from.height*.08)-25}px) scale(.72)`; });
-        window.setTimeout(()=>{ fly.remove(); settleLetter(); },430);
+        later(()=>{ fly.remove(); settleLetter(); },430);
     }
     function settleLetter(){
         state.index++; renderSlots(); state.locked=false;
@@ -490,7 +505,7 @@
         state.locked=true; elements.hint.textContent=state.mode==="difficult"?`${state.word} — wonderful spelling!`:`${state.word} — correct!`; elements.celebrationText.textContent=`Great job! ${state.word}!`; fillConfetti(); elements.celebration.classList.remove("hidden"); playSuccessSound();
         if(withSpeech) speak(`Wonderful spelling! ${numberWord(state.targets[state.round])}.`);
         globalThis.PenguinWin?.celebrate(byId("spellRoundBanner"), true, true);
-        window.setTimeout(()=>{ elements.celebration.classList.add("hidden"); state.round++; if(state.round>=state.targets.length) showResult(true); else startRound(); },2300);
+        later(()=>{ elements.celebration.classList.add("hidden"); state.round++; if(state.round>=state.targets.length) showResult(true); else startRound(); },2300);
     }
     function updateHearts(){
         const total=MODES[state.mode].hearts; elements.heartStatus.textContent=Array.from({length:total},(_,i)=>i<state.hearts?"♥":"♡").join(" "); elements.heartStatus.setAttribute("aria-label",`${state.hearts} mistakes remaining`);
@@ -502,7 +517,7 @@
         if (win) globalThis.FuNumberProgress?.complete();
         if(win){ playSuccessSound(); speak(state.mode==="difficult"?"Congratulations! You spelled every number.":"Congratulations! You matched every number word."); } else { playMistakeSound(); speak("Try again. The circus animals are ready for another game."); }
     }
-    function changeMode(){ clearEasyHint(); window.speechSynthesis?.cancel(); elements.resultOverlay.classList.add("hidden"); elements.gamePanel.classList.add("hidden"); elements.modePanel.classList.remove("hidden"); window.scrollTo({top:0,behavior:"auto"}); }
+    function changeMode(){ abandonRound(); elements.resultOverlay.classList.add("hidden"); elements.gamePanel.classList.add("hidden"); elements.modePanel.classList.remove("hidden"); window.scrollTo({top:0,behavior:"auto"}); }
 
     buildAnimalButtons(); buildLetterMasks();
     byId("startButton").addEventListener("click",startGame); byId("resetButton").addEventListener("click",startGame); byId("changeModeButton").addEventListener("click",changeMode); byId("replayPromptButton").addEventListener("click",announceRound); elements.playAgainButton.addEventListener("click",startGame);

@@ -19,9 +19,9 @@ The static pages are organized as:
 
 ## Feature flags
 
-`docs/site-features.js` controls optional sections. The For Schools page is implemented but disabled by default with `forSchools: false`.
+`docs/site-features.js` controls optional sections. The For Schools page is currently enabled with `forSchools: true`.
 
-To enable it later, change that value to `true`. The homepage then shows **For Schools**, and `docs/for-schools/index.html` becomes available. While disabled, direct visits return to Home before the page is shown. The flag is fail-closed: without JavaScript, the link stays hidden and the school page redirects to Home. No query-string or local-storage override is provided.
+Set the flag to `false` to hide **For Schools** on the homepage and redirect direct visits to Home. Set it back to `true` to show the link and make the school page available again. The flag is fail-closed: without JavaScript, the link stays hidden and the school page redirects to Home. No query-string or local-storage override is provided.
 
 This is a visibility flag for a static site, not authentication or protection for files shipped with the website. The page remains marked `noindex, nofollow` while you share it directly with school contacts.
 

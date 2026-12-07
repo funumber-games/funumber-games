@@ -401,6 +401,8 @@
     const endDialog = document.getElementById("endDialog");
     let state = null;
     let advanceTimer = 0;
+    let clueTimer = 0;
+    let finishTimer = 0;
     let speechSequence = 0;
 
     Object.entries(rules.SCENES).forEach(([id, scene], index) => {
@@ -531,6 +533,17 @@
         window.setTimeout(() => button.classList.remove("revealing"), 900);
     }
 
+    function queueClue(delay) {
+        clearTimeout(clueTimer);
+        const game = state;
+        const { turn, step } = game;
+        clueTimer = window.setTimeout(() => {
+            if (state !== game || game.turn !== turn || game.step !== step || game.locked) return;
+            clueCaption.textContent = turn.clues[step];
+            speak(turn.clues[step]);
+        }, delay);
+    }
+
     function beginTurn() {
         const digit = state.round[state.turnIndex];
         state.turn = rules.createTurn(state.theme, state.mode, digit);
@@ -544,10 +557,12 @@
         progressCounter.textContent = `${[...state.found].filter(value => value > 0).length} / ${state.round.length - 1}`;
         updateFoundNumbers();
         updateStepDots();
-        window.setTimeout(() => speak(state.turn.clues[0]), 220);
+        queueClue(220);
     }
 
     function completeTurn({ revealed = false } = {}) {
+        clearTimeout(clueTimer);
+        const game = state;
         state.locked = true;
         revealNumberAtTarget();
         targetBadge.textContent = state.turn.digit;
@@ -563,7 +578,7 @@
         let minimumDelayFinished = false;
         let advanced = false;
         const advanceWhenReady = () => {
-            if (advanced || !speechFinished || !minimumDelayFinished) return;
+            if (state !== game || advanced || !speechFinished || !minimumDelayFinished) return;
             advanced = true;
             state.turnIndex += 1;
             if (state.turnIndex >= state.round.length) finishGame(); else beginTurn();
@@ -585,7 +600,7 @@
         animateLocation(button, location, result.correct ? "correct" : "wrong");
         if (!result.correct) {
             statusText.textContent = "Almost! Listen once more and try again.";
-            window.setTimeout(() => { clueCaption.textContent = state.turn.clues[state.step]; speak(state.turn.clues[state.step]); }, 520);
+            queueClue(520);
             return;
         }
         if (!result.complete) {
@@ -594,7 +609,7 @@
             clueCaption.textContent = state.turn.clues[state.step];
             statusText.textContent = "Great first step! Now follow the next clue.";
             updateStepDots();
-            window.setTimeout(() => speak(state.turn.clues[state.step]), 300);
+            queueClue(300);
             return;
         }
         completeTurn();
@@ -602,6 +617,7 @@
 
     function revealAnswer() {
         if (!state || state.locked) return;
+        clearTimeout(clueTimer);
         state.locked = true;
         const remaining = rules.getRevealSequence(state.turn, state.step);
         remaining.slice(0, -1).forEach(index => hotspotLayer.querySelector(`[data-index="${index}"]`)?.classList.add("step-complete"));
@@ -642,8 +658,10 @@
         statusText.textContent = "You followed every clue.";
         updateKittenProgress();
         makeConfetti();
-        window.setTimeout(() => {
-            document.getElementById("endScene").textContent = rules.SCENES[state.theme].name;
+        const game = state;
+        finishTimer = window.setTimeout(() => {
+            if (state !== game) return;
+            document.getElementById("endScene").textContent = rules.SCENES[game.theme].name;
             endDialog.hidden = false;
             speak("You found the kitten! Wonderful listening!");
             globalThis.PenguinWin?.celebrate(endDialog.querySelector(".dialog"));
@@ -652,6 +670,9 @@
 
     function startGame() {
         clearTimeout(advanceTimer);
+        clearTimeout(clueTimer);
+        clearTimeout(finishTimer);
+        endDialog.hidden = true;
         speechSequence += 1;
         window.speechSynthesis?.cancel();
         const theme = state?.theme || selectedValue("theme");
@@ -668,6 +689,8 @@
 
     function showSetup() {
         clearTimeout(advanceTimer);
+        clearTimeout(clueTimer);
+        clearTimeout(finishTimer);
         speechSequence += 1;
         window.speechSynthesis?.cancel();
         state = null;

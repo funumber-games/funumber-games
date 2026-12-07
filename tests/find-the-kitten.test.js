@@ -71,7 +71,7 @@ describe("voice commentary sequencing", () => {
     const html = readFileSync(new URL("../docs/find-the-kitten/index.html", import.meta.url), "utf8");
     expect(html).toContain("let speechFinished = false");
     expect(html).toContain("let minimumDelayFinished = false");
-    expect(html).toContain("if (advanced || !speechFinished || !minimumDelayFinished) return");
+    expect(html).toContain("if (state !== game || advanced || !speechFinished || !minimumDelayFinished) return");
     expect(html).toContain("speak(state.turn.announcement, () =>");
     expect(html).toContain("state && !state.locked && speak");
   });

@@ -34,6 +34,7 @@ let rotationsWithoutClick = 0;
 let clearMatchesTimeout = null;
 let isClearingMatches = false;
 let isSpinning = false;
+let hasSpun = false;
 let currentVoiceInstruction = "";
 let remainingChoiceGuidanceSpoken = false;
 let matchesSinceLastSpin = 0;
@@ -66,6 +67,7 @@ const changeModeButton = document.getElementById("changeModeButton");
 changeModeButton.addEventListener("click", returnToModeSelection);
 
 function returnToModeSelection() {
+    hasSpun = false;
     clearTimeout(clearMatchesTimeout);
     isClearingMatches = false;
     isSpinning = false;
@@ -87,6 +89,7 @@ function returnToModeSelection() {
 }
 
 function startGame(modeKey) {
+    hasSpun = false;
     currentMode = modeKey;
     document.body.classList.add("playing");
     const config = modes[currentMode];
@@ -195,6 +198,7 @@ spinButton.addEventListener("click", () => {
 wheel.addEventListener("transitionend", event => {
     if (event.target !== wheel || event.propertyName !== "transform" || !isSpinning) return;
     isSpinning = false;
+    hasSpun = true;
 
     const finalAngle = ((rotation % 360) + 360) % 360;
     wheel.querySelectorAll(".wheel-number").forEach(label => {
@@ -241,7 +245,7 @@ function blockEmptiedBy(matches) {
 
 table.addEventListener("click", event => {
     const cell = event.target.closest("td");
-    if (!cell || !currentMode || isClearingMatches || isSpinning || !gameOverPopup.classList.contains("hidden")) return;
+    if (!cell || !currentMode || !hasSpun || isClearingMatches || isSpinning || !gameOverPopup.classList.contains("hidden")) return;
     if (cell.textContent.trim() !== "") return;
 
     const config = modes[currentMode];

@@ -227,7 +227,15 @@
         renderPlanks();
     }
 
+    let crossingTimer;
+    let roundSpeechTimer;
+    function cancelRoundTimers() {
+        window.clearTimeout(crossingTimer);
+        window.clearTimeout(roundSpeechTimer);
+    }
+
     function startRound() {
+        cancelRoundTimers();
         state.round += 1;
         state.gap = chooseGap();
         state.placed = 0;
@@ -251,7 +259,7 @@
         elements.feedback.textContent = "Place the blocks end to end across the measuring line.";
         setInstruction("How many blocks wide is the creek?", "Tap the blocks to measure from one bank to the other.");
         renderAll();
-        window.setTimeout(() => speak(), 250);
+        roundSpeechTimer = window.setTimeout(() => { if (state.phase === "measure") speak(); }, 250);
     }
 
     function startGame() {
@@ -329,7 +337,7 @@
         elements.feedback.textContent = "It fits! Watch the rabbit cross the bridge.";
         setInstruction("It fits!", "The rabbit can cross safely.", "It fits! Watch the rabbit cross the bridge.");
         speak();
-        window.setTimeout(runRabbitCrossing, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 20 : 650);
+        crossingTimer = window.setTimeout(() => { if (state.phase === "crossing") runRabbitCrossing(); }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 20 : 650);
     }
 
     function runRabbitCrossing() {
@@ -393,6 +401,8 @@
     }
 
     function changeMode() {
+        cancelRoundTimers();
+        state.phase = "setup";
         window.clearTimeout(state.speechTimer);
         window.speechSynthesis?.cancel();
         state.animation?.cancel();
