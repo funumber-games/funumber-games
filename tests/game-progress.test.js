@@ -4,8 +4,15 @@ import { expect, it } from "vitest";
 
 const script = readFileSync(new URL("../docs/game-progress.js", import.meta.url), "utf8");
 
-function page(game, localStorage) {
-    const context = { document: { currentScript: { dataset: { game } } }, localStorage };
+function page(game, localStorage, links = []) {
+    const context = {
+        document: {
+            currentScript: { src: "https://example.test/games/game-progress.js", dataset: { game } },
+            querySelectorAll: () => links,
+        },
+        URL,
+        localStorage,
+    };
     runInNewContext(script, context);
     return context.FuNumberProgress;
 }
@@ -29,4 +36,12 @@ it("keeps the game usable when browser storage is blocked", () => {
     expect(progress.last()).toBeNull();
     expect(progress.hasStar("program")).toBe(false);
     expect(() => progress.complete()).not.toThrow();
+});
+
+it("marks links from a game to its homepage", () => {
+    const home = { href: "https://example.test/games/index.html" };
+    const help = { href: "https://example.test/games/how-to-play/" };
+    page("build-a-bridge", { setItem() {} }, [home, help]);
+    expect(home.href).toBe("https://example.test/games/index.html?fromGame=build-a-bridge");
+    expect(help.href).toBe("https://example.test/games/how-to-play/");
 });

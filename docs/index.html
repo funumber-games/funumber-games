@@ -48,8 +48,7 @@
     <section class="games-section page-shell" id="games" aria-labelledby="games-title">
         <div class="map-section-heading">
             <div class="section-heading">
-                <p class="eyebrow">PICK YOUR NEXT ADVENTURE</p>
-                <h2 id="games-title">Choose a game</h2>
+                <h2 id="games-title">Your Game Map</h2>
             </div>
             <div class="map-resume">
                 <a id="map-continue" href="build-a-number/index.html">Continue Playing</a>
@@ -57,7 +56,14 @@
             </div>
         </div>
         <div class="adventure-map">
-            <div class="map-start"><strong>Start here</strong></div>
+            <div class="map-start">
+                <button type="button" id="map-hear-ray" hidden aria-describedby="map-welcome-text">
+                    <span class="map-ray-face" aria-hidden="true"><img src="map-art/penguin.png" alt=""></span>
+                    Hear Ray
+                </button>
+                <p id="map-welcome-text" class="map-welcome-text">Welcome to FuNumber Games! I’m Ray, your penguin guide. Pick your stop on the map to begin your journey!</p>
+                <strong>Pick your stop to play</strong>
+            </div>
             <svg class="map-road" aria-hidden="true">
                 <path class="map-road-edge"></path>
                 <path class="map-road-sand"></path>
@@ -72,7 +78,7 @@
                 </div></div>
             </div>
             <div class="game-list">
-                <a class="game-list-card game-list-gold" href="build-a-number/index.html"><img class="map-stop-art" src="map-art/build-a-number.jpg" alt="" loading="lazy" width="440" height="247">
+                <a class="game-list-card game-list-gold" href="build-a-number/index.html"><span class="map-first-flag">Start here</span><img class="map-stop-art" src="map-art/build-a-number.jpg" alt="" loading="lazy" width="440" height="247">
                     <span class="game-list-icon" aria-hidden="true">🎪</span>
                     <div class="game-list-copy">
                         <p class="game-kicker">CHOOSE • TURN • BUILD</p>

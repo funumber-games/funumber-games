@@ -5,8 +5,19 @@
     const art = [...penguin.querySelectorAll("img")];
     const resume = document.querySelector("#map-continue");
     const progress = document.querySelector("#map-progress");
+    const welcome = document.querySelector("#map-welcome-text");
+    const hearRay = document.querySelector("#map-hear-ray");
+    const rayAudio = new Audio();
+    const homeUrl = new URL(location.href);
+    const linkedGame = homeUrl.searchParams.get("fromGame");
+    const referrer = document.referrer ? new URL(document.referrer) : null;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const ids = stops.map(stop => new URL(stop.href).pathname.split("/").at(-2));
+    const gameUrls = stops.map(stop => new URL(stop.href));
+    const ids = gameUrls.map(url => url.pathname.split("/").at(-2));
+    const fromGame = referrer && gameUrls.some(url => url.origin === referrer.origin
+        && (url.pathname === referrer.pathname || url.pathname.replace(/index\.html$/, "") === referrer.pathname));
+    let playbackAttempt = 0;
+    let welcomePending = false;
     const store = globalThis.FuNumberProgress;
     const walkingSpeed = 200;
     let mainRoad;
@@ -31,7 +42,32 @@
         const complete = stars.filter(Boolean).length;
         progress.textContent = `${complete} of ${stops.length} games starred`;
         stops.forEach((stop, index) => { stop.querySelector(".map-star").hidden = !stars[index]; });
-        return last;
+    }
+
+    function greet(returning = false) {
+        const hasProgress = ids.some(id => store.hasStar(id));
+        welcome.textContent = returning
+            ? "Thanks for playing! Pick your next stop on the map to keep going."
+            : `Welcome to FuNumber Games! I’m Ray, your penguin guide. Pick a stop on the map to ${hasProgress ? "continue" : "begin"} your journey!`;
+        const recording = returning ? "return" : hasProgress ? "continue" : "begin";
+        rayAudio.src = `ray-audio/${recording}.m4a`;
+    }
+
+    function speakWelcome(automatic = false) {
+        const attempt = ++playbackAttempt;
+        welcomePending = automatic;
+        rayAudio.currentTime = 0;
+        rayAudio.play().then(() => {
+            if (attempt === playbackAttempt) welcomePending = false;
+        }).catch(error => {
+            if (attempt === playbackAttempt) welcomePending = automatic && error.name === "NotAllowedError";
+        });
+    }
+
+    function retryWelcome(event) {
+        if (!welcomePending || !event.isTrusted || hearRay.contains(event.target)) return;
+        if (event.type === "keydown" && (event.repeat || event.key === "Escape")) return;
+        speakWelcome();
     }
 
     function makeRoad(points) {
@@ -179,9 +215,9 @@
 
     function restore() {
         stopJourney();
-        const last = refreshProgress();
+        refreshProgress();
         drawRoad();
-        position = last < 0 ? { branch: null, fraction: 0 } : { branch: last, fraction: 1 };
+        position = { branch: null, fraction: 0 };
         paint();
     }
 
@@ -193,8 +229,28 @@
     stops.forEach(stop => stop.addEventListener("click", event => select(event, stop)));
     resume.addEventListener("click", event => select(event, stops.find(stop => stop.href === resume.href)));
     new ResizeObserver(drawRoad).observe(map);
-    window.addEventListener("pageshow", restore);
-    window.addEventListener("pagehide", stopJourney);
+    hearRay.hidden = false;
+    hearRay.addEventListener("click", () => speakWelcome());
+    document.addEventListener("pointerup", retryWelcome);
+    document.addEventListener("keydown", retryWelcome);
+    window.addEventListener("pageshow", event => {
+        restore();
+        const viaHistory = event.persisted || performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+        const gameReturn = store.takeGameReturn();
+        const returning = viaHistory ? ids.includes(gameReturn) : ids.includes(linkedGame) || fromGame;
+        greet(returning);
+        if (homeUrl.searchParams.has("fromGame")) {
+            homeUrl.searchParams.delete("fromGame");
+            window.history.replaceState(window.history.state, "", homeUrl);
+        }
+        speakWelcome(true);
+    });
+    window.addEventListener("pagehide", () => {
+        stopJourney();
+        playbackAttempt += 1;
+        welcomePending = false;
+        rayAudio.pause();
+    });
     window.addEventListener("storage", refreshProgress);
     reducedMotion.addEventListener("change", () => {
         if (!selected || !reducedMotion.matches) return;
@@ -204,4 +260,5 @@
         arrive(selected, stops.indexOf(selected), true);
     });
     restore();
+    greet(ids.includes(linkedGame) || fromGame);
 })();

@@ -1,4 +1,5 @@
-.map-section-heading { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; }
+.map-section-heading { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; width: min(100%, 602px); margin-inline: auto; }
+.map-section-heading #games-title { display: inline-block; margin: 0; padding: 6px 14px; border: 2px solid #b97838; border-radius: 13px; background: #fff3d5; color: #173751; box-shadow: 0 3px #a66a36; }
 .map-resume { display: grid; gap: 6px; justify-items: start; }
 .map-resume a { padding: 11px 16px; border: 2px solid #fff1bd; border-radius: 14px; background: #08696a; color: #fff; font-weight: 900; text-decoration: none; box-shadow: 0 3px 0 #054747; }
 .map-resume small { font-weight: 800; }
@@ -9,8 +10,13 @@
     margin-inline: auto;
     padding: 4px 14px 28px;
 }
-.map-start { position: relative; display: flex; align-items: flex-end; justify-content: flex-start; height: 48px; width: fit-content; margin: 0 0 17px calc(50% + 35px); }
-.map-start strong { display: block; padding: 6px 10px; border: 2px solid #ffd680; border-radius: 7px 13px 13px 7px; background: #a8322f; color: #fff9e3; box-shadow: 0 3px #693d29; transform: rotate(-5deg); }
+.map-start { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 68px; align-items: center; min-height: 62px; margin: 8px 0 35px; }
+.map-start strong { grid-column: 2; justify-self: start; padding: 6px 8px; border: 2px solid #ffd680; border-radius: 7px 13px 13px 7px; background: #a8322f; color: #fff9e3; box-shadow: 0 3px #693d29; font-size: clamp(.75rem, 2vw, 1rem); }
+#map-hear-ray { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-self: end; gap: 5px; min-height: 44px; padding: 4px 8px; border: 2px solid #fff1bd; border-radius: 12px; background: #08696a; color: #fff; font: inherit; font-size: clamp(.75rem, 2vw, 1rem); font-weight: 800; cursor: pointer; white-space: nowrap; }
+#map-hear-ray[hidden] { display: none; }
+.map-ray-face { display: block; width: 26px; height: 26px; overflow: hidden; border-radius: 50%; background: #fff3d5; }
+.map-ray-face img { display: block; width: 40px; max-width: none; margin-left: -7px; }
+.map-welcome-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .map-road { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
 .map-road path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .map-road-edge { stroke: #bc8639; stroke-width: 22; }
@@ -40,6 +46,8 @@
 }
 .adventure-map .game-list-card:is(:hover,:focus-visible,[data-selected]) { outline: 3px solid #087c78; outline-offset: 3px; transform: none; }
 .adventure-map .game-list-card[data-arrived] { outline: 4px solid #00776e; box-shadow: 0 0 0 9px #edffbbaa, 0 0 22px #fff4a0; }
+.map-first-flag { position: absolute; left: 7px; bottom: calc(100% + 8px); z-index: 1; padding: 3px 13px 3px 6px; background: #a8322f; color: #fff9e3; clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%); font-size: .75rem; font-weight: 900; white-space: nowrap; }
+.adventure-map .game-list-card:has(.map-first-flag)::before { content: ""; position: absolute; bottom: 100%; left: 6px; width: 3px; height: 32px; background: #e5bd72; box-shadow: 1px 0 #8d572e; }
 .map-stop-art { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: contain; border-radius: 14px 14px 0 0; background: #103e49; }
 .adventure-map .game-list-copy { display: grid; padding: 7px 5px; min-height: 34px; place-items: center; }
 .adventure-map .game-list-copy h3 { margin: 0; color: #173751; font-size: clamp(.8rem, 1.5vw, 1rem); line-height: 1.16; }
@@ -72,7 +80,8 @@
     .adventure-map { padding-inline: 5px; }
     .adventure-map .game-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 30px; }
     .adventure-map > .game-list > :nth-child(n) { margin-inline: 0; }
-    .map-start { margin-left: calc(50% + 29px); }
+    .map-section-heading { flex-direction: column; }
+    .map-resume { justify-items: center; }
     .adventure-map .map-team { margin-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
