@@ -16,8 +16,6 @@
     const ids = gameUrls.map(url => url.pathname.split("/").at(-2));
     const fromGame = referrer && gameUrls.some(url => url.origin === referrer.origin
         && (url.pathname === referrer.pathname || url.pathname.replace(/index\.html$/, "") === referrer.pathname));
-    let playbackAttempt = 0;
-    let welcomePending = false;
     const store = globalThis.FuNumberProgress;
     const walkingSpeed = 200;
     let mainRoad;
@@ -53,21 +51,9 @@
         rayAudio.src = `ray-audio/${recording}.m4a`;
     }
 
-    function speakWelcome(automatic = false) {
-        const attempt = ++playbackAttempt;
-        welcomePending = automatic;
+    function speakWelcome() {
         rayAudio.currentTime = 0;
-        rayAudio.play().then(() => {
-            if (attempt === playbackAttempt) welcomePending = false;
-        }).catch(error => {
-            if (attempt === playbackAttempt) welcomePending = automatic && error.name === "NotAllowedError";
-        });
-    }
-
-    function retryWelcome(event) {
-        if (!welcomePending || !event.isTrusted || hearRay.contains(event.target)) return;
-        if (event.type === "keydown" && (event.repeat || event.key === "Escape")) return;
-        speakWelcome();
+        rayAudio.play().catch(() => {});
     }
 
     function makeRoad(points) {
@@ -230,25 +216,23 @@
     resume.addEventListener("click", event => select(event, stops.find(stop => stop.href === resume.href)));
     new ResizeObserver(drawRoad).observe(map);
     hearRay.hidden = false;
-    hearRay.addEventListener("click", () => speakWelcome());
-    document.addEventListener("pointerup", retryWelcome);
-    document.addEventListener("keydown", retryWelcome);
+    hearRay.addEventListener("click", speakWelcome);
     window.addEventListener("pageshow", event => {
         restore();
-        const viaHistory = event.persisted || performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+        const navigationType = performance.getEntriesByType("navigation")[0]?.type;
+        const viaHistory = event.persisted || navigationType === "back_forward";
         const gameReturn = store.takeGameReturn();
-        const returning = viaHistory ? ids.includes(gameReturn) : ids.includes(linkedGame) || fromGame;
+        const returning = viaHistory ? ids.includes(gameReturn)
+            : navigationType !== "reload" && (ids.includes(linkedGame) || fromGame);
         greet(returning);
+        if (returning) speakWelcome();
         if (homeUrl.searchParams.has("fromGame")) {
             homeUrl.searchParams.delete("fromGame");
             window.history.replaceState(window.history.state, "", homeUrl);
         }
-        speakWelcome(true);
     });
     window.addEventListener("pagehide", () => {
         stopJourney();
-        playbackAttempt += 1;
-        welcomePending = false;
         rayAudio.pause();
     });
     window.addEventListener("storage", refreshProgress);

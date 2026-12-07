@@ -10,9 +10,9 @@
     <meta name="description" content="Play free interactive maths and number games for children. Practise counting, number recognition, place value, shapes, spelling and mental maths.">
     <title>Free Maths Games for Kids | FuNumber Games</title>
     <link rel="stylesheet" href="site.css">
-    <link rel="stylesheet" href="home-map.css?v=005ca321e3">
+    <link rel="stylesheet" href="home-map.css?v=8764a3f64f">
     <script defer src="game-progress.js?v=cc46dedf5c"></script>
-    <script defer src="home-map.js?v=74f79b24f9"></script>
+    <script defer src="home-map.js?v=510307cca0"></script>
 </head>
 <body class="site-page home-page">
 <header class="global-header">
@@ -57,10 +57,6 @@
         </div>
         <div class="adventure-map">
             <div class="map-start">
-                <button type="button" id="map-hear-ray" hidden aria-describedby="map-welcome-text">
-                    <span class="map-ray-face" aria-hidden="true"><img src="map-art/penguin.png" alt=""></span>
-                    Hear Ray
-                </button>
                 <p id="map-welcome-text" class="map-welcome-text">Welcome to FuNumber Games! I’m Ray, your penguin guide. Pick your stop on the map to begin your journey!</p>
                 <strong>Pick your stop to play</strong>
             </div>
@@ -69,8 +65,11 @@
                 <path class="map-road-sand"></path>
                 <path class="map-road-markings"></path>
             </svg>
-            <div class="map-penguin" aria-hidden="true">
-                <div class="penguin-facing"><div class="penguin-pose">
+            <div class="map-penguin">
+                <button type="button" id="map-hear-ray" aria-label="Hear Ray’s greeting" aria-describedby="map-welcome-text" hidden>
+                    <span aria-hidden="true"><b class="map-ray-info">i</b>🔊</span>
+                </button>
+                <div class="penguin-facing" aria-hidden="true"><div class="penguin-pose">
                     <img class="penguin-piece penguin-foot-far" src="map-art/penguin.png" alt="">
                     <img class="penguin-piece penguin-foot-near" src="map-art/penguin.png" alt="">
                     <img class="penguin-piece penguin-body" src="map-art/penguin.png" alt="">
