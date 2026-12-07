@@ -14,11 +14,14 @@
     <script defer src="../game-progress.js" data-game="number-match-team"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
+    <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css">
+    <script defer src="../how-to-play-clip.js"></script>
 </head>
 <body class="site-page team-match">
 <header class="global-header">
     <a class="brand" href="../index.html"><img class="nav-logo" src="../FuNumber-logo.jpg" alt="">FuNumber <strong>Games</strong></a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a></nav>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button type="button" class="how-to-play-trigger" data-open-tutorial-dialog>How to Play</button></nav>
 </header>
 <main class="page-shell">
     <h1>Number Match Team Game</h1>
@@ -60,5 +63,20 @@
         </dialog>
     </section>
 </main>
+
+    <dialog id="helpDialog" class="instruction-card help-window" aria-labelledby="tutorialTitle">
+        <button class="instruction-close" type="submit" form="closeTutorial" aria-label="Close instructions">×</button>
+        <h2 id="tutorialTitle">How to Play</h2>
+        <div class="tutorial-guide">
+            <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+            <p>I’ll show you how teams take turns on one screen!</p>
+        </div>
+        <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Number Match Team Game how-to-play video">
+            <source src="how-to-play.mp4" type="video/mp4">
+            <a href="how-to-play.mp4">Download the how-to-play video</a>.
+        </video>
+        <p>Choose two to five teams on one screen. Spin once per round. When your board appears, tap an empty square beside the matching number in the same 3 × 3 block. Tap <strong>Done Matching</strong> to pass the turn. The first team to clear its board wins.</p>
+        <form id="closeTutorial" method="dialog"></form>
+    </dialog>
 </body>
 </html>

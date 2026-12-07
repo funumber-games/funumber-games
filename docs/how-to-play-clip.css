@@ -15,7 +15,7 @@ video.tutorial-clip {
     border-radius: 14px;
     background: #092c3b;
 }
-#helpDialog:has(video.tutorial-clip) {
+.help-window:has(video.tutorial-clip) {
     max-height: calc(90 * var(--tutorial-vh));
     overflow-y: auto;
 }
@@ -27,4 +27,17 @@ video.tutorial-clip {
         aspect-ratio: auto;
         object-fit: contain;
     }
+}
+
+.tutorial-guide { display:flex; align-items:center; justify-content:center; gap:12px; width:fit-content; max-width:100%; margin:0 auto 10px; }
+.tutorial-guide img { flex:none; width:clamp(42px,10vw,64px); height:auto; }
+.tutorial-guide p { position:relative; margin:0; padding:8px 12px; border:1px solid #d2a251; border-radius:12px; background:#fff3d5; color:#173751; font-weight:700; }
+.tutorial-guide p::before { content:""; position:absolute; top:50%; left:-5px; width:8px; height:8px; border-left:1px solid #d2a251; border-bottom:1px solid #d2a251; background:#fff3d5; transform:translateY(-50%) rotate(45deg); }
+
+dialog.instruction-card.help-window { margin: auto; }
+dialog.help-window:has(#closeTutorial)::backdrop { background: #031f2dbf; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .tutorial-guide img { width: 44px; }
+    .tutorial-guide + video.tutorial-clip { height: calc(39 * var(--tutorial-vh)); }
 }

@@ -62,11 +62,13 @@
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css">
+    <script defer src="../how-to-play-clip.js"></script>
 </head>
 <body>
   <header class="global-header">
     <a class="brand" href="../index.html">FuNumber <strong>Games</strong><sup>®</sup></a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button class="nav-button" id="howButton" type="button">How to Play</button></nav>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button class="nav-button" id="howButton" type="button" data-open-tutorial-dialog>How to Play</button></nav>
   </header>
   <main>
     <header class="page-title"><p class="eyebrow">SPIN • SORT • LEARN</p><h1>Sort &amp; Send</h1></header>
@@ -222,7 +224,6 @@
     });
     byId("resetButton").addEventListener("click",()=>beginGame(state.mode));
     byId("changeModeButton").addEventListener("click",()=>{state.runId++;if("speechSynthesis" in window)window.speechSynthesis.cancel();clearRound();document.body.classList.remove("playing");gamePanel.classList.add("hidden");modePanel.classList.remove("hidden");state.phase="choose";});
-    byId("howButton").addEventListener("click",()=>showModal("How to Play","Spin to hear the door labels, the two roller items, and a sorting question. Tap the item that answers the question. It will slide through its matching door, and the other item will follow automatically. The next question starts after that."));
     byId("closeModal").addEventListener("click",()=>{byId("modal").classList.add("hidden");byId("howButton").focus();});
     byId("modal").addEventListener("click",event=>{if(event.target===byId("modal"))byId("modal").classList.add("hidden");});
     [0,1].forEach(index=>byId("item"+index).addEventListener("click",()=>selectItem(index)));
@@ -324,5 +325,20 @@
     }
     spinButton.addEventListener("click",spin);
   </script>
+
+    <dialog id="helpDialog" class="dialog help-window" aria-labelledby="tutorialTitle">
+        <button class="instruction-close" type="submit" form="closeTutorial" aria-label="Close instructions">×</button>
+        <h2 id="tutorialTitle">How to Play</h2>
+        <div class="tutorial-guide">
+            <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+            <p>I’ll show you how to send each item through the right door!</p>
+        </div>
+        <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Sort &amp; Send how-to-play video">
+            <source src="how-to-play.mp4" type="video/mp4">
+            <a href="how-to-play.mp4">Download the how-to-play video</a>.
+        </video>
+        <p>Spin to hear the door labels, the two items, and the sorting question. Tap the item that answers the question. It slides through its matching door, and the other item follows.</p>
+        <form id="closeTutorial" method="dialog"></form>
+    </dialog>
 </body>
 </html>

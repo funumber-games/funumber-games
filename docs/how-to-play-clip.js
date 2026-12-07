@@ -11,12 +11,13 @@
     }
 
     if (dialog instanceof HTMLDialogElement) {
+        document.querySelector("[data-open-tutorial-dialog]")?.addEventListener("click", () => dialog.showModal());
         dialog.addEventListener("close", resetVideo);
     } else {
-        // The shared instructions overlay closes by adding its hidden class.
+        // Custom instruction overlays can close with the hidden attribute or class.
         new MutationObserver(() => {
-            if (dialog.classList.contains("hidden")) resetVideo();
-        }).observe(dialog, { attributes: true, attributeFilter: ["class"] });
+            if (dialog.hidden || dialog.classList.contains("hidden")) resetVideo();
+        }).observe(dialog, { attributes: true, attributeFilter: ["class", "hidden"] });
     }
 
     window.addEventListener("pagehide", resetVideo);

@@ -129,7 +129,6 @@
         .banner-actions .action-button { min-height:40px; padding:7px 13px; font-size:clamp(12px,1.5vw,16px); }
         .dialog-card h2 { margin:0 0 12px; color:#0a5464; font-size:clamp(24px,5vw,36px); }
         .dialog-card p { margin:8px 0; line-height:1.55; }
-        .dialog-emoji { font-size:42px; }
         .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
         @media (max-width:850px) { .global-header{position:relative}.memory-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.piece-grid{width:min(100%,440px)}.wheel-wrap{width:min(100%,min(43vh,420px))}
         /*noinspection CssUnusedSymbol */
@@ -228,6 +227,8 @@
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css">
+    <script defer src="../how-to-play-clip.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -284,7 +285,15 @@
 <footer class="game-footer">© 2026 FuNumber Games</footer>
 
 <div class="dialog-backdrop" id="instructionsDialog" hidden role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
-    <section class="dialog-card help-window"><button class="instruction-close" data-close type="button" aria-label="Close instructions">×</button><div class="dialog-emoji" aria-hidden="true">🧠</div><h2 id="instructionsTitle">How to Play Memory Box</h2><p>1. Study the number and emoji pairs for 10 seconds.</p><p>2. When the pieces drop into the box, spin the wheel to reveal a pair.</p><p>3. Tap the empty square that held that pair. A correct match stays revealed and leaves the wheel.</p><p>4. Find every pair to win. Too many wrong picks end the game.</p></section>
+    <section class="dialog-card help-window"><button class="instruction-close" data-close type="button" aria-label="Close instructions">×</button><h2 id="instructionsTitle">How to Play Memory Box</h2>
+        <div class="tutorial-guide">
+            <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+            <p>I’ll show you how to remember where the pairs were!</p>
+        </div>
+        <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Memory Box how-to-play video">
+            <source src="how-to-play.mp4" type="video/mp4">
+            <a href="how-to-play.mp4">Download the how-to-play video</a>.
+        </video><p>1. Study the number and emoji pairs for 10 seconds.</p><p>2. When the pieces drop into the box, spin the wheel to reveal a pair.</p><p>3. Tap the empty square that held that pair. A correct match stays revealed and leaves the wheel.</p><p>4. Find every pair to win. Too many wrong picks end the game.</p></section>
 </div>
 
 <div class="dialog-backdrop" id="endDialog" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">
