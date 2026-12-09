@@ -73,6 +73,13 @@ function loadGame({ audio = true, reducedMotion = false, compactLandscape = fals
         addEventListener: (name, listener) => { documentEvents[name] = listener; }
     };
     runInNewContext(script, {
+        RayStars: () => ({
+            reset() {},
+            intro: resume => resume(),
+            willAward: () => false,
+            advance: resume => resume?.(),
+            finish: resume => resume()
+        }),
         LineUpRules: rules, document,
         window: { ...(audio ? { speechSynthesis: synth } : {}), addEventListener: (name, listener) => { windowEvents[name] = listener; } },
         SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },

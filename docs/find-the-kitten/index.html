@@ -312,6 +312,7 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
     <script defer src="../how-to-play-clip.js"></script>
+    <link rel="stylesheet" href="../ray-stars.css">
 </head>
 <body>
 <header class="global-header">
@@ -335,7 +336,7 @@
     </section>
 
     <section class="game-panel" id="gamePanel" hidden aria-label="Find the Kitten game">
-        <div class="game-topline" aria-live="polite"><span class="counter">Scene <strong id="sceneCounter">—</strong></span><span class="counter">Mode <strong id="modeCounter">—</strong></span><span class="counter">Found <strong id="progressCounter">0 / 0</strong></span></div>
+        <div class="game-topline" aria-live="polite"><span class="counter">Scene <strong id="sceneCounter">—</strong></span><span class="counter">Mode <strong id="modeCounter">—</strong></span><span class="counter ray-star-progress" id="kittenStars"><span aria-hidden="true">☆☆☆</span><strong aria-hidden="true">0/2</strong></span></div>
         <div class="game-layout">
             <section class="scene-column" aria-label="Illustrated search scene">
                 <div class="scene-shell" id="sceneShell">
@@ -378,6 +379,7 @@
     <section class="dialog"><div class="big-cat" aria-hidden="true">🐱🎉</div><h2 id="endTitle">You found the kitten!</h2><p>You followed every clue and discovered all the digits in <strong id="endScene"></strong>.</p><div class="dialog-actions"><button class="action-button secondary" id="playAgainButton" type="button">Play Again</button><button class="action-button violet" id="chooseAgainButton" type="button">Choose Another Scene</button></div></section>
 </div>
 
+<script src="../ray-stars.js"></script>
 <script src="game-logic.js"></script>
 <script>
 (() => {
@@ -389,7 +391,6 @@
     const hotspotLayer = document.getElementById("hotspotLayer");
     const sceneCounter = document.getElementById("sceneCounter");
     const modeCounter = document.getElementById("modeCounter");
-    const progressCounter = document.getElementById("progressCounter");
     const sceneName = document.getElementById("sceneName");
     const targetBadge = document.getElementById("targetBadge");
     const clueCaption = document.getElementById("clueCaption");
@@ -404,6 +405,14 @@
     let clueTimer = 0;
     let finishTimer = 0;
     let speechSequence = 0;
+    const stars = RayStars({
+        progress: document.getElementById("kittenStars"),
+        goals: () => [2, 4, state.round.length - 1],
+        unit: "digits",
+        nextGame: "../program/index.html",
+        nextLabel: "Try Number Match",
+        bestKey: () => `funumber:challenge:find-the-kitten:${state.mode}`
+    });
 
     Object.entries(rules.SCENES).forEach(([id, scene], index) => {
         const label = document.createElement("label");
@@ -554,7 +563,6 @@
         targetBadge.classList.toggle("question", state.mode !== "simple" && digit !== 0);
         clueCaption.textContent = state.turn.clues[0];
         statusText.textContent = digit === 0 ? "Welcome round: discover what zero means." : "Tap the place described by the clue.";
-        progressCounter.textContent = `${[...state.found].filter(value => value > 0).length} / ${state.round.length - 1}`;
         updateFoundNumbers();
         updateStepDots();
         queueClue(220);
@@ -572,7 +580,6 @@
         state.found.add(state.turn.digit);
         updateFoundNumbers();
         updateKittenProgress();
-        progressCounter.textContent = `${[...state.found].filter(value => value > 0).length} / ${state.round.length - 1}`;
         clearTimeout(advanceTimer);
         let speechFinished = false;
         let minimumDelayFinished = false;
@@ -581,7 +588,9 @@
             if (state !== game || advanced || !speechFinished || !minimumDelayFinished) return;
             advanced = true;
             state.turnIndex += 1;
-            if (state.turnIndex >= state.round.length) finishGame(); else beginTurn();
+            if (state.turnIndex >= state.round.length) finishGame();
+            else if (game.turn.digit > 0) stars.advance(beginTurn);
+            else beginTurn();
         };
         advanceTimer = window.setTimeout(() => {
             minimumDelayFinished = true;
@@ -653,7 +662,6 @@
     function finishGame() {
         globalThis.FuNumberProgress?.complete();
         state.locked = true;
-        progressCounter.textContent = `${state.round.length - 1} / ${state.round.length - 1}`;
         clueCaption.textContent = "The kitten is peeking out!";
         statusText.textContent = "You followed every clue.";
         updateKittenProgress();
@@ -663,7 +671,15 @@
             if (state !== game) return;
             document.getElementById("endScene").textContent = rules.SCENES[game.theme].name;
             endDialog.hidden = false;
-            speak("You found the kitten! Wonderful listening!");
+            endDialog.inert = true;
+            speak("You found the kitten! Wonderful listening!", () => {
+                finishTimer = setTimeout(() => {
+                    if (state !== game) return;
+                    endDialog.hidden = true;
+                    endDialog.inert = false;
+                    stars.advance(() => { endDialog.hidden = false; }, startGame);
+                }, 500);
+            });
             globalThis.PenguinWin?.celebrate(endDialog.querySelector(".dialog"));
         }, 1700);
     }
@@ -684,7 +700,8 @@
         kittenPeek.style.setProperty("--kitten-progress", "0%");
         confetti.replaceChildren();
         renderScene();
-        beginTurn();
+        stars.reset();
+        stars.intro(beginTurn);
     }
 
     function showSetup() {
@@ -711,7 +728,7 @@
     document.getElementById("openInstructions").addEventListener("click", () => { instructions.hidden = false; });
     instructions.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => { instructions.hidden = true; }));
     instructions.addEventListener("click", event => { if (event.target === instructions) instructions.hidden = true; });
-    endDialog.addEventListener("click", event => { if (event.target === endDialog) endDialog.hidden = true; });
+    endDialog.addEventListener("click", event => { if (event.target === endDialog && !endDialog.inert) endDialog.hidden = true; });
     window.speechSynthesis?.getVoices();
 })();
 </script>

@@ -4,13 +4,96 @@
   const state = { mode:'simple', index:0, number:0, numberDeck:[], parts:[], pieces:[], placed:new Set(), selected:null, history:[], locked:false, roundId:0 };
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const board = byId('board'), tray = byId('tray'), caption = byId('caption');
+  const starTargets = [3, 6, 10];
+  const solved = new Set();
+  const challenge = byId('build-challenge');
+  const continueChallenge = byId('build-challenge-continue');
+  const starAudio = new Audio();
+  let challengeTimer;
+  let resumeChallenge;
+  let pendingStar = false;
+
+  function renderStars() {
+    const count = solved.size;
+    const stars = starTargets.filter(target => count >= target).length;
+    const goal = starTargets[stars] ?? starTargets.at(-1);
+    byId('build-star-icons').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    byId('build-star-count').textContent = `${count} / ${goal}`;
+    byId('build-star-summary').textContent = `${stars} of 3 stars. ${count} of ${goal} numbers built.`;
+    return stars;
+  }
+
+  function showChallenge(stars, onClose) {
+    const final = stars === 3;
+    const lines = [
+      ['Ray’s challenge', 'Build 3 numbers to earn your first star!'],
+      ['Nice work! You earned your first star!', 'Build 3 more numbers to earn your second star!'],
+      ['Brilliant building! You earned two stars!', 'Build 4 more numbers to earn your third star!'],
+      ['Wow! Three stars!', 'You built all 10 numbers. You’re a number-building champion!']
+    ];
+    const [title, copy] = lines[stars];
+    byId('build-challenge-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    byId('build-challenge-title').textContent = title;
+    byId('build-challenge-copy').textContent = copy;
+    byId('build-challenge-choices').hidden = !final;
+    continueChallenge.hidden = final;
+    continueChallenge.textContent = stars ? 'Keep Playing' : 'Let’s Build';
+    resumeChallenge = onClose;
+    challenge.showModal();
+    if (!stars) {
+      speak(copy);
+      return;
+    }
+
+    const brief = !final;
+    const recording = `../ray-audio/build-star-${stars}.wav`;
+    const finishAward = () => {
+      if (brief && challenge.open) {
+        clearTimeout(challengeTimer);
+        challengeTimer = setTimeout(() => challenge.close(), 500);
+      }
+    };
+    const fallback = () => {
+      if (!challenge.open || starAudio.getAttribute('src') !== recording || !starAudio.onerror) return;
+      starAudio.onerror = null;
+      const announcement = speak(`${title} ${copy}`);
+      announcement?.addEventListener('end', finishAward, { once: true });
+      announcement?.addEventListener('error', finishAward, { once: true });
+    };
+    starAudio.onended = finishAward;
+    starAudio.onerror = fallback;
+    starAudio.src = recording;
+    if (brief) challengeTimer = setTimeout(() => challenge.close(), 8500);
+    starAudio.play().catch(fallback);
+  }
+
+  continueChallenge.addEventListener('click', () => challenge.close());
+  challenge.addEventListener('close', () => {
+    clearTimeout(challengeTimer);
+    starAudio.onended = null;
+    starAudio.onerror = null;
+    starAudio.pause();
+    starAudio.removeAttribute('src');
+    starAudio.load();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const resume = resumeChallenge;
+    resumeChallenge = null;
+    resume?.();
+  });
+  byId('build-challenge-replay').addEventListener('click', () => {
+    challenge.close();
+    byId('modeOverlay').hidden = false;
+    byId('modeOverlay').querySelector('[data-mode]').focus();
+  });
+
   const shapePath = { line:'M18 50 L82 50', curve:'M72 20 C30 3 18 32 18 50 C18 74 40 90 72 77', oval:'M50 14 C25 14 20 34 20 50 C20 72 31 86 50 86 C69 86 80 72 80 50 C80 28 69 14 50 14 Z' };
 
   function speak(text, { interrupt = true } = {}) {
     caption.textContent = text;
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) return null;
     if (interrupt) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.rate = .82; u.pitch = 1.12; speechSynthesis.speak(u);
+    return u;
   }
   function svgEl(name, attrs={}) { const el=document.createElementNS(SVG_NS,name); Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v)); return el; }
   function shuffled(list) { return list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
@@ -34,6 +117,8 @@
   }
   function begin(number, announce=true) {
     state.roundId += 1;
+    pendingStar = false;
+    renderStars();
     state.number = number; state.parts=L.partsFor(number); state.pieces=makePieces(state.parts); state.placed.clear(); state.selected=null; state.history=[]; state.locked=false;
     byId('targetNumber').textContent=number; byId('celebration').hidden=true;
     render();
@@ -121,14 +206,45 @@
   async function finish(){
     if (state.locked) return;
     state.locked=true; const completedRound=state.roundId; render();
+    const previousSize = solved.size;
+    solved.add(state.number);
+    const milestone = solved.size !== previousSize ? starTargets.indexOf(solved.size) + 1 : 0;
+    pendingStar = milestone > 0;
+    if (!pendingStar) renderStars();
+    globalThis.FuNumberProgress?.complete();
     await new Promise(resolve=>setTimeout(resolve,1000));
     if(completedRound!==state.roundId||!state.locked)return;
-    globalThis.FuNumberProgress?.complete();
+
+    const celebration = byId('celebration');
     byId('celebrationText').textContent=`You built the number ${state.number}!`;
-    byId('celebration').hidden=false; launchConfetti(); speak(`Fantastic! You built the number ${state.number}.`, { interrupt: false });
-    globalThis.PenguinWin?.celebrate(byId('celebration'), true, true);
+    celebration.hidden=false;
+    launchConfetti();
+    const announcement = speak(`Fantastic! You built the number ${state.number}.`, { interrupt: false });
+    globalThis.PenguinWin?.celebrate(celebration, true, true);
+    if (!milestone) return;
+
+    const narrationFinished = new Promise(resolve => {
+      if (!announcement) { resolve(); return; }
+      const timer = setTimeout(resolve, 4500);
+      const finishNarration = () => { clearTimeout(timer); resolve(); };
+      announcement.addEventListener('end', finishNarration, { once: true });
+      announcement.addEventListener('error', finishNarration, { once: true });
+    });
+    await Promise.all([narrationFinished, new Promise(resolve => setTimeout(resolve, 1400))]);
+    if (completedRound !== state.roundId) return;
+
+    pendingStar = false;
+    celebration.hidden = true;
+    const stars = renderStars();
+    try {
+      const key = `funumber:challenge:build-a-number:${state.mode}`;
+      const best = Math.max(0, Math.min(3, Number(localStorage.getItem(key)) || 0));
+      if (stars > best) localStorage.setItem(key, String(stars));
+    } catch { /* Challenge progress still works without storage. */ }
+    showChallenge(stars, stars < 3 ? next : undefined);
   }
   function next(){
+    if (pendingStar) return;
     if(!state.numberDeck.length) state.numberDeck=L.shuffledNumbers(Math.random,state.number);
     begin(state.numberDeck.shift());
   }
@@ -152,9 +268,14 @@
   }
   board.addEventListener('click',event=>{if(!state.selected||event.target.closest('.target-hit'))return;const targetId=targetNearPoint(event.clientX,event.clientY,state.selected);if(targetId)placeSelected(targetId);});
   document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
-    state.mode=button.dataset.mode; state.index=0; state.numberDeck=L.shuffledNumbers(); byId('modeOverlay').hidden=true; begin(state.numberDeck.shift());
+    state.mode=button.dataset.mode; state.index=0; state.numberDeck=L.shuffledNumbers(); byId('modeOverlay').hidden=true;
+    solved.clear();
+    byId('build-star-progress').hidden=false;
+    renderStars();
+    begin(state.numberDeck.shift(),false);
+    showChallenge(0, () => speak(`Build the number ${state.number}. Choose a shape.`));
   }));
-  byId('changeModeBtn').addEventListener('click',()=>{byId('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});
+  byId('changeModeBtn').addEventListener('click',()=>{state.roundId += 1; pendingStar = false; byId('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});
   byId('hearBtn').addEventListener('click',()=>speak(`Build the number ${state.number}.`)); byId('nextBtn').addEventListener('click',next);
   byId('resetBtn').addEventListener('click',()=>begin(state.number));
   byId('helpBtn').addEventListener('click',()=>byId('helpDialog').showModal()); byId('closeHelp').addEventListener('click',()=>byId('helpDialog').close());

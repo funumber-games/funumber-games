@@ -1,0 +1,51 @@
+.ray-star-progress > span { color: #ffd680; white-space: nowrap; }
+.ray-star-progress > strong { white-space: nowrap; }
+.ray-star-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(470px, calc(100% - 24px));
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    padding: 0;
+    border: 3px solid #ffcf7a;
+    border-radius: 18px;
+    color: #163750;
+    background: #fff3d5;
+}
+.ray-star-dialog::backdrop { background: rgb(3 24 33 / .58); }
+.ray-star-dialog header { padding: 7px 10px; text-align: center; color: #fff3d5; background: #a8322f; }
+.ray-star-dialog header div { color: #ffd680; font-size: 24px; letter-spacing: 3px; }
+.ray-star-dialog h2 { margin: 0; font-size: clamp(18px, 4vw, 26px); }
+.ray-star-dialog section { padding: 10px; }
+.ray-star-message { display: flex; align-items: center; gap: 9px; }
+.ray-star-message img { width: clamp(39px, 11vw, 62px); height: auto; flex: none; }
+.ray-star-message p { margin: 0; padding: 7px 10px; border: 1px solid #d8a657; border-radius: 10px; background: #fffaeb; font-weight: 800; }
+.ray-star-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.ray-star-actions > :is(button, a) {
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid #b88b48;
+    border-radius: 10px;
+    color: #163750;
+    background: #fff9e9;
+    font: inherit;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ray-star-actions .ray-star-next { color: #fff; background: #08696a; }
+.ray-star-dialog [hidden] { display: none; }
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .game-topline:has(#kittenStars) { flex-wrap: nowrap; }
+    .game-topline:has(#kittenStars) .counter:first-child { min-width: 0; }
+    .game-topline:has(#kittenStars) #sceneCounter {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #kittenStars { flex: none; gap: 4px; padding-inline: 5px; }
+}

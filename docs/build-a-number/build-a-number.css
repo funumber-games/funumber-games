@@ -340,6 +340,7 @@ dialog h2 { font-size:2rem; margin:.2rem 0; }
   .game-shell .page-heading { display: none; }
 
   .toolbar {
+    --toolbar-button-width: clamp(76px, 14vw, 120px);
     position: absolute;
     inset: 5px 8px auto;
     min-height: 0;
@@ -347,7 +348,7 @@ dialog h2 { font-size:2rem; margin:.2rem 0; }
   }
 
   .toolbar button {
-    width: clamp(76px, 14vw, 120px);
+    width: var(--toolbar-button-width);
     min-height: 44px;
     padding: 4px;
     font-size: .875rem;
@@ -375,4 +376,62 @@ dialog h2 { font-size:2rem; margin:.2rem 0; }
   .mode-card h2 { margin-bottom: 12px; }
   .mode-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mode-options button { min-height: 64px; padding: 8px; }
+}
+
+/* Keep the challenge indicator out of the toolbar’s layout. */
+.toolbar { position: relative; }
+.build-star-progress {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid #d5a95f;
+  border-radius: 10px;
+  background: #07313e;
+  color: #fff3d5;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.build-star-progress[hidden], #build-challenge [hidden] { display: none; }
+#build-star-icons { color: #ffd680; font-size: 19px; line-height: 1; }
+#build-challenge { width: min(470px, calc(100% - 24px)); max-height: calc(100dvh - 20px); padding: 0; border: 3px solid #ffcf7a; color: #163750; background: #fff3d5; }
+.build-challenge-head { padding: 7px 10px; text-align: center; color: #fff3d5; background: #a8322f; }
+.build-challenge-head h2 { font-size: clamp(19px, 4vw, 27px); }
+#build-challenge-stars { color: #ffd680; font-size: 25px; letter-spacing: 3px; }
+.build-challenge-body { padding: 10px; text-align: center; }
+.build-challenge-message { display: flex; align-items: center; gap: 9px; text-align: left; }
+.build-challenge-message img { width: clamp(39px, 11vw, 62px); height: auto; flex: none; }
+.build-challenge-message p { margin: 0; padding: 7px 10px; border: 1px solid #d8a657; border-radius: 10px; background: #fffaeb; font-weight: 800; }
+#build-challenge-continue, #build-challenge-choices { margin-top: 9px; }
+#build-challenge-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#build-challenge button, #build-challenge-choices a { min-height: 44px; }
+#build-challenge-choices a { display: grid; place-items: center; padding: 5px; border: 1px solid #b88b48; border-radius: 12px; color: #163750; background: #fff9e9; font-weight: 800; text-decoration: none; }
+#build-challenge-choices .build-challenge-next { grid-column: 1 / -1; color: #fff; background: #08696a; }
+
+@media (max-width: 400px) and (orientation: portrait) {
+  .build-star-progress { flex-direction: column; gap: 1px; padding: 2px 4px; }
+  #build-star-icons { font-size: 15px; }
+}
+@media (max-width: 340px) {
+  .toolbar { position: static; }
+  .page-heading { position: relative; }
+  .game-shell { position: relative; }
+  .build-star-progress { top: 5px; right: 8px; left: auto; transform: none; }
+  #build-star-count { display: none; }
+}
+@media (min-width: 560px) and (max-height: 500px) and (orientation: landscape) {
+  .toolbar { position: absolute; }
+  .build-star-progress {
+    top: calc(100% + 8px);
+    left: calc(var(--toolbar-button-width) / 2);
+    flex-direction: column;
+    gap: 1px;
+    transform: translateX(-50%);
+  }
 }

@@ -35,8 +35,8 @@
             || voices.find(voice => voice.lang.startsWith("en"));
     }
 
-    function speak(text) {
-        if (!("speechSynthesis" in window) || !text) return;
+    function speak(text, onFinish) {
+        if (!("speechSynthesis" in window) || !text) { onFinish?.(); return; }
         speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "en-IN";
@@ -44,6 +44,7 @@
         utterance.pitch = 1;
         const voice = preferredVoice();
         if (voice) utterance.voice = voice;
+        utterance.onend = utterance.onerror = onFinish ?? null;
         speechSynthesis.speak(utterance);
     }
 
@@ -86,6 +87,17 @@
         ui.orientationText.parentElement.classList.toggle("hidden", !rules.supportsTurn(state.mode, toy));
     }
 
+    const stars = RayStars({
+        progress: document.getElementById("challengeProgress"),
+        goals: () => [1, Math.min(7, state.deck.length), Math.min(7, state.deck.length)], unit: "toys",
+        bestKey: () => `funumber:challenge:roll-or-stack:${state.mode}`,
+        nextGame: "../sort-and-send/index.html", nextLabel: "Try Sort & Send",
+        nextTarget: rating => rating === 1 ? "Try both stations to earn your next star!" : rating === 2 ? `Test ${Math.min(7, state.deck.length)} different toys to earn your third star!` : undefined
+    });
+    const testedToys = new Set();
+    const testedStations = new Set();
+    let rating = 0;
+
     function startGame(mode = state.mode) {
         state.runId += 1;
         state.mode = mode;
@@ -100,7 +112,11 @@
         ui.predictionOverlay.classList.add("hidden");
         resetAnimationClasses();
         setControls(true);
-        renderToy();
+        testedToys.clear();
+        testedStations.clear();
+        rating = 0;
+        stars.reset();
+        stars.intro(renderToy);
     }
 
     function showModePicker() {
@@ -235,7 +251,9 @@
         ui.resultBurst.classList.remove("hidden");
         const expected = rules.predictionFor(outcome, station);
         const predictionNote = prediction ? (prediction === expected ? " Great prediction!" : ` You predicted ${prediction.toLowerCase()}, and now we discovered what really happens.`) : "";
-        setMessage(outcome.message + predictionNote, true);
+        const message = outcome.message + predictionNote;
+        setMessage(message);
+        const narration = new Promise(resolve => speak(message, resolve));
         ui.promptText.textContent = outcome.message;
         await delay(820);
         if (runId !== state.runId) return;
@@ -247,10 +265,23 @@
         await delay(590);
         if (runId !== state.runId) return;
         resetAnimationClasses();
-        state.busy = false;
-        ui.promptText.textContent = `Try the ${toy.name.toLowerCase()} again or choose the next toy.`;
-        setControls(true);
-        ui.nextButton.disabled = false;
+        testedToys.add(toy.id);
+        testedStations.add(station);
+        const nextRating = testedStations.size === 2 ? (testedToys.size >= Math.min(7, state.deck.length) ? 3 : 2) : 1;
+        if (nextRating > rating) {
+            await Promise.race([narration, delay(4000)]);
+            if (runId !== state.runId) return;
+        }
+        const resume = () => {
+            state.busy = false;
+            ui.promptText.textContent = `Try the ${toy.name.toLowerCase()} again or choose the next toy.`;
+            setControls(true);
+        };
+        const previous = rating;
+        rating = nextRating;
+        if (previous === 1 && rating === 3) {
+            stars.record(testedToys.size, 2, () => stars.record(testedToys.size, 3, resume, startGame));
+        } else stars.record(testedToys.size, rating, resume, startGame);
     }
 
     function nextToy() {

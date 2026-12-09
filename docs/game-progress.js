@@ -1,6 +1,7 @@
 (() => {
     const returnKey = "funumber:game-return";
     const lastKey = "funumber:last-game";
+    const playedPrefix = "funumber:played:";
     const starPrefix = "funumber:star:";
     function read(key) {
         try { return localStorage.getItem(key); } catch { return null; }
@@ -20,7 +21,15 @@
             } catch { return null; }
         },
         hasStar: id => read(starPrefix + id) === "1",
-        visit: id => write(lastKey, id),
+        hasPlayed: id => read(playedPrefix + id) === "1" || read(starPrefix + id) === "1" || read(lastKey) === id,
+        modeStars: (id, mode) => {
+            const count = Number(read(`funumber:challenge:${id}:${mode}`));
+            return Number.isInteger(count) && count >= 0 && count <= 3 ? count : 0;
+        },
+        visit: id => {
+            write(lastKey, id);
+            write(playedPrefix + id, "1");
+        },
         complete: () => { if (game) write(starPrefix + game, "1"); }
     };
     if (game) {

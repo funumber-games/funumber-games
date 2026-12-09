@@ -15,6 +15,8 @@
     <script src="../instructions.js" defer></script>
     <script defer src="../game-progress.js" data-game="roll-or-stack"></script>
     <link rel="stylesheet" href="../penguin-win.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -51,7 +53,7 @@
 
     <section class="game-panel hidden" id="gamePanel" aria-label="Roll or Stack game">
         <div class="status-row" aria-live="polite">
-            <span class="status-pill">Toy <strong id="toyCount">1 / 6</strong></span>
+            <span class="ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="status-pill">Toy <strong id="toyCount">1 / 6</strong></span>
             <span class="status-pill">Mode <strong id="modeName">Simple</strong></span>
             <span class="status-pill">Tests tried <strong id="testsTried">0</strong></span>
         </div>

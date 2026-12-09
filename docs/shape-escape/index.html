@@ -251,6 +251,8 @@
     </style>
     <script defer src="../game-progress.js" data-game="shape-escape"></script>
     <link rel="stylesheet" href="../penguin-win.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -291,7 +293,7 @@
         <button type="button" class="action-button" id="startButton">Let’s Go!</button>
     </section>
     <section class="play-panel" id="playPanel" hidden aria-label="Shape Escape game">
-        <div class="game-topline" aria-live="polite"><span class="counter">Shapes left <strong id="remainingCount">0</strong></span><span class="counter">Consecutive mistakes <strong id="mistakeCount">0/3</strong></span></div>
+        <div class="game-topline" aria-live="polite"><span class="counter">Shapes left <strong id="remainingCount">0</strong></span><span id="challengeProgress" class="ray-star-progress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="counter">Consecutive mistakes <strong id="mistakeCount">0/3</strong></span></div>
         <div class="arena" id="shapeArena" data-theme="woodland">
             <section class="house-side" aria-labelledby="houseTitle">
                 <h2 class="section-title" id="houseTitle">Help the shapes escape!</h2>
@@ -352,13 +354,21 @@
     const byId = id => SHAPES.find(shape=>shape.id===id);
     const modePanel=document.getElementById("modePanel"),playPanel=document.getElementById("playPanel"),windowGrid=document.getElementById("windowGrid"),wheelWrap=document.querySelector(".wheel-wrap"),wheelDisk=document.getElementById("wheelDisk"),wheelLabels=document.getElementById("wheelLabels"),spinButton=document.getElementById("spinButton"),activeShape=document.getElementById("activeShape"),gameStatus=document.getElementById("gameStatus"),endDialog=document.getElementById("endDialog"),endCard=document.getElementById("endCard"),voiceInstruction=document.getElementById("voiceInstruction"),replayVoiceButton=document.getElementById("replayVoiceButton");
     let mode="easy",remaining=[],active=null,mistakes=0,phase="mode",rotation=0,spinTimeout=null,flashTimeout=null,currentVoiceInstruction="";
+    let gameVersion = 0;
+    const stars = RayStars({
+        progress: document.getElementById("challengeProgress"),
+        goals: () => [2, Math.ceil(MODES[mode].length / 2), MODES[mode].length],
+        unit: "shapes", action: "Free",
+        bestKey: () => `funumber:challenge:shape-escape:${mode}`,
+        nextGame: "../roll-or-stack/index.html", nextLabel: "Try Roll or Stack?"
+    });
     const reducedMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function stopSpeech(){if("speechSynthesis" in window)window.speechSynthesis.cancel();}
-    function speakInstruction(message){
+    function speakInstruction(message, onFinish){
         currentVoiceInstruction=message;voiceInstruction.textContent=message;
-        if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance!=="function")return;
-        stopSpeech();const utterance=new SpeechSynthesisUtterance(message);utterance.rate=.84;utterance.pitch=1.08;window.speechSynthesis.speak(utterance);
+        if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance!=="function"){onFinish?.();return;}
+        stopSpeech();const utterance=new SpeechSynthesisUtterance(message);utterance.rate=.84;utterance.pitch=1.08;utterance.onend=utterance.onerror=onFinish;window.speechSynthesis.speak(utterance);
     }
 
     const sides={triangle:3,square:4,rectangle:4,pentagon:5,hexagon:6};
@@ -469,14 +479,23 @@
             wheelLabels.querySelector(`[data-shape="${active}"]`)?.classList.add("removed");
             setStatus(`Yay! The ${shape.name.toLowerCase()} escaped!`);document.getElementById("liveAnnouncer").textContent=`The ${shape.name} is free!`;
             activeShape.textContent=shapeFact(shape);
-            speakInstruction(shapeFact(shape));
+            const speech = new Promise(resolve => speakInstruction(shapeFact(shape), resolve));
             for(const item of windowGrid.querySelectorAll(".shape-window"))item.disabled=true;
             flashTimeout=window.setTimeout(()=>{
                 flashTimeout=null;remaining=remaining.filter(id=>id!==active);active=null;updateCounters();ghost.remove();updateResidents();
                 for(const item of windowGrid.querySelectorAll(".shape-window")){item.classList.remove("just-opened","correct-target","wrong-target");item.disabled=true;}
                 if(remaining.length===0){flashTimeout=window.setTimeout(()=>finish(true),2200);return;}
                 renderWheel();
-                phase="ready";spinButton.disabled=false;setStatus("Spin again and help another shape escape.");
+                const resume = () => {
+                    phase = "ready";
+                    spinButton.disabled = false;
+                    setStatus("Spin again and help another shape escape.");
+                };
+                if (!stars.willAward()) { stars.advance(resume); return; }
+                const version = gameVersion;
+                Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))]).then(() => {
+                    if (version === gameVersion) stars.advance(resume);
+                });
             },reducedMotion()?25:850);
             return;
         }
@@ -504,17 +523,29 @@
         document.getElementById("endEmoji").textContent=won?"🏠✨🎉":"💛🏠";
         document.getElementById("endTitle").textContent=won?"You Win! All Shapes Are Free!":"Nevermind, Try Again!";
         document.getElementById("endMessage").textContent=won?"Every shape found a window and made it outside. Great matching!":"Three tricky windows in a row. Take a breath and give it another try!";
-        endDialog.hidden=false;document.getElementById("playAgainButton").focus();speakInstruction(won?"Congratulations! All the shapes are free.":"Try again. Three wrong windows in a row ended the game.");if(won)showConfetti();
+        endDialog.hidden=false;document.getElementById("playAgainButton").focus();
+        if (won) {
+            showConfetti();
+            const version = gameVersion;
+            const speech = new Promise(resolve => speakInstruction("Congratulations! All the shapes are free.", resolve));
+            const minimum = new Promise(resolve => setTimeout(resolve, 1500));
+            Promise.all([minimum, Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))])]).then(() => {
+                if (version !== gameVersion) return;
+                endDialog.hidden = true;
+                stars.finish(() => { endDialog.hidden = false; }, startGame);
+            });
+        } else speakInstruction("Try again. Three wrong windows in a row ended the game.");
         globalThis.PenguinWin?.celebrate(endCard, won);
     }
 
     function startGame(){
+        gameVersion++;
         clearTimeout(spinTimeout);clearTimeout(flashTimeout);stopSpeech();mode=document.querySelector('input[name="mode"]:checked')?.value||"easy";remaining=[...MODES[mode]];active=null;mistakes=0;phase="ready";
         document.body.classList.add("game-active");
         document.getElementById("shapeArena").dataset.theme=document.querySelector('input[name="theme"]:checked')?.value||"woodland";
-        modePanel.hidden=true;endDialog.hidden=true;playPanel.hidden=false;renderWindows();renderWheel();updateCounters();spinButton.disabled=false;activeShape.innerHTML="<span>Spin to choose a shape!</span>";setStatus("Spin the wheel, then tap a matching window.");requestAnimationFrame(()=>speakInstruction("Press Spin to choose a shape. Then tap a window it can fit through."));
+        modePanel.hidden=true;endDialog.hidden=true;playPanel.hidden=false;renderWindows();renderWheel();updateCounters();spinButton.disabled=false;activeShape.innerHTML="<span>Spin to choose a shape!</span>";setStatus("Spin the wheel, then tap a matching window.");stars.reset();stars.intro(()=>speakInstruction("Press Spin to choose a shape. Then tap a window it can fit through."));
     }
-    function returnToModes(){clearTimeout(spinTimeout);clearTimeout(flashTimeout);stopSpeech();phase="mode";remaining=[];active=null;document.body.classList.remove("game-active");playPanel.hidden=true;modePanel.hidden=false;endDialog.hidden=true;}
+    function returnToModes(){gameVersion++;clearTimeout(spinTimeout);clearTimeout(flashTimeout);stopSpeech();phase="mode";remaining=[];active=null;document.body.classList.remove("game-active");playPanel.hidden=true;modePanel.hidden=false;endDialog.hidden=true;}
 
     document.getElementById("startButton").addEventListener("click",startGame);document.getElementById("resetButton").addEventListener("click",startGame);document.getElementById("playAgainButton").addEventListener("click",startGame);document.getElementById("changeModeButton").addEventListener("click",returnToModes);document.getElementById("endModeButton").addEventListener("click",returnToModes);spinButton.addEventListener("click",spin);replayVoiceButton.addEventListener("click",()=>{if(currentVoiceInstruction)speakInstruction(currentVoiceInstruction);});
     const instructions=document.getElementById("instructionsDialog"),openInstructions=document.getElementById("openInstructions"),closeInstructions=document.getElementById("closeInstructions");

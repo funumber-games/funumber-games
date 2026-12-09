@@ -52,14 +52,23 @@
     let currentVoiceInstruction = "";
     let guidanceRoundsShown = 0;
 
-    function speakInstruction(message) {
+    const stars = RayStars({
+        progress: document.getElementById("challengeProgress"),
+        goals: () => [2, 5, 10], unit: "rounds",
+        bestKey: () => `funumber:challenge:word-wheels:${difficulty}`,
+        nextGame: "../memory-box/index.html", nextLabel: "Try Memory Box"
+    });
+    let gameVersion = 0;
+
+    function speakInstruction(message, onFinish) {
         currentVoiceInstruction = message;
         voiceInstruction.textContent = message;
-        if (!("speechSynthesis" in window)) return;
+        if (!("speechSynthesis" in window)) { onFinish?.(); return; }
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(message);
         utterance.rate = .84;
         utterance.pitch = 1.08;
+        utterance.onend = utterance.onerror = onFinish ?? null;
         window.speechSynthesis.speak(utterance);
     }
 
@@ -192,9 +201,18 @@
             }, rules.WIN_BANNER_DELAY_MS);
             return;
         }
-        setSpinLabel("Spin next round", false);
+        const award = stars.willAward();
+        setSpinLabel("Spin next round", award);
         setStatus(`Round ${round} complete! Spin when you are ready for round ${round + 1}.`);
-        speakInstruction(`Round ${round} complete. Spin when you are ready for round ${round + 1}.`);
+        const message = `Round ${round} complete. Spin when you are ready for round ${round + 1}.`;
+        if (!award) { speakInstruction(message); stars.advance(); return; }
+        phase = "celebrating";
+        const version = gameVersion;
+        const speech = new Promise(resolve => speakInstruction(message, resolve));
+        Promise.all([Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))]), new Promise(resolve => setTimeout(resolve, 1000))]).then(() => {
+            if (version !== gameVersion) return;
+            stars.advance(() => { phase = "between"; setSpinLabel("Spin next round", false); });
+        });
     }
 
     function handleTimeout() {
@@ -235,11 +253,20 @@
         endTitle.textContent = outcome === "win" ? "Congratulations!" : "Try again!";
         endOverlay.classList.remove("hidden");
         globalThis.PenguinWin?.celebrate(endCard, outcome === "win");
-        speakInstruction(outcome === "win" ? "Congratulations! You completed Word Wheels." : "Try again. Start a new game when you are ready.");
+        if (outcome === "win") {
+            const version = gameVersion;
+            const speech = new Promise(resolve => speakInstruction("Congratulations! You completed Word Wheels.", resolve));
+            Promise.all([Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))]), new Promise(resolve => setTimeout(resolve, 1500))]).then(() => {
+                if (version !== gameVersion) return;
+                endOverlay.classList.add("hidden");
+                stars.finish(() => endOverlay.classList.remove("hidden"), startGame);
+            });
+        } else speakInstruction("Try again. Start a new game when you are ready.");
         endButton.focus();
     }
 
     function clearTimers() {
+        gameVersion++;
         stopTimer();
         if (spinTimeout !== null) window.clearTimeout(spinTimeout);
         if (endDelayTimeout !== null) window.clearTimeout(endDelayTimeout);
@@ -572,7 +599,8 @@
         document.body.classList.add("word-game-active");
         setSpinLabel("Spin", false);
         setStatus("Take a moment to get comfortable. Your first spin starts the round.");
-        requestAnimationFrame(()=>speakInstruction("Press Spin to make a three letter word. Then find the word four times on the board."));
+        stars.reset();
+        stars.intro(()=>speakInstruction("Press Spin to make a three letter word. Then find the word four times on the board."));
     }
 
     function backToDifficulty() {

@@ -27,6 +27,16 @@ const voiceInstruction = document.getElementById("voiceInstruction");
 const replayVoiceButton = document.getElementById("replayVoiceButton");
 
 let currentMode = null;
+const stars = RayStars({
+    progress: document.getElementById("challengeProgress"),
+    goals: () => {
+        const blocks = (modes[currentMode].gridSize / 3) ** 2;
+        return [1, Math.ceil(blocks / 2), blocks];
+    },
+    unit: "3 by 3 blocks", action: "Empty",
+    bestKey: () => `funumber:challenge:equation:${currentMode}`,
+    nextGame: "../spell-the-number/index.html", nextLabel: "Try Spell the Number"
+});
 let currentOperations = [];
 let currentOperator = null;
 let currentOperands = null;
@@ -178,6 +188,7 @@ function resetRoundState() {
 function startGame(modeKey) {
     clearTimeout(clearMatchesTimeout);
     currentMode = modeKey;
+    stars.reset();
     firstSpin = true;
     solutionReminderSpoken = false;
     resetRoundState();
@@ -199,7 +210,7 @@ function startGame(modeKey) {
     game.classList.remove("hidden");
     startButton.textContent = "Start / Reset";
     changeModeButton.classList.remove("hidden");
-    requestAnimationFrame(() => speakInstruction("Welcome to Maths Spin! Solve maths puzzles to clear the board. Press Roll to choose two numbers and an operation. Work out the answer. Find that number on the board, then tap an empty square next to it."));
+    stars.intro(() => speakInstruction("Welcome to Maths Spin! Solve maths puzzles to clear the board. Press Roll to choose two numbers and an operation. Work out the answer. Find that number on the board, then tap an empty square next to it."));
 }
 
 function spinButtonReset() {
@@ -452,9 +463,21 @@ table.addEventListener("click", event => {
                 });
                 return;
             }
+            const resume = () => {
+                clearingMatches = false;
+                operatorSpinButton.disabled = false;
+            };
+            if (emptiedBlock && stars.willAward()) {
+                const version = gameVersion;
+                const speech = new Promise(resolve => speakInstruction(announcement, true, resolve));
+                Promise.all([speech, new Promise(resolve => setTimeout(resolve, celebrationTimings.niceJobMs))]).then(() => {
+                    if (version === gameVersion) stars.advance(resume);
+                });
+                return;
+            }
             if (announcement) speakInstruction(announcement);
-            clearingMatches = false;
-            operatorSpinButton.disabled = false;
+            if (emptiedBlock) stars.advance(resume);
+            else resume();
         }, 500);
     }
 });
@@ -472,5 +495,15 @@ function endGame(message, outcome) {
     gameOverPopup.classList.remove("hidden");
     globalThis.PenguinWin?.celebrate(gameOverCard, outcome === "win");
     operatorSpinButton.disabled = true;
-    speakInstruction(outcome === "win" ? "Congratulations! You completed Maths Spin." : "Try again. Start a new game when you are ready.");
+    if (outcome !== "win") {
+        speakInstruction("Try again. Start a new game when you are ready.");
+        return;
+    }
+    const version = gameVersion;
+    const speech = new Promise(resolve => speakInstruction("Congratulations! You completed Maths Spin.", true, resolve));
+    Promise.all([speech, new Promise(resolve => setTimeout(resolve, celebrationTimings.finalDelayMs))]).then(() => {
+        if (version !== gameVersion) return;
+        gameOverPopup.classList.add("hidden");
+        stars.finish(() => gameOverPopup.classList.remove("hidden"), () => startGame(currentMode));
+    });
 }

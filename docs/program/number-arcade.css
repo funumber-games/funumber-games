@@ -308,3 +308,16 @@ body.site-page.program-page {
     .program-page.playing .program-main .wheel-area { align-self: center; margin-top: 0; }
     .program-page.playing .program-main .middle-game-controls { align-self: center; gap: 8px; }
 }
+
+.program-page .program-main .middle-game-controls { max-width: 100%; }
+.program-page .match-progress {
+    box-sizing: border-box;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 7px;
+    white-space: nowrap;
+}
+.program-page #matchStars { white-space: nowrap; }

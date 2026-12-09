@@ -17,12 +17,19 @@
     const scene = ui.scene, cabinet = ui.stageCabinet, tray = ui.tray, animals = ui.animals;
     const heads = [], art = [], cards = new Map();
     let introductionPlayed = false, speechTimer = null, speechVersion = 0, activeUtterance = null, activeSpeechKey = null;
+    const stars = RayStars({
+        progress: document.getElementById('challengeProgress'),
+        goals: () => [2, 4, TOTAL_ROUNDS], unit: 'rounds',
+        bestKey: () => `funumber:challenge:number-line-up:${mode}`,
+        nextGame: '../equation/index.html', nextLabel: 'Try Maths Spin'
+    });
+
     function cancelSpeech() {
         speechVersion++; clearTimeout(speechTimer); speechTimer = null; activeUtterance = null; activeSpeechKey = null;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
-    function speak(message, replay = false) {
-        if (!('speechSynthesis' in window) || !message) return;
+    function speak(message, replay = false, onFinish) {
+        if (!('speechSynthesis' in window) || !message) { onFinish?.(); return; }
         const lines = Array.isArray(message) ? message : [message], key = lines.join('\n');
         if (!replay && activeSpeechKey === key) return;
         // A new game state supersedes old guidance, including queued speech.
@@ -37,11 +44,11 @@
                 if (version !== speechVersion || activeUtterance !== utterance) return;
                 activeUtterance = null;
                 if (index + 1 < lines.length) speechTimer = setTimeout(() => play(index + 1), SUCCESS_SPEECH_PAUSE_MS);
-                else activeSpeechKey = null;
+                else { activeSpeechKey = null; onFinish?.(); }
             };
             utterance.onerror = () => {
                 if (version !== speechVersion || activeUtterance !== utterance) return;
-                activeUtterance = null; activeSpeechKey = null;
+                activeUtterance = null; activeSpeechKey = null; onFinish?.();
             };
             window.speechSynthesis.speak(utterance);
         }
@@ -168,10 +175,11 @@
     function startGame(chosenMode) {
         clearContext(); mode = chosenMode; roundIndex = 0; firstDirection = Math.random() < .5 ? 'ascending' : 'descending';
         document.body.classList.add('playing'); ui.modePanel.hidden = true; ui.finishPanel.hidden = true; ui.gamePanel.hidden = false;
-        startRound();
+        stars.reset();
+        stars.intro(startRound);
     }
     function startRound() {
-        clearContext(); solved = false; round = R.createRound(mode, R.directionForRound(firstDirection, roundIndex));
+        clearContext(); ui.nextButton.disabled = false; solved = false; round = R.createRound(mode, R.directionForRound(firstDirection, roundIndex));
         ui.roundStatus.textContent = `Round ${roundIndex + 1} of ${TOTAL_ROUNDS}`; ui.modeStatus.textContent = animalNames(mode);
         const introduce = !introductionPlayed; introductionPlayed = true;
         buildAnimals(); buildCards(); render(); resize();
@@ -195,13 +203,31 @@
         solved = true; selected = null; heads.forEach(head => head.classList.add('correct')); art.forEach(a => a.classList.add('bowing')); render();
         const message = ['Fantastic!', `${round.placed.join(', ')}. You arranged the numbers in ${round.direction === 'ascending' ? 'ascending' : 'descending'} order!`];
         ui.celebrationText.textContent = round.direction === 'ascending' ? 'Your numbers get bigger!' : 'Your numbers get smaller!';
-        ui.celebration.hidden = false; launchConfetti(); prompt = message; feedback('Well done! Your animals are taking a bow.'); speak(message);
+        ui.celebration.hidden = false; launchConfetti(); prompt = message; feedback('Well done! Your animals are taking a bow.');
         globalThis.PenguinWin?.celebrate(ui.celebration, true, true);
         const version = sessionVersion;
-        celebrationTimer = setTimeout(() => { if (sessionVersion === version) { ui.celebration.hidden = true; ui.confetti.replaceChildren(); } }, 2200);
+        const award = stars.willAward();
+        ui.nextButton.disabled = award;
+        const narration = new Promise(resolve => {
+            const deadline = setTimeout(resolve, 12000);
+            speak(message, false, () => { clearTimeout(deadline); resolve(); });
+        });
+        const banner = new Promise(resolve => {
+            celebrationTimer = setTimeout(() => {
+                ui.celebration.hidden = true;
+                ui.confetti.replaceChildren();
+                resolve();
+            }, 2200);
+        });
+        if (award) Promise.all([banner, narration]).then(() => {
+            if (version !== sessionVersion) return;
+            if (roundIndex + 1 === TOTAL_ROUNDS) globalThis.FuNumberProgress?.complete();
+            stars.advance(() => { ui.nextButton.disabled = false; }, () => startGame(mode));
+        });
+        else stars.advance();
     }
     function nextRound() {
-        if (!solved) return;
+        if (!solved || ui.nextButton.disabled) return;
         if (roundIndex < TOTAL_ROUNDS - 1) { roundIndex++; startRound(); return; }
         globalThis.FuNumberProgress?.complete();
         clearContext(); ui.gamePanel.hidden = true; ui.finishPanel.hidden = false; document.body.classList.remove('playing');
@@ -213,7 +239,7 @@
     ui.checkButton.addEventListener('click', checkOrder); ui.nextButton.addEventListener('click', nextRound);
     ui.resetButton.addEventListener('click', () => startGame(mode)); ui.changeModeButton.addEventListener('click', showModes);
     ui.playAgainButton.addEventListener('click', () => startGame(mode)); ui.finishModeButton.addEventListener('click', showModes);
-    ui.hearButton.addEventListener('click', () => speak(prompt, true));
+    ui.hearButton.addEventListener('click', () => { if (!ui.nextButton.disabled) speak(prompt, true); });
     ui.openHelp.addEventListener('click', () => { cancelDrag(); cancelSpeech(); ui.helpDialog.showModal(); });
     const closeHelp = () => ui.helpDialog.close(); ui.closeHelp.addEventListener('click', closeHelp);
     tray.addEventListener('click', event => { if (event.target === tray && selected !== null && performance.now() >= suppressClickUntil) backToTray(selected); });

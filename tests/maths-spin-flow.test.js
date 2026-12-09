@@ -50,6 +50,13 @@ function gameWithBoard(numbers) {
   get("grid").querySelectorAll = () => rows.flatMap(row => row.cells);
   const speechSynthesis = { cancel() {}, speak(line) { spoken.push(line); } };
   const context = createContext({
+        RayStars: () => ({
+            reset() {},
+            intro: resume => resume(),
+            willAward: () => false,
+            advance: resume => resume?.(),
+            finish: resume => resume()
+        }),
     GameRules, setTimeout, clearTimeout,
     document: {
       getElementById: get, querySelector: () => null, querySelectorAll: () => [],

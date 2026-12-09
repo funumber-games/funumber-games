@@ -9,10 +9,11 @@
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Play free interactive maths and number games for children. Practise counting, number recognition, place value, shapes, spelling and mental maths.">
     <title>Free Maths Games for Kids | FuNumber Games</title>
-    <link rel="stylesheet" href="site.css">
-    <link rel="stylesheet" href="home-map.css?v=8764a3f64f">
-    <script defer src="game-progress.js?v=cc46dedf5c"></script>
-    <script defer src="home-map.js?v=510307cca0"></script>
+    <link rel="stylesheet" href="site.css?v=star-card-pointer">
+    <link rel="stylesheet" href="home-map.css?v=ray-button-clearance">
+    <script defer src="game-progress.js?v=star-card-2"></script>
+    <link rel="stylesheet" href="star-card.css?v=2">
+    <script defer src="home-map.js?v=star-card-count-removed"></script>
 </head>
 <body class="site-page home-page">
 <header class="global-header">
@@ -52,7 +53,10 @@
             </div>
             <div class="map-resume">
                 <a id="map-continue" href="build-a-number/index.html">Continue Playing</a>
-                <small id="map-progress" aria-live="polite"></small>
+                <button type="button" id="open-star-card" aria-haspopup="dialog" aria-controls="star-card">
+                    <span class="star-card-button-icon" aria-hidden="true">★</span>
+                    <span>Star Card</span>
+                </button>
             </div>
         </div>
         <div class="adventure-map">
@@ -145,5 +149,81 @@
     </section>
 </main>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
+    <dialog class="star-card" id="star-card" aria-labelledby="star-card-title">
+        <header>
+            <h2 id="star-card-title">Star Card</h2>
+            <form method="dialog"><button type="submit" aria-label="Close Star Card">×</button></form>
+        </header>
+        <p>Played shows which games you’ve opened. Each mode shows your best challenge rating. Fill the empty stars by playing that mode again.</p>
+        <table>
+            <thead><tr><th scope="col">Game</th><th scope="col">Played</th><th scope="col">Simple</th><th scope="col">Moderate</th><th scope="col">Difficult</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </dialog>
+    <script>
+(() => {
+    const card = document.getElementById("star-card");
+    const body = card.querySelector("tbody");
+    const easyKeys = new Set(["spell-the-number", "shape-escape", "memory-box"]);
+    const games = [...document.querySelectorAll(".adventure-map .game-list-card")].map(stop => ({
+        id: new URL(stop.href).pathname.split("/").at(-2),
+        name: stop.querySelector("h3").textContent.trim(),
+        href: stop.href
+    }));
+
+    function readSaved(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+    }
+
+    function paintStars(cell, earned, total, label) {
+        const meter = document.createElement("span");
+        meter.className = "star-card-meter";
+        meter.setAttribute("role", "img");
+        meter.setAttribute("aria-label", label);
+        const filled = document.createElement("span");
+        filled.className = "earned";
+        filled.textContent = "★".repeat(earned);
+        meter.append(filled, "☆".repeat(total - earned));
+        cell.append(meter);
+    }
+
+    document.getElementById("open-star-card").addEventListener("click", () => {
+        if (card.open) return;
+        card.showModal();
+        const progress = globalThis.FuNumberProgress;
+        body.replaceChildren();
+        for (const game of games) {
+            const team = game.id === "number-match-team";
+            const modes = [easyKeys.has(game.id) ? "easy" : "simple", "moderate", "difficult"];
+            const ratings = team ? [] : modes.map(mode => {
+                const saved = progress?.modeStars?.(game.id, mode)
+                    ?? Number(readSaved(`funumber:challenge:${game.id}:${mode}`));
+                return Number.isInteger(saved) && saved >= 0 && saved <= 3 ? saved : 0;
+            });
+            const played = (progress?.hasPlayed?.(game.id)
+                ?? (readSaved(`funumber:played:${game.id}`) === "1"
+                    || readSaved(`funumber:star:${game.id}`) === "1"
+                    || readSaved("funumber:last-game") === game.id))
+                || ratings.some(Boolean);
+            const row = body.insertRow();
+            const heading = document.createElement("th");
+            heading.scope = "row";
+            const link = document.createElement("a");
+            link.href = game.href;
+            link.textContent = game.name;
+            heading.append(link);
+            row.append(heading);
+            paintStars(row.insertCell(), Number(played), 1, played ? "Played" : "Yet to play");
+            if (team) {
+                const cell = row.insertCell();
+                cell.colSpan = 3;
+                cell.textContent = "Team game";
+            } else {
+                for (const rating of ratings) paintStars(row.insertCell(), rating, 3, `${rating} of 3 stars`);
+            }
+        }
+    });
+})();
+    </script>
 </body>
 </html>

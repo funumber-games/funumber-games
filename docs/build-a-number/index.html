@@ -35,6 +35,11 @@
     <section class="toolbar" aria-label="Game controls">
       <button id="hearBtn" type="button">🔊 Hear Again</button>
       <p id="caption" class="visually-hidden" role="status" aria-live="polite">Build the number.</p>
+      <div id="build-star-progress" class="build-star-progress" role="status" hidden>
+        <span id="build-star-icons" aria-hidden="true">☆☆☆</span>
+        <span id="build-star-count" aria-hidden="true">0 / 3</span>
+        <span id="build-star-summary" class="visually-hidden"></span>
+      </div>
       <button id="nextBtn" type="button">Next Number →</button>
     </section>
 
@@ -78,6 +83,24 @@
     </video>
     <p>Choose a shape, then tap its matching dotted place on the board. You can also drag a shape into place.</p>
     <p>Use <strong>Turn Piece</strong> when a shape faces the wrong way. Finish every part to build the number.</p>
+  </dialog>
+  <dialog id="build-challenge" aria-labelledby="build-challenge-title">
+    <header class="build-challenge-head">
+      <span id="build-challenge-stars" aria-hidden="true"></span>
+      <h2 id="build-challenge-title"></h2>
+    </header>
+    <div class="build-challenge-body">
+      <div class="build-challenge-message">
+        <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+        <p id="build-challenge-copy"></p>
+      </div>
+      <button id="build-challenge-continue" type="button">Keep Playing</button>
+      <div id="build-challenge-choices" hidden>
+        <a class="build-challenge-next" href="../build-a-bridge/index.html">Try Build a Bridge</a>
+        <button id="build-challenge-replay" type="button">Play Again</button>
+        <a href="../index.html#games">Back to Map</a>
+      </div>
+    </div>
   </dialog>
   <script src="game-logic.js"></script>
   <script src="build-a-number.js"></script>

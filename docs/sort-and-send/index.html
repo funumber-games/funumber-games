@@ -60,6 +60,8 @@
   <link rel="stylesheet" href="themes.css">
     <script defer src="../game-progress.js" data-game="sort-and-send"></script>
     <link rel="stylesheet" href="../penguin-win.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -91,7 +93,7 @@
       <button class="primary-button mode-start" id="startButton" type="button">Let’s Go!</button>
     </section>
     <section class="game-panel hidden" id="gamePanel" data-theme="woodland" aria-label="Sort and Send game">
-      <div class="status-row"><div class="pill">Round <b id="roundCount">0 / 0</b></div><div class="pill">Sorted <b id="scoreCount">0</b></div><div class="pill">Mode <b id="modeName">Simple</b></div></div>
+      <div class="status-row"><div class="pill">Round <b id="roundCount">0 / 0</b></div><span class="ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><div class="pill">Sorted <b id="scoreCount">0</b></div><div class="pill">Mode <b id="modeName">Simple</b></div></div>
       <div class="play-layout">
         <section class="zone" aria-labelledby="rollerTitle"><h2 id="rollerTitle">1. Spin the roller</h2>
           <div class="roller-stack" id="rollerWindow" aria-label="Two item rollers" aria-live="polite">
@@ -265,7 +267,13 @@
     }
     function speakCurrentQuestion(){if(state.pair&&state.phase==="select")speak(currentQuestionText());}
     function clearRound(){state.pair=null;state.selected=null;state.busy=false;roller.classList.remove("spinning");document.querySelectorAll(".door").forEach(door=>door.classList.remove("open","shake","correct","wrong"));}
-    function beginGame(mode){if(!mode)return;if("speechSynthesis" in window)window.speechSynthesis.cancel();clearRound();state.mode=mode;state.runId++;state.round=0;state.score=0;state.deck=shuffle(CONTENT[mode].slice());state.phase="ready";modePanel.classList.add("hidden");gamePanel.classList.remove("hidden");document.body.classList.add("playing");window.scrollTo(0,0);byId("modeName").textContent=MODES[mode].name;setItem(0,null);setItem(1,null);setDoors("Door 1","Door 2");updateStatus();feedback.textContent="Spin to hear your first sorting question!";feedback.className="feedback";spinButton.textContent="Spin";spinButton.disabled=false;byId("hearQuestionButton").disabled=true;}
+    const stars = RayStars({
+        progress: document.getElementById("challengeProgress"),
+        goals: () => [2, Math.ceil(MODES[state.mode].rounds / 2), MODES[state.mode].rounds], unit: "questions",
+        bestKey: () => `funumber:challenge:sort-and-send:${state.mode}`,
+        nextGame: "../skipping-frog/index.html", nextLabel: "Try Skipping Frog"
+    });
+    function beginGame(mode){if(!mode)return;if("speechSynthesis" in window)window.speechSynthesis.cancel();clearRound();state.mode=mode;state.runId++;state.round=0;state.score=0;state.deck=shuffle(CONTENT[mode].slice());state.phase="ready";modePanel.classList.add("hidden");gamePanel.classList.remove("hidden");document.body.classList.add("playing");window.scrollTo(0,0);byId("modeName").textContent=MODES[mode].name;setItem(0,null);setItem(1,null);setDoors("Door 1","Door 2");updateStatus();feedback.textContent="Spin to hear your first sorting question!";feedback.className="feedback";spinButton.textContent="Spin";spinButton.disabled=false;byId("hearQuestionButton").disabled=true;stars.reset();stars.intro();}
     function shuffle(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
     function updateStatus(){byId("roundCount").textContent=`${Math.min(state.round+1,MODES[state.mode].rounds)} / ${MODES[state.mode].rounds}`;byId("scoreCount").textContent=state.score;}
     function setDoors(a,b){[byId("doorLabel0"),byId("doorLabel1")].forEach((label,index)=>{label.textContent=index===0?a:b;byId("door"+index).setAttribute("aria-label",`${index===0?a:b} door`);});}
@@ -318,8 +326,23 @@
           if(runId!==state.runId)return;
           setItem(remaining,null);document.querySelectorAll(".door").forEach(d=>d.classList.remove("open","correct","wrong","shake"));
           state.score+=2;state.round++;state.selected=null;updateStatus();
-          if(state.round>=MODES[state.mode].rounds){globalThis.FuNumberProgress?.complete();state.phase="over";feedback.className="feedback success";feedback.textContent="Every item found its home! You did it!";narration.then(()=>{if(runId===state.runId)speak("Wonderful sorting! You answered every question!");});showModal("Wonderful sorting!",`You sorted all ${MODES[state.mode].rounds} rounds and sent ${state.score} items to the right doors!`,true);return;}
-          state.phase="ready";state.busy=false;spinButton.textContent="Next Question";spinButton.disabled=false;
+          if(state.round>=MODES[state.mode].rounds){globalThis.FuNumberProgress?.complete();state.phase="over";feedback.className="feedback success";feedback.textContent="Every item found its home! You did it!";Promise.race([narration, new Promise(resolve => setTimeout(resolve, 5500))]).then(async () => {
+            if (runId !== state.runId) return;
+            await Promise.all([
+              Promise.race([speak("Wonderful sorting! You answered every question!"), new Promise(resolve => setTimeout(resolve, 5500))]),
+              new Promise(resolve => setTimeout(resolve, 1500))
+            ]);
+            if (runId !== state.runId) return;
+            byId("modal").classList.add("hidden");
+            stars.finish(() => byId("modal").classList.remove("hidden"), () => beginGame(state.mode));
+          });showModal("Wonderful sorting!",`You sorted all ${MODES[state.mode].rounds} rounds and sent ${state.score} items to the right doors!`,true);return;}
+          const resume = () => {
+            state.phase="ready";state.busy=false;spinButton.textContent="Next Question";spinButton.disabled=false;
+          };
+          if (!stars.willAward()) stars.advance(resume);
+          else Promise.race([narration, new Promise(resolve => setTimeout(resolve, 5500))]).then(() => {
+            if (runId === state.runId) stars.advance(resume);
+          });
         },ITEM_TRAVEL_MS+100);
       },ITEM_TRAVEL_MS);
     }

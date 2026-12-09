@@ -1,8 +1,7 @@
 .map-section-heading { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; width: min(100%, 602px); margin-inline: auto; }
 .map-section-heading #games-title { display: inline-block; margin: 0; padding: 6px 14px; border: 2px solid #b97838; border-radius: 13px; background: #fff3d5; color: #173751; box-shadow: 0 3px #a66a36; }
-.map-resume { display: grid; gap: 6px; justify-items: start; }
+.map-resume { display: flex; gap: 8px; align-items: center; }
 .map-resume a { padding: 11px 16px; border: 2px solid #fff1bd; border-radius: 14px; background: #08696a; color: #fff; font-weight: 900; text-decoration: none; box-shadow: 0 3px 0 #054747; }
-.map-resume small { font-weight: 800; }
 .adventure-map {
     position: relative;
     isolation: isolate;
@@ -10,7 +9,7 @@
     margin-inline: auto;
     padding: 4px 14px 28px;
 }
-.map-start { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 68px; align-items: center; min-height: 62px; margin: 24px 0 35px; }
+.map-start { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 68px; align-items: center; min-height: 62px; margin: 60px 0 35px; }
 .map-start strong { grid-column: 2; justify-self: start; padding: 6px 8px; border: 2px solid #ffd680; border-radius: 7px 13px 13px 7px; background: #a8322f; color: #fff9e3; box-shadow: 0 3px #693d29; font-size: clamp(.75rem, 2vw, 1rem); }
 #map-hear-ray {
     position: absolute;
@@ -121,7 +120,8 @@
     .adventure-map .game-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 30px; }
     .adventure-map > .game-list > :nth-child(n) { margin-inline: 0; }
     .map-section-heading { flex-direction: column; }
-    .map-resume { justify-items: center; }
+    .map-resume { justify-content: center; }
+    .map-resume a, #open-star-card { padding-inline: 10px; }
     .adventure-map .map-team { margin-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -15,7 +15,15 @@
     const feedbackBubble = $("#feedbackBubble");
     const nextOrderButton = $("#nextOrderButton");
     const packedCount = $("#packedCount");
-    const roundNumber = $("#roundNumber");
+    const stars = RayStars({
+        progress: $("#stallStars"),
+        goals: () => [1, 3, 5],
+        unit: "orders",
+        nextGame: "../bundle-delivery/index.html",
+        nextLabel: "Try Bundle Delivery",
+        bestKey: () => `funumber:challenge:vegetable-stall:${state.mode}`
+    });
+    let gameRun = 0;
     const modeName = $("#modeName");
 
     const state = {
@@ -25,7 +33,6 @@
         packedItems: [],
         stock: {},
         vegetableDeck: [],
-        round: 1,
         busy: false,
         answered: false
     };
@@ -84,7 +91,6 @@
     }
 
     function updateStatus() {
-        roundNumber.textContent = state.round;
         modeName.textContent = logic.MODE_CONFIG[state.mode].label;
         packedCount.textContent = `${logic.packedTotal(state.packedCounts)} / ${state.order.total}`;
     }
@@ -322,12 +328,16 @@
         globalThis.FuNumberProgress?.complete();
         createCelebration();
         globalThis.PenguinWin?.toast(stallScene, completionMessage);
-        await Promise.all([speak(completionMessage), wait(1400)]);
-        answerQuestion.textContent = "Next order!";
-        setFeedback("Next order!");
-        speak("Next order!");
-        nextOrderButton.disabled = false;
-        state.busy = false;
+        const run = gameRun;
+        await Promise.all([speak(completionMessage), wait(1600)]);
+        if (run !== gameRun) return;
+        stars.advance(() => {
+            answerQuestion.textContent = "Next order!";
+            setFeedback("Next order!");
+            speak("Next order!");
+            nextOrderButton.disabled = false;
+            state.busy = false;
+        }, resetGame);
     }
 
     async function recount({ alreadyLocked = false } = {}) {
@@ -390,8 +400,9 @@
     }
 
     async function startGame() {
+        const run = ++gameRun;
         state.mode = selectedMode();
-        state.round = 1;
+        stars.reset();
         state.vegetableDeck = [];
         modePanel.classList.add("hidden");
         gamePanel.classList.remove("hidden");
@@ -400,25 +411,28 @@
         setFeedback("Mr. Ramesh is visiting the vegetable stall.");
         await speak("Mr. Ramesh has gone to buy vegetables at the vegetable stall. Please help him pack the vegetables.", { voiceRole:"male", pitch:1.18 });
         await wait(250);
+        if (run !== gameRun) return;
         setFeedback("Hello, Mr. Ramesh. How can I help you today?");
         await speak("Hello, Mr. Ramesh. How can I help you today?", { voiceRole:"female", pitch:1.05 });
         await wait(250);
-        startOrder();
+        if (run === gameRun) stars.intro(startOrder);
     }
 
     function resetGame() {
-        state.round = 1;
+        gameRun += 1;
+        stars.reset();
         state.vegetableDeck = [];
-        startOrder();
+        startOrder({ announce: false });
+        stars.intro(() => speak(orderCaption.textContent));
     }
 
     function nextOrder() {
-        if (!state.answered) return;
-        state.round += 1;
+        if (!state.answered || state.busy) return;
         startOrder();
     }
 
     function changeMode() {
+        gameRun += 1;
         window.speechSynthesis?.cancel();
         state.vegetableDeck = [];
         clearReceivingBasket();
@@ -434,7 +448,7 @@
     $("#recountButton").addEventListener("click", () => recount());
     nextOrderButton.addEventListener("click", nextOrder);
     document.addEventListener("keydown", event => {
-        if (gamePanel.classList.contains("hidden")) return;
+        if (gamePanel.classList.contains("hidden") || document.querySelector(".ray-star-dialog[open]")) return;
         if (event.key.toLowerCase() === "h") speak(orderCaption.textContent);
         if (event.key.toLowerCase() === "n" && !nextOrderButton.disabled) nextOrder();
     });

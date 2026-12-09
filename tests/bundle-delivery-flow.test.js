@@ -67,6 +67,12 @@ function loadGame(mode, order, { delayedVoices = false } = {}) {
     cancel() {}
   });
   runInNewContext(script, {
+    RayStars: () => ({
+      reset() {},
+      intro: resume => resume(),
+      willAward: () => false,
+      advance: resume => resume()
+    }),
     window: {
       BundleDeliveryLogic: {
         ...logic,

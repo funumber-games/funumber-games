@@ -10,6 +10,8 @@
     <title>Build a Bridge — FuNumber Games</title>
     <link rel="stylesheet" href="../site.css">
     <link rel="stylesheet" href="build-a-bridge.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js" defer></script>
     <script src="build-a-bridge.js" defer></script>
     <script src="../instructions.js" defer></script>
     <script defer src="../game-progress.js" data-game="build-a-bridge"></script>
@@ -62,7 +64,7 @@
 
     <section class="game-panel hidden" id="gamePanel" aria-label="Build a Bridge game">
         <div class="status-row" aria-live="polite">
-            <span class="status-pill">Crossing <strong id="roundStatus">1</strong></span>
+            <span class="status-pill ray-star-progress" id="bridgeStars"><span aria-hidden="true">☆☆☆</span><strong aria-hidden="true">0/2</strong></span>
             <span class="status-pill">Mode <strong id="modeStatus">Simple</strong></span>
             <span class="status-pill">Blocks placed <strong id="blockStatus">0</strong></span>
         </div>

@@ -16,6 +16,8 @@
     <script src="../instructions.js" defer></script>
     <script defer src="../game-progress.js" data-game="word-wheels"></script>
     <link rel="stylesheet" href="../penguin-win.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -64,7 +66,7 @@
 
     <section class="word-game-panel hidden" id="gamePanel" aria-label="Word Wheels round">
         <div class="game-topline" aria-live="polite">
-            <span class="round-counter">Round <strong id="roundNumber">1</strong> of 10</span>
+            <span class="ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="round-counter">Round <strong id="roundNumber">1</strong> of 10</span>
             <span class="timer-counter" id="timerCounter">Time <strong id="timeLeft">60</strong>s</span>
             <span class="game-total-counter">Game total <strong id="gameTotal">0</strong></span>
         </div>

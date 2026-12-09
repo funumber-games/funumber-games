@@ -10,9 +10,9 @@ globalThis.PenguinWin = (() => {
         window.speechSynthesis.cancel();
     }
 
-    function speak(banner, message) {
+    function speak(banner, message, onFinished) {
         stop();
-        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
+        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { onFinished?.(); return; }
         const voice = window.speechSynthesis;
         voice.cancel();
         const line = new SpeechSynthesisUtterance(message);
@@ -25,6 +25,7 @@ globalThis.PenguinWin = (() => {
             clearTimeout(current.timeout);
             banner.classList.remove("is-speaking");
             active = undefined;
+            onFinished?.();
         };
         line.onstart = () => { if (active === current) banner.classList.add("is-speaking"); };
         line.onend = finish;

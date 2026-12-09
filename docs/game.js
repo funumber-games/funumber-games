@@ -27,6 +27,21 @@ const gameOverCard = document.getElementById("gameOverCard");
 const voiceInstruction = document.getElementById("voiceInstruction");
 const replayVoiceButton = document.getElementById("replayVoiceButton");
 
+const restartButton = document.getElementById("restartButton");
+const stars = RayStars({
+    progress: document.getElementById("matchStars"),
+    goals: () => {
+        const blockCount = (modes[currentMode].gridSize / 3) ** 2;
+        return [1, Math.ceil(blockCount / 2), blockCount];
+    },
+    unit: "3 by 3 blocks",
+    action: "Empty",
+    nextGame: "../vegetable-stall/index.html",
+    nextLabel: "Try Vegetable Stall",
+    bestKey: () => `funumber:challenge:program:${currentMode}`
+});
+
+let gameRun = 0;
 let currentMode = null;
 let rotation = 0;
 const recentNumbers = [];
@@ -49,9 +64,12 @@ function speakInstruction(message, speak = true) {
     utterance.rate = 0.86;
     utterance.pitch = 1.08;
     window.speechSynthesis.speak(utterance);
+    return utterance;
 }
 
-replayVoiceButton.addEventListener("click", () => speakInstruction(currentVoiceInstruction));
+replayVoiceButton.addEventListener("click", () => {
+    if (!isClearingMatches && !restartButton.disabled) speakInstruction(currentVoiceInstruction);
+});
 
 startButton.addEventListener("click", () => {
     const selected = document.querySelector('input[name="mode"]:checked');
@@ -59,7 +77,7 @@ startButton.addEventListener("click", () => {
     startGame(modeToStart);
 });
 
-document.getElementById("restartButton").addEventListener("click", () => {
+restartButton.addEventListener("click", () => {
     if (currentMode) startGame(currentMode);
 });
 
@@ -67,6 +85,7 @@ const changeModeButton = document.getElementById("changeModeButton");
 changeModeButton.addEventListener("click", returnToModeSelection);
 
 function returnToModeSelection() {
+    gameRun += 1;
     hasSpun = false;
     clearTimeout(clearMatchesTimeout);
     isClearingMatches = false;
@@ -91,6 +110,8 @@ function returnToModeSelection() {
 function startGame(modeKey) {
     hasSpun = false;
     currentMode = modeKey;
+    const run = ++gameRun;
+    stars.reset();
     document.body.classList.add("playing");
     const config = modes[currentMode];
     rotation = 0;
@@ -102,6 +123,7 @@ function startGame(modeKey) {
     matchesSinceLastSpin = GameRules.updateMatchStreak(matchesSinceLastSpin,"spin").count;
     clearTimeout(clearMatchesTimeout);
 
+    restartButton.disabled = false;
     spinButton.textContent = "Spin";
     spinsUsedDisplay.textContent = `Spins used: 0/${config.rotationLimit}`;
     spinButton.disabled = false;
@@ -115,7 +137,9 @@ function startGame(modeKey) {
 
     startButton.textContent = "Start / Reset";
     changeModeButton.classList.remove("hidden");
-    requestAnimationFrame(() => speakInstruction("Press Spin. Listen for the number, then tap an empty square beside the same number in its three by three block."));
+    stars.intro(() => {
+        if (run === gameRun) speakInstruction("Press Spin. Listen for the number, then tap an empty square beside the same number in its three by three block.");
+    });
 }
 
 function buildTable(config) {
@@ -276,30 +300,34 @@ table.addEventListener("click", event => {
         const streakUpdate=GameRules.updateMatchStreak(matchesSinceLastSpin,"match");
         matchesSinceLastSpin=streakUpdate.count;
         const streakMessage=streakUpdate.announcement;
+        const award = emptiedBlock && stars.willAward();
         if(streakMessage&&!emptiedBlock){
             showMatchCelebration();
             speakInstruction(streakMessage);
         }
         clearMatchesTimeout = setTimeout(() => {
+            let narration;
             matches.forEach(matchedCell => { matchedCell.textContent = ""; });
-            if(emptiedBlock){
+            if (emptiedBlock) {
                 showMatchCelebration();
                 showBlockConfetti(emptiedBlock.anchor,emptiedBlock.color);
-                speakInstruction(GameRules.getCombinedMatchAnnouncement(streakMessage,true));
+                narration = speakInstruction(GameRules.getCombinedMatchAnnouncement(streakMessage,true));
             }
             rotationsWithoutClick = GameRules.getNextSpinStreak(rotationsWithoutClick, matches.length);
             spinsUsedDisplay.textContent = `Spins used: 0/${config.rotationLimit}`;
             const gameComplete=[...table.querySelectorAll("td")].every(cell=>cell.textContent.trim()==="");
+            const resume = () => { isClearingMatches = false; };
             if(gameComplete&&emptiedBlock){
-                spinButton.disabled=true;
-                clearMatchesTimeout=setTimeout(()=>{
-                    isClearingMatches=false;
+                spinButton.disabled = true;
+                afterCelebration(narration, celebrationTimings.finalDelayMs, () => {
+                    resume();
                     endGame("Congratulations!", "win");
-                },celebrationTimings.finalDelayMs);
+                });
                 return;
             }
-            isClearingMatches=false;
-            checkForLastNumber();
+            if (award) afterCelebration(narration, celebrationTimings.niceJobMs, () => stars.advance(resume));
+            else if (emptiedBlock) stars.advance(resume);
+            else resume();
         }, 500);
     } else {
         checkForLastNumber();
@@ -315,6 +343,20 @@ function checkForLastNumber() {
     }
 }
 
+function afterCelebration(utterance, minimum, next) {
+    const run = gameRun;
+    const narrationFinished = new Promise(resolve => {
+        if (!utterance) { resolve(); return; }
+        const timeout = setTimeout(resolve, 5500);
+        const done = () => { clearTimeout(timeout); resolve(); };
+        utterance.addEventListener("end", done, { once: true });
+        utterance.addEventListener("error", done, { once: true });
+    });
+    Promise.all([narrationFinished, new Promise(resolve => setTimeout(resolve, minimum))]).then(() => {
+        if (run === gameRun) next();
+    });
+}
+
 function endGame(message, outcome) {
     if (outcome === "win") globalThis.FuNumberProgress?.complete();
     gameOverTitle.textContent = message;
@@ -323,5 +365,15 @@ function endGame(message, outcome) {
     gameOverPopup.classList.remove("hidden");
     globalThis.PenguinWin?.celebrate(gameOverCard, outcome === "win");
     spinButton.disabled = true;
-    speakInstruction(outcome === "win" ? "Congratulations! You completed Number Match." : "Try again. Start a new game when you are ready.");
+    const won = outcome === "win";
+    restartButton.disabled = won;
+    const narration = speakInstruction(won ? "Congratulations! You completed Number Match." : "Try again. Start a new game when you are ready.");
+    if (won) afterCelebration(narration, celebrationTimings.finalDelayMs, () => {
+        gameOverPopup.classList.add("hidden");
+        stars.finish(() => {
+            restartButton.disabled = false;
+            gameOverPopup.classList.remove("hidden");
+            restartButton.focus();
+        }, () => startGame(currentMode));
+    });
 }

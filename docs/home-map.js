@@ -4,7 +4,6 @@
     const penguin = map.querySelector(".map-penguin");
     const art = [...penguin.querySelectorAll("img")];
     const resume = document.querySelector("#map-continue");
-    const progress = document.querySelector("#map-progress");
     const welcome = document.querySelector("#map-welcome-text");
     const hearRay = document.querySelector("#map-hear-ray");
     const rayAudio = new Audio();
@@ -37,8 +36,6 @@
             : last;
         const target = suggested < 0 ? stars.indexOf(false) : suggested;
         resume.href = stops[target < 0 ? last : target].href;
-        const complete = stars.filter(Boolean).length;
-        progress.textContent = `${complete} of ${stops.length} games starred`;
         stops.forEach((stop, index) => { stop.querySelector(".map-star").hidden = !stars[index]; });
     }
 

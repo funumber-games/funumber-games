@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="number-arcade.css">
     <script src="../game-logic.js" defer></script>
     <script defer src="../number-match-effects.js"></script>
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js" defer></script>
     <script src="../game.js" defer></script>
     <script defer src="../game-progress.js" data-game="program"></script>
     <link rel="stylesheet" href="../penguin-win.css">
@@ -62,7 +64,10 @@
             <button class="spin-button" id="spinButton" aria-label="Spin">Spin</button>
         </div>
         <div class="middle-game-controls">
-            <p class="spin-count" id="spinsUsed" aria-live="polite">Spins used: 0/0</p>
+            <div class="spin-count match-progress">
+                <span id="spinsUsed" aria-live="polite">Spins used: 0/0</span>
+                <span class="ray-star-progress" id="matchStars" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true">0/1</strong></span>
+            </div>
             <button type="button" class="voice-replay-button" id="replayVoiceButton" aria-label="Replay the spoken instruction">🔊 Hear Again</button>
             <p id="voiceInstruction" class="visually-hidden" aria-live="polite">Spin the wheel to choose a number.</p>
         </div>
@@ -97,7 +102,7 @@
             <li><strong>Spin for a number</strong><span>The arrow shows the number for your move. You can spin again when you need another number.</span></li>
             <li><strong>Choose a matching space</strong><span>Click an empty space next to the same number in its 3 × 3 block.</span></li>
             <li><strong>Watch the group clear</strong><span>The game fills connected empty spaces to complete the group. When enough matching numbers connect, they disappear.</span></li>
-            <li><strong>Keep going</strong><span>Clear a group to reset the spin counter. Leave one number to win!</span></li>
+            <li><strong>Keep going</strong><span>Clear a group to reset the spin counter. Empty all the 3×3 blocks to win!</span></li>
         </ol>
         <p class="instruction-tip">Use <strong>Start / Reset</strong> anytime to begin a fresh board.</p>
     </section>

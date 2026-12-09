@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="../site.css">
     <link rel="stylesheet" href="bundle-delivery.css">
     <script src="game-logic.js" defer></script>
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script src="bundle-delivery.js" defer></script>
     <script src="../instructions.js" defer></script>
     <script defer src="../game-progress.js" data-game="bundle-delivery"></script>
@@ -52,6 +54,7 @@
     <section class="game-panel hidden" id="gamePanel" aria-label="Bundle Delivery place value game">
         <div class="status-row" aria-live="polite">
             <span class="status-pill">Order <strong id="roundNumber">1</strong></span>
+            <span class="status-pill ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span>
             <span class="status-pill">Mode <strong id="modeName">Simple</strong></span>
             <span class="status-pill">Packed <strong id="packedValue">0</strong></span>
         </div>

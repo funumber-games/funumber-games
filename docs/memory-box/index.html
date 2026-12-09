@@ -225,6 +225,8 @@
     </style>
     <script defer src="../game-progress.js" data-game="memory-box"></script>
     <link rel="stylesheet" href="../penguin-win.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -256,7 +258,7 @@
     <section class="play-panel" id="playPanel" hidden aria-label="Memory Box game">
         <div class="game-topline" aria-live="polite">
             <span class="counter" id="phaseCounter">Ready to match!</span>
-            <span class="counter">Pairs left <strong id="pairsLeft">0</strong></span>
+            <span class="ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="counter">Pairs left <strong id="pairsLeft">0</strong></span>
             <span class="counter">Misses <strong id="missCount">0</strong></span>
         </div>
         <div class="memory-layout">
@@ -456,7 +458,16 @@ window.MemoryBoxRules = (() => {
         missCount.textContent = `${misses}/${pieces.length}`;
     }
 
+    const stars = RayStars({
+        progress: document.getElementById("challengeProgress"),
+        goals: () => [1, Math.ceil(pieces.length / 2), pieces.length], unit: "pairs",
+        bestKey: () => `funumber:challenge:memory-box:${mode}`,
+        nextGame: "../index.html#games", nextLabel: "Choose Another Game", action: "Match"
+    });
+    let gameVersion = 0;
+
     function beginMemorization() {
+        gameVersion++;
         globalThis.PenguinWin?.stop();
         clearTimers();
         mode = document.querySelector('input[name="mode"]:checked')?.value || "easy";
@@ -489,6 +500,11 @@ window.MemoryBoxRules = (() => {
         renderWheel();
         updateCounters();
         setStatus("Remember which number and emoji are on each piece.");
+        stars.reset();
+        stars.intro(startMemorizationClock);
+    }
+
+    function startMemorizationClock() {
         let remaining = 10;
         memorizationTimer = window.setInterval(() => {
             remaining -= 1;
@@ -605,10 +621,17 @@ window.MemoryBoxRules = (() => {
                 showEnd(true);
                 return;
             }
-            phase = "choose";
-            spinButton.disabled = false;
             targetCallout.textContent = "Great match! Spin for the next pair.";
             setStatus("That pair is safe in the box. Spin again!");
+            const resume = () => { phase = "choose"; spinButton.disabled = false; };
+            if (!stars.willAward()) stars.advance(resume);
+            else {
+                phase = "celebrating";
+                const version = gameVersion;
+                setTimeout(() => {
+                    if (version === gameVersion) stars.advance(resume);
+                }, 1100);
+            }
             return;
         }
 
@@ -650,10 +673,19 @@ window.MemoryBoxRules = (() => {
         endMessage.textContent = won ? "You matched every pair!" : "Take a breath and try another round.";
         endDialog.hidden = false;
         document.getElementById("playAgainButton").focus();
-        if (won) globalThis.PenguinWin?.speak(endCard, `${endTitle.textContent} ${endMessage.textContent}`);
+        if (won) {
+            const version = gameVersion;
+            const speech = new Promise(resolve => PenguinWin.speak(endCard, `${endTitle.textContent} ${endMessage.textContent}`, resolve));
+            Promise.all([speech, new Promise(resolve => setTimeout(resolve, 1500))]).then(() => {
+                if (version !== gameVersion) return;
+                endDialog.hidden = true;
+                stars.finish(() => { endDialog.hidden = false; }, beginMemorization);
+            });
+        }
     }
 
     function returnToModes() {
+        gameVersion++;
         globalThis.PenguinWin?.stop();
         clearTimers();
         phase = "mode";

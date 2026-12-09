@@ -8,7 +8,9 @@
   <meta name="theme-color" content="#073b4c">
   <meta name="description" content="Build three-digit numbers with hundreds, tens, and ones in a colorful place-value game.">
   <title>Place Value Builder — FuNumber Games</title>
-  <script src="game-logic.js"></script>
+  <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
+    <script src="game-logic.js"></script>
   <!-- Tower, selection, and feedback selectors also match elements and classes created by the game script. -->
   <!--suppress CssUnusedSymbol -->
   <style>
@@ -224,7 +226,7 @@
     </section>
 
     <section class="play-panel hidden" id="playPanel">
-      <div class="status-row"><span class="pill">Round <b id="roundLabel">1 / 6</b></span><span class="pill">Built <b id="scoreLabel">0</b></span><span class="pill">Mode <b id="modeLabel">Simple</b></span></div>
+      <div class="status-row"><span class="pill">Round <b id="roundLabel">1 / 6</b></span><span class="pill ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="pill">Mode <b id="modeLabel">Simple</b></span></div>
       <div class="game-layout" id="gameLayout">
         <section class="roller-zone">
           <div id="numberRoller"><h2>1. Spin a number</h2><div class="roller-machine"><div class="roller-display" id="rollerDisplay"><span class="rolled-number" id="rolledNumber">---</span></div></div><p class="roller-caption" id="rollerCaption">The roller will choose a three-digit number.</p></div>
@@ -304,6 +306,13 @@
       block.style.setProperty("--slice-y",`${100*top/(1254-bottom+top)}%`);
     }
     const state={mode:"simple",round:0,score:0,target:0,selections:{hundreds:null,tens:null,ones:null},busy:false,runId:0};
+    const stars = RayStars({
+        progress: document.getElementById("challengeProgress"),
+        goals: () => [2, Math.ceil(MODES[state.mode].rounds / 2), MODES[state.mode].rounds],
+        unit: "rounds", action: "Complete",
+        bestKey: () => `funumber:challenge:place-value:${state.mode}`,
+        nextGame: "../number-line-up/index.html", nextLabel: "Try Number Line-Up"
+    });
     let guidance="";
     let swapSpeech="";
     let numberGuess="";
@@ -426,8 +435,18 @@
         byId("endOverlay").classList.remove("hidden");
         byId("replayButton").focus();
         narration.stop();
-        globalThis.PenguinWin?.speak(byId("placeValueWin"), byId("placeValueWinTitle").textContent);
-      }else spinNumber();
+        const run = state.runId;
+        const message = byId("placeValueWinTitle").textContent;
+        const announced = new Promise(resolve => PenguinWin.speak(byId("placeValueWin"), message, resolve));
+        Promise.all([announced, new Promise(resolve => setTimeout(resolve, 1500))]).then(() => {
+          if (run !== state.runId) return;
+          byId("endOverlay").classList.add("hidden");
+          stars.finish(() => {
+            byId("endOverlay").classList.remove("hidden");
+            byId("replayButton").focus();
+          }, () => beginGame(state.mode));
+        });
+      }else stars.advance(spinNumber);
     }
 
     function showSwap(challenge){
@@ -518,7 +537,7 @@
         speak(guidance);
       },850);
     }
-    function updateStatus(){byId("roundLabel").textContent=`${Math.min(state.round+1,MODES[state.mode].rounds)} / ${MODES[state.mode].rounds}`;byId("scoreLabel").textContent=state.score;byId("modeLabel").textContent=MODES[state.mode].name;}
+    function updateStatus(){byId("roundLabel").textContent=`${Math.min(state.round+1,MODES[state.mode].rounds)} / ${MODES[state.mode].rounds}`;byId("modeLabel").textContent=MODES[state.mode].name;}
     function beginGame(mode){globalThis.PenguinWin?.stop();narration.stop();guidance="";state.runId++;state.mode=mode;state.round=0;state.score=0;state.busy=false;byId("modePanel").classList.add("hidden");byId("playPanel").classList.remove("hidden");byId("endOverlay").classList.add("hidden");byId("swapOverlay").classList.add("hidden");
       const reverse=mode==="difficult";
       byId("gameLayout").classList.toggle("reverse-layout",reverse);
@@ -528,7 +547,8 @@
       byId("placeGrid").querySelectorAll("button").forEach(button=>{button.disabled=reverse;});
       byId("placeGrid").querySelectorAll(".zero-button").forEach(button=>{button.textContent=reverse?"0":"0 / No cubes";});
       updateStatus();
-      spinNumber();
+      stars.reset();
+      stars.intro(spinNumber);
     }
     function showModes(){globalThis.PenguinWin?.stop();narration.stop();state.runId++;byId("playPanel").classList.add("hidden");byId("endOverlay").classList.add("hidden");byId("swapOverlay").classList.add("hidden");byId("modePanel").classList.remove("hidden");}
     byId("hearButton").addEventListener("click",()=>{if(!state.busy)speak(guidance);});

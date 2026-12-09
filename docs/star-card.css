@@ -1,0 +1,50 @@
+#open-star-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    white-space: nowrap;
+    padding: 6px 14px;
+    border: 2px solid #b97838;
+    border-radius: 12px;
+    background: #fff3d5;
+    color: #173751;
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px #a66a36;
+}
+#open-star-card:hover { background: #ffe6ac; }
+#open-star-card:focus-visible { outline: 3px solid #fff3d5; outline-offset: 3px; }
+.star-card-button-icon { color: #885000; font-size: 1.25em; }
+.star-card {
+    box-sizing: border-box;
+    width: min(660px, calc(100% - 16px));
+    max-height: calc(100dvh - 24px);
+    padding: clamp(8px, 3vw, 20px);
+    border: 3px solid #b97838;
+    border-radius: 18px;
+    background: #fff3d5;
+    color: #173751;
+}
+.star-card::backdrop { background: rgb(3 24 33 / .66); }
+.star-card header { display: flex; justify-content: space-between; align-items: center; }
+.star-card h2 { margin: 0; }
+.star-card header button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: #a8322f;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+.star-card p { margin: 8px 0 14px; }
+.star-card table { width: 100%; border-collapse: collapse; font-size: clamp(.72rem, 2.8vw, .95rem); }
+.star-card th, .star-card td { padding: 8px clamp(2px, 1vw, 8px); border-bottom: 1px solid #d8b284; text-align: center; }
+.star-card th:first-child { text-align: left; }
+.star-card a { color: #075c61; text-underline-offset: 2px; }
+.star-card-meter { white-space: nowrap; color: #655c4d; font-family: system-ui, sans-serif; font-size: clamp(.82rem, 3.2vw, 1.2rem); }
+.star-card-meter .earned { color: #885000; }

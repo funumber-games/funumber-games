@@ -181,6 +181,8 @@
     </style>
     <script defer src="../game-progress.js" data-game="spell-the-number"></script>
     <link rel="stylesheet" href="../penguin-win.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <script src="../ray-stars.js"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -207,7 +209,7 @@
     </section>
 
     <section class="game-panel hidden" id="gamePanel" aria-label="Spell the Number game">
-    <div class="live-status" aria-live="polite"><span class="status-card" id="roundStatus">Number 1 of 3</span><span class="status-card hearts" id="heartStatus" aria-label="3 mistakes remaining">♥ ♥ ♥</span></div>
+    <div class="live-status" aria-live="polite"><span class="status-card" id="roundStatus">Number 1 of 3</span><span id="challengeProgress" class="ray-star-progress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="status-card hearts" id="heartStatus" aria-label="3 mistakes remaining">♥ ♥ ♥</span></div>
         <div class="circus" id="circus">
             <div class="stage-display">
                 <img class="circus-bg" src="spell-the-number-circus-clean.png" alt="">
@@ -276,6 +278,17 @@
     const state={mode:"easy",targets:[],round:0,hearts:3,word:"",letters:[],index:0,locked:false,speechToken:0,hintTimer:0};
     let audioContext;
     let lifecycle=0;
+
+    const stars = RayStars({
+        progress: byId("challengeProgress"),
+        goals: () => {
+            const total = MODES[state.mode].rounds;
+            return [1, Math.round(total * 2 / 3), total];
+        },
+        unit: "number words", action: "Complete",
+        bestKey: () => `funumber:challenge:spell-the-number:${state.mode}`,
+        nextGame: "../shape-escape/index.html", nextLabel: "Try Shape Escape"
+    });
 
     function later(callback, delay){
         const expected=lifecycle;
@@ -406,7 +419,8 @@
         const config=MODES[state.mode];
         state.targets=config.options ? sampleOptions(config.options,config.rounds) : sample(config.min,config.max,config.rounds); state.round=0; state.hearts=config.hearts;
         elements.modePanel.classList.add("hidden"); elements.gamePanel.classList.remove("hidden"); elements.resultOverlay.classList.add("hidden");
-        startRound(); window.scrollTo({top:0,behavior:"auto"});
+        stars.reset();
+        stars.intro(startRound); window.scrollTo({top:0,behavior:"auto"});
     }
     function startRound(){
         lifecycle++;
@@ -503,9 +517,25 @@
     function completeRound(withSpeech=true){
         clearEasyHint();
         state.locked=true; elements.hint.textContent=state.mode==="difficult"?`${state.word} — wonderful spelling!`:`${state.word} — correct!`; elements.celebrationText.textContent=`Great job! ${state.word}!`; fillConfetti(); elements.celebration.classList.remove("hidden"); playSuccessSound();
-        if(withSpeech) speak(`Wonderful spelling! ${numberWord(state.targets[state.round])}.`);
+        const speech = new Promise(resolve => {
+            if (withSpeech) speak(`Wonderful spelling! ${numberWord(state.targets[state.round])}.`, resolve);
+            else resolve();
+        });
         globalThis.PenguinWin?.celebrate(byId("spellRoundBanner"), true, true);
-        later(()=>{ elements.celebration.classList.add("hidden"); state.round++; if(state.round>=state.targets.length) showResult(true); else startRound(); },2300);
+        later(() => {
+            elements.celebration.classList.add("hidden");
+            const resume = () => {
+                state.round++;
+                if (state.round >= state.targets.length) showResult(true);
+                else startRound();
+            };
+            if (state.round === state.targets.length - 1) { resume(); return; }
+            if (!stars.willAward()) { stars.advance(resume); return; }
+            const expected = lifecycle;
+            Promise.race([speech, new Promise(resolve => setTimeout(resolve, 3500))]).then(() => {
+                if (expected === lifecycle) stars.advance(resume);
+            });
+        }, 2300);
     }
     function updateHearts(){
         const total=MODES[state.mode].hearts; elements.heartStatus.textContent=Array.from({length:total},(_,i)=>i<state.hearts?"♥":"♡").join(" "); elements.heartStatus.setAttribute("aria-label",`${state.hearts} mistakes remaining`);
@@ -515,7 +545,18 @@
         state.locked=true; elements.resultTitle.textContent=win?"Congratulations!":"Try Again"; elements.resultMessage.textContent=win?(state.mode==="difficult"?"You spelled every number!":"You matched every number word!"):"The circus animals are ready for another game."; elements.playAgainButton.textContent=win?"Play Again":"Try Again"; elements.resultOverlay.classList.remove("hidden");
         globalThis.PenguinWin?.celebrate(elements.resultOverlay.querySelector(".dialog"), win);
         if (win) globalThis.FuNumberProgress?.complete();
-        if(win){ playSuccessSound(); speak(state.mode==="difficult"?"Congratulations! You spelled every number.":"Congratulations! You matched every number word."); } else { playMistakeSound(); speak("Try again. The circus animals are ready for another game."); }
+        if(win){
+            playSuccessSound();
+            const expected = lifecycle;
+            const message = state.mode === "difficult" ? "Congratulations! You spelled every number." : "Congratulations! You matched every number word.";
+            const speech = new Promise(resolve => speak(message, resolve));
+            const minimum = new Promise(resolve => setTimeout(resolve, 1500));
+            Promise.all([minimum, Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))])]).then(() => {
+                if (expected !== lifecycle) return;
+                elements.resultOverlay.classList.add("hidden");
+                stars.finish(() => elements.resultOverlay.classList.remove("hidden"), startGame);
+            });
+        } else { playMistakeSound(); speak("Try again. The circus animals are ready for another game."); }
     }
     function changeMode(){ abandonRound(); elements.resultOverlay.classList.add("hidden"); elements.gamePanel.classList.add("hidden"); elements.modePanel.classList.remove("hidden"); window.scrollTo({top:0,behavior:"auto"}); }
 

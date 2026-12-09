@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../site.css">
     <link rel="stylesheet" href="equation.css">
     <script src="../game-logic.js" defer></script>
-    <script src="equation-game.js" defer></script>
+    <link rel="stylesheet" href="../ray-stars.css"><script defer src="../ray-stars.js"></script><script src="equation-game.js" defer></script>
     <script defer src="../game-progress.js" data-game="equation"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
@@ -59,7 +59,7 @@
                 <button type="button" class="solution-button" id="solutionButton" aria-controls="equationResult" aria-expanded="false" disabled>Show Solution</button>
                 <p class="equation-result hidden" id="equationResult" aria-live="polite"></p>
             </div>
-            <p class="equation-status" id="roundStatus" aria-live="polite">Rolls used: 0/6</p>
+            <span id="challengeProgress" class="ray-star-progress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><p class="equation-status" id="roundStatus" aria-live="polite">Rolls used: 0/6</p>
             <button type="button" class="voice-replay-button" id="replayVoiceButton" aria-label="Replay the spoken instruction">🔊 Hear Again</button>
             <p id="voiceInstruction" class="visually-hidden" aria-live="polite">Roll to make an equation.</p>
         </div>

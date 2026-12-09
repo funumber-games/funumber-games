@@ -135,8 +135,8 @@
     }
 
     function updateStatus() {
-        const digits = logic.digitsFor(state.order);
         $("#roundNumber").textContent = state.round;
+        const digits = logic.digitsFor(state.order);
         $("#modeName").textContent = logic.MODE_CONFIG[state.mode].label;
         $("#packedValue").textContent = logic.packedValue(state.bundles, state.loose);
         $("#tensCount").textContent = state.bundles;
@@ -358,6 +358,13 @@
             globalThis.FuNumberProgress?.complete();
             createCelebration();
             deliverButton.textContent = "Next Order →";
+            if (stars.willAward()) await wait(1400);
+            if (version !== state.orderVersion) return;
+            stars.advance(() => {
+                deliverButton.disabled = false;
+                state.busy = false;
+            }, startGame);
+            return;
         }
         deliverButton.disabled = false;
         state.busy = false;
@@ -399,13 +406,23 @@
         if (announce) announceOrder();
     }
 
+    const stars = RayStars({
+        progress: $("#challengeProgress"),
+        goals: () => [1, 3, 5],
+        unit: "orders", action: "Deliver",
+        bestKey: () => `funumber:challenge:bundle-delivery:${state.mode}`,
+        nextGame: "../place-value/index.html", nextLabel: "Try Place Value Builder"
+    });
+
     function startGame() {
         state.mode = selectedMode();
         state.round = 1;
         modePanel.classList.add("hidden");
         gamePanel.classList.remove("hidden");
         const showDemo = state.mode === "simple" && !state.demoShown;
-        startOrder({ announce: !showDemo });
+        stars.reset();
+        startOrder({ announce: false });
+        if (!showDemo) stars.intro(announceOrder);
         if (showDemo) {
             state.demoShown = true;
             demoOverlay.classList.remove("hidden");
@@ -422,7 +439,7 @@
         state.round += 1;
         startOrder({ announce:true });
     });
-    $("#resetButton").addEventListener("click", () => { state.round = 1; startOrder({ announce:true }); });
+    $("#resetButton").addEventListener("click", () => { startGame(); });
     $("#changeModeButton").addEventListener("click", () => { state.orderVersion += 1; window.speechSynthesis?.cancel(); gamePanel.classList.add("hidden"); modePanel.classList.remove("hidden"); });
-    $("#closeDemoButton").addEventListener("click", () => { demoOverlay.classList.add("hidden"); announceOrder(); });
+    $("#closeDemoButton").addEventListener("click", () => { demoOverlay.classList.add("hidden"); stars.intro(announceOrder); });
 })();

@@ -53,6 +53,11 @@ function loadGame(toy, { reducedMotion = false, mode = "moderate" } = {}) {
   flying.getAnimations = () => animation.finished ? [animation] : [];
 
   runInNewContext(script, {
+    RayStars: () => ({
+      reset() {},
+      intro: resume => resume(),
+      record: (_total, _rating, resume) => resume()
+    }),
     document: {
       getElementById: get,
       querySelector: () => ({ value: mode }),

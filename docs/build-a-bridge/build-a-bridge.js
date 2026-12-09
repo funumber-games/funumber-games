@@ -14,7 +14,6 @@
         startButton: document.getElementById("startButton"),
         resetButton: document.getElementById("resetButton"),
         changeModeButton: document.getElementById("changeModeButton"),
-        roundStatus: document.getElementById("roundStatus"),
         modeStatus: document.getElementById("modeStatus"),
         blockStatus: document.getElementById("blockStatus"),
         instructionTitle: document.getElementById("instructionTitle"),
@@ -138,8 +137,11 @@
         state.currentInstruction = spoken;
     }
 
-    function speak(message = state.currentInstruction) {
-        if (!("speechSynthesis" in window) || !message) return;
+    function speak(message = state.currentInstruction, onFinished) {
+        if (!("speechSynthesis" in window) || !message) {
+            onFinished?.();
+            return;
+        }
         window.clearTimeout(state.speechTimer);
         const synth = window.speechSynthesis;
         synth.cancel();
@@ -151,6 +153,15 @@
             utterance.rate = 1;
             utterance.pitch = 1;
             synth.resume();
+            if (onFinished) {
+                const done = () => {
+                    clearTimeout(speechFallbackTimer);
+                    onFinished();
+                };
+                utterance.addEventListener("end", done, { once: true });
+                utterance.addEventListener("error", done, { once: true });
+                speechFallbackTimer = setTimeout(done, 5000);
+            }
             synth.speak(utterance);
         }, 80);
     }
@@ -227,14 +238,24 @@
         renderPlanks();
     }
 
+    const stars = RayStars({
+        progress: document.getElementById("bridgeStars"),
+        goals: () => [2, 4, 6],
+        unit: "crossings",
+        nextGame: "../find-the-kitten/index.html",
+        nextLabel: "Try Find the Kitten",
+        bestKey: () => `funumber:challenge:build-a-bridge:${state.mode}`
+    });
     let crossingTimer;
     let roundSpeechTimer;
+    let speechFallbackTimer;
     function cancelRoundTimers() {
         window.clearTimeout(crossingTimer);
         window.clearTimeout(roundSpeechTimer);
+        window.clearTimeout(speechFallbackTimer);
     }
 
-    function startRound() {
+    function startRound(showIntro = false) {
         cancelRoundTimers();
         state.round += 1;
         state.gap = chooseGap();
@@ -254,12 +275,15 @@
         elements.doneButton.classList.toggle("hidden", state.mode === "simple");
         elements.nextButton.classList.add("hidden");
         elements.workbench.classList.remove("hidden");
-        elements.roundStatus.textContent = String(state.round);
         elements.modeStatus.textContent = MODE_CONFIG[state.mode].label;
         elements.feedback.textContent = "Place the blocks end to end across the measuring line.";
         setInstruction("How many blocks wide is the creek?", "Tap the blocks to measure from one bank to the other.");
         renderAll();
-        roundSpeechTimer = window.setTimeout(() => { if (state.phase === "measure") speak(); }, 250);
+        const announceRound = () => {
+            roundSpeechTimer = window.setTimeout(() => { if (state.phase === "measure") speak(); }, 250);
+        };
+        if (showIntro) stars.intro(announceRound);
+        else announceRound();
     }
 
     function startGame() {
@@ -267,8 +291,9 @@
         state.round = 0;
         elements.modePanel.classList.add("hidden");
         elements.gamePanel.classList.remove("hidden");
+        stars.reset();
         alignPageTop();
-        startRound();
+        startRound(true);
     }
 
     function placeBlock() {
@@ -387,17 +412,32 @@
         globalThis.FuNumberProgress?.complete();
         state.phase = "complete";
         drawWaitingRabbit("right");
-        elements.nextButton.classList.remove("hidden");
+
         elements.feedback.textContent = "The rabbit reached the far bank. Wonderful measuring!";
         setInstruction("The rabbit made it across!", "Choose Next Crossing for another creek gap.");
-        speak("The rabbit made it across. Wonderful measuring!");
+        const round = state.round;
         globalThis.PenguinWin?.toast(elements.scene, "Wonderful measuring!");
+        const next = () => elements.nextButton.classList.remove("hidden");
+        if (stars.willAward()) {
+            let finished = false;
+            speak("The rabbit made it across. Wonderful measuring!", () => {
+                if (finished) return;
+                finished = true;
+                crossingTimer = setTimeout(() => {
+                    if (state.phase === "complete" && state.round === round) stars.advance(next, resetGame);
+                }, 1600);
+            });
+        } else {
+            stars.advance(next);
+            speak("The rabbit made it across. Wonderful measuring!");
+        }
     }
 
     function resetGame() {
         state.round = 0;
+        stars.reset();
         alignPageTop();
-        startRound();
+        startRound(true);
     }
 
     function changeMode() {
@@ -421,7 +461,9 @@
     elements.startButton.addEventListener("click", startGame);
     elements.resetButton.addEventListener("click", resetGame);
     elements.changeModeButton.addEventListener("click", changeMode);
-    elements.voiceButton.addEventListener("click", () => speak());
+    elements.voiceButton.addEventListener("click", () => {
+        if (state.phase !== "complete" || !elements.nextButton.classList.contains("hidden")) speak();
+    });
     elements.undoButton.addEventListener("click", undoBlock);
     elements.doneButton.addEventListener("click", finishMeasurement);
     elements.nextButton.addEventListener("click", () => {
