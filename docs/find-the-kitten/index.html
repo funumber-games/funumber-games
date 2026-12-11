@@ -670,17 +670,12 @@
         finishTimer = window.setTimeout(() => {
             if (state !== game) return;
             document.getElementById("endScene").textContent = rules.SCENES[game.theme].name;
-            endDialog.hidden = false;
-            endDialog.inert = true;
             speak("You found the kitten! Wonderful listening!", () => {
                 finishTimer = setTimeout(() => {
                     if (state !== game) return;
-                    endDialog.hidden = true;
-                    endDialog.inert = false;
-                    stars.advance(() => { endDialog.hidden = false; }, startGame);
+                    stars.finish(undefined, startGame);
                 }, 500);
             });
-            globalThis.PenguinWin?.celebrate(endDialog.querySelector(".dialog"));
         }, 1700);
     }
 

@@ -209,6 +209,8 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
     <script defer src="../how-to-play-clip.js"></script>
+    <link rel="stylesheet" href="../mode-start.css">
+    <script defer src="../mode-start.js"></script>
 </head>
 <body>
   <header class="global-header"><a class="brand" href="../index.html">FuNumber <strong>Games</strong><sup>®</sup></a><nav class="nav"><a href="../index.html">Home</a><button id="howButton" type="button">How to Play</button></nav></header>
@@ -432,19 +434,13 @@
       updateStatus();
       if(state.round>=MODES[state.mode].rounds){
         globalThis.FuNumberProgress?.complete();
-        byId("endOverlay").classList.remove("hidden");
-        byId("replayButton").focus();
         narration.stop();
         const run = state.runId;
         const message = byId("placeValueWinTitle").textContent;
         const announced = new Promise(resolve => PenguinWin.speak(byId("placeValueWin"), message, resolve));
         Promise.all([announced, new Promise(resolve => setTimeout(resolve, 1500))]).then(() => {
           if (run !== state.runId) return;
-          byId("endOverlay").classList.add("hidden");
-          stars.finish(() => {
-            byId("endOverlay").classList.remove("hidden");
-            byId("replayButton").focus();
-          }, () => beginGame(state.mode));
+          stars.finish(undefined, () => beginGame(state.mode));
         });
       }else stars.advance(spinNumber);
     }

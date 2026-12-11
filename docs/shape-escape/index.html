@@ -523,7 +523,6 @@
         document.getElementById("endEmoji").textContent=won?"🏠✨🎉":"💛🏠";
         document.getElementById("endTitle").textContent=won?"You Win! All Shapes Are Free!":"Nevermind, Try Again!";
         document.getElementById("endMessage").textContent=won?"Every shape found a window and made it outside. Great matching!":"Three tricky windows in a row. Take a breath and give it another try!";
-        endDialog.hidden=false;document.getElementById("playAgainButton").focus();
         if (won) {
             showConfetti();
             const version = gameVersion;
@@ -531,11 +530,14 @@
             const minimum = new Promise(resolve => setTimeout(resolve, 1500));
             Promise.all([minimum, Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))])]).then(() => {
                 if (version !== gameVersion) return;
-                endDialog.hidden = true;
-                stars.finish(() => { endDialog.hidden = false; }, startGame);
+                stars.finish(undefined, startGame);
             });
-        } else speakInstruction("Try again. Three wrong windows in a row ended the game.");
-        globalThis.PenguinWin?.celebrate(endCard, won);
+        } else {
+            endDialog.hidden = false;
+            document.getElementById("playAgainButton").focus();
+            speakInstruction("Try again. Three wrong windows in a row ended the game.");
+            globalThis.PenguinWin?.celebrate(endCard, false);
+        }
     }
 
     function startGame(){

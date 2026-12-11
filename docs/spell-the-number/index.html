@@ -187,6 +187,8 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
     <script defer src="../how-to-play-clip.js"></script>
+    <link rel="stylesheet" href="../mode-start.css">
+    <script defer src="../mode-start.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -542,8 +544,10 @@
     }
     function showResult(win){
         clearEasyHint();
-        state.locked=true; elements.resultTitle.textContent=win?"Congratulations!":"Try Again"; elements.resultMessage.textContent=win?(state.mode==="difficult"?"You spelled every number!":"You matched every number word!"):"The circus animals are ready for another game."; elements.playAgainButton.textContent=win?"Play Again":"Try Again"; elements.resultOverlay.classList.remove("hidden");
-        globalThis.PenguinWin?.celebrate(elements.resultOverlay.querySelector(".dialog"), win);
+        state.locked=true; elements.resultTitle.textContent=win?"Congratulations!":"Try Again"; elements.resultMessage.textContent=win?(state.mode==="difficult"?"You spelled every number!":"You matched every number word!"):"The circus animals are ready for another game."; elements.playAgainButton.textContent=win?"Play Again":"Try Again"; if (!win) {
+            elements.resultOverlay.classList.remove("hidden");
+            globalThis.PenguinWin?.celebrate(elements.resultOverlay.querySelector(".dialog"), false);
+        }
         if (win) globalThis.FuNumberProgress?.complete();
         if(win){
             playSuccessSound();
@@ -553,8 +557,7 @@
             const minimum = new Promise(resolve => setTimeout(resolve, 1500));
             Promise.all([minimum, Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))])]).then(() => {
                 if (expected !== lifecycle) return;
-                elements.resultOverlay.classList.add("hidden");
-                stars.finish(() => elements.resultOverlay.classList.remove("hidden"), startGame);
+                stars.finish(undefined, startGame);
             });
         } else { playMistakeSound(); speak("Try again. The circus animals are ready for another game."); }
     }

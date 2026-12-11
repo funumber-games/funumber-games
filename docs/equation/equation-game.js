@@ -492,10 +492,10 @@ function endGame(message, outcome) {
     gameOverTitle.textContent = message;
     gameOverCard.classList.toggle("win-banner", outcome === "win");
     gameOverCard.classList.toggle("loss-banner", outcome === "loss");
-    gameOverPopup.classList.remove("hidden");
-    globalThis.PenguinWin?.celebrate(gameOverCard, outcome === "win");
     operatorSpinButton.disabled = true;
     if (outcome !== "win") {
+        gameOverPopup.classList.remove("hidden");
+        globalThis.PenguinWin?.celebrate(gameOverCard, false);
         speakInstruction("Try again. Start a new game when you are ready.");
         return;
     }
@@ -503,7 +503,6 @@ function endGame(message, outcome) {
     const speech = new Promise(resolve => speakInstruction("Congratulations! You completed Maths Spin.", true, resolve));
     Promise.all([speech, new Promise(resolve => setTimeout(resolve, celebrationTimings.finalDelayMs))]).then(() => {
         if (version !== gameVersion) return;
-        gameOverPopup.classList.add("hidden");
-        stars.finish(() => gameOverPopup.classList.remove("hidden"), () => startGame(currentMode));
+        stars.finish(undefined, () => startGame(currentMode));
     });
 }

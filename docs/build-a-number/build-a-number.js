@@ -40,6 +40,8 @@
     continueChallenge.textContent = stars ? 'Keep Playing' : 'Let’s Build';
     resumeChallenge = onClose;
     challenge.showModal();
+    const effectsEnd = Date.now() + (stars >= 2 ? RayStarEffects.duration : 0);
+    RayStarEffects.play(challenge, stars);
     if (!stars) {
       speak(copy);
       return;
@@ -50,7 +52,7 @@
     const finishAward = () => {
       if (brief && challenge.open) {
         clearTimeout(challengeTimer);
-        challengeTimer = setTimeout(() => challenge.close(), 500);
+        challengeTimer = setTimeout(() => challenge.close(), Math.max(500, effectsEnd - Date.now()));
       }
     };
     const fallback = () => {

@@ -49,13 +49,14 @@ function gameWithBoard(numbers) {
   get("grid").rows = rows;
   get("grid").querySelectorAll = () => rows.flatMap(row => row.cells);
   const speechSynthesis = { cancel() {}, speak(line) { spoken.push(line); } };
+  const finishStars = vi.fn();
   const context = createContext({
         RayStars: () => ({
             reset() {},
             intro: resume => resume(),
             willAward: () => false,
             advance: resume => resume?.(),
-            finish: resume => resume()
+            finish: finishStars
         }),
     GameRules, setTimeout, clearTimeout,
     document: {
@@ -71,7 +72,7 @@ function gameWithBoard(numbers) {
   run(script);
   run('currentMode = "simple"; currentOperations = GameRules.getMathSpinOperations(currentMode); answer = 1; pairComplete = true;');
   return {
-    get, effects, spoken, run,
+    get, effects, spoken, run, finishStars,
     match: column => get("grid").click({ target: { closest: () => rows[1].cells[column] } })
   };
 }
@@ -125,8 +126,13 @@ it("uses the cleared block colour and waits for its announcement before winning"
   expect(game.get("gameOver").classList.contains("hidden")).toBe(true);
   game.spoken[0].onend();
   await vi.advanceTimersByTimeAsync(0);
-  expect(game.get("gameOver").classList.contains("hidden")).toBe(false);
+  expect(game.get("gameOver").classList.contains("hidden")).toBe(true);
   expect(game.spoken.at(-1).text).toBe("Congratulations! You completed Maths Spin.");
+  expect(game.finishStars).not.toHaveBeenCalled();
+  game.spoken.at(-1).onend();
+  await vi.advanceTimersByTimeAsync(GameRules.getCelebrationTimings().finalDelayMs);
+  expect(game.finishStars).toHaveBeenCalledWith(undefined, expect.any(Function));
+  expect(game.get("gameOver").classList.contains("hidden")).toBe(true);
 });
 
 it("announces late-game choices once and gives the two-spin warning", () => {

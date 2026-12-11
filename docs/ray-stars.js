@@ -1,5 +1,55 @@
 const rayStarsScriptUrl = document.currentScript.src;
 
+globalThis.RayStarEffects = (() => {
+    const duration = 4000;
+    const layers = ["foot-left", "foot-right", "arm-left", "arm-right", "body", "head"];
+    const colors = ["#ffd166", "#f56a7b", "#43dbc5", "#a584ed"];
+    return {
+        duration,
+        play(dialog, stars) {
+            if (stars < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const effects = document.createElement("div");
+            effects.className = "ray-star-confetti";
+            effects.setAttribute("aria-hidden", "true");
+            const bursts = stars === 3 ? 7 : 3;
+            for (let burst = 0; burst < bursts; burst++) {
+                for (let index = 0; index < 12; index++) {
+                    const piece = document.createElement("i");
+                    piece.style.setProperty("--origin", burst % 2 === 0 ? "25%" : "75%");
+                    piece.style.setProperty("--x", `${(Math.random() - .5) * 255}px`);
+                    piece.style.setProperty("--color", colors[index % colors.length]);
+                    piece.style.setProperty("--delay", `${burst * 3000 / (bursts - 1)}ms`);
+                    effects.append(piece);
+                }
+            }
+            dialog.append(effects);
+            const ray = dialog.querySelector("img");
+            let figure;
+            if (stars === 3 && ray) {
+                figure = document.createElement("span");
+                figure.className = "ray-figure dancing";
+                figure.setAttribute("role", "img");
+                figure.setAttribute("aria-label", ray.alt);
+                for (const layer of layers) {
+                    const image = ray.cloneNode();
+                    image.className = `ray-dance-${layer}`;
+                    image.alt = "";
+                    figure.append(image);
+                }
+                ray.replaceWith(figure);
+            }
+            const finish = () => {
+                clearTimeout(timer);
+                dialog.removeEventListener("close", finish);
+                effects.remove();
+                if (figure) figure.replaceWith(ray);
+            };
+            const timer = setTimeout(finish, duration);
+            dialog.addEventListener("close", finish, { once: true });
+        }
+    };
+})();
+
 globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame, nextLabel, bestKey, action = "Complete", nextTarget }) {
     const dialog = document.createElement("dialog");
     dialog.className = "ray-star-dialog";
@@ -15,7 +65,7 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
                 <a class="ray-star-next" hidden></a>
                 <button type="button"></button>
                 <button type="button" hidden>Play Again</button>
-                <a hidden>Back to Map</a>
+                <a hidden>Return to Map</a>
             </div>
         </section>`;
     document.body.append(dialog);
@@ -51,7 +101,7 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
     function closeSoon(ceremony) {
         if (current !== ceremony || !dialog.open || ceremony.stars === 3) return;
         clearTimeout(timer);
-        timer = setTimeout(() => dialog.close(), 500);
+        timer = setTimeout(() => dialog.close(), Math.max(500, ceremony.effectsEnd - Date.now()));
     }
 
     function show(earned, resume, replay) {
@@ -62,7 +112,7 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
                 if (earned > best) localStorage.setItem(key, String(earned));
             } catch { /* The current challenge works without storage. */ }
         }
-        const ceremony = { stars: earned, resume, replay };
+        const ceremony = { stars: earned, resume, replay, effectsEnd: Date.now() + (earned >= 2 ? RayStarEffects.duration : 0) };
         current = ceremony;
         title.textContent = phrases[earned];
         icons.textContent = "★".repeat(earned) + "☆".repeat(3 - earned);
@@ -72,8 +122,11 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
                 ? `${action} ${goals()[0]} ${goals()[0] === 1 ? unit.slice(0, -1) : unit} to earn your first star!`
                 : `${action} ${goals()[earned] - goals()[earned - 1]} more ${goals()[earned] - goals()[earned - 1] === 1 ? unit.slice(0, -1) : unit} to earn your next star!`);
         continueButton.textContent = earned ? "Keep Playing" : "Let’s Play";
-        nextLink.hidden = replayButton.hidden = mapLink.hidden = earned !== 3;
+        continueButton.hidden = earned === 3 && !resume;
+        replayButton.hidden = mapLink.hidden = earned !== 3;
+        nextLink.hidden = earned !== 3 || nextLink.href === mapLink.href;
         dialog.showModal();
+        RayStarEffects.play(dialog, earned);
         if (earned === 0) {
             globalThis.PenguinWin?.speak(dialog, message.textContent);
             return;
@@ -95,6 +148,9 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
     replayButton.addEventListener("click", () => {
         if (current) current.resume = current.replay;
         dialog.close();
+    });
+    dialog.addEventListener("cancel", event => {
+        if (current?.stars === 3 && !current.resume) event.preventDefault();
     });
     dialog.addEventListener("close", () => {
         clearTimeout(timer);

@@ -1,0 +1,4 @@
+body:has(#modePanel:not(.hidden):not([hidden])) .mode-start-fallback { display: none; }
+.mode-start-card { font: inherit; }
+.mode-start-card:disabled { cursor: wait; opacity: .65; }
+.mode-start-card:focus-visible { outline: 3px solid #ffe264; outline-offset: 3px; }

@@ -299,7 +299,7 @@
         --roller-width: clamp(176px, 23vw, 210px);
         --actions-width: clamp(112px, 15vw, 138px);
         --board-edge: clamp(160px, min(
-            calc(100dvh - 152px),
+            calc(100dvh - 174px),
             calc(100vw - var(--roller-width) - var(--actions-width) - 52px)
         ), 370px);
         grid-template-columns: var(--roller-width) calc(var(--board-edge) + 30px) var(--actions-width);

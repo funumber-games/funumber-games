@@ -49,3 +49,63 @@
     }
     #kittenStars { flex: none; gap: 4px; padding-inline: 5px; }
 }
+
+.ray-figure{position:relative;width:clamp(39px, 11vw, 62px);flex:none;aspect-ratio:294 / 320;transform-origin:50% 94%}
+.ray-figure.dancing{animation:step-bounce 1s ease-in-out 4}
+@keyframes step-bounce{
+  0%,50%,100%{transform:translateY(0)}
+  25%,75%{transform:translateY(-3px)}
+}
+.ray-figure.ray-figure img{display:block;position:absolute;inset:0;width:100%;height:100%}
+.ray-dance-body{clip-path:polygon(34% 42%,53% 43%,66% 41%,69% 46%,69% 61%,83% 75%,65% 85%,57% 88%,45% 87%,35% 87%,12% 85%,25% 67%,39% 55%,28% 45%,14% 41%)}
+.ray-dance-head{clip-path:polygon(17% 0,83% 0,84% 31%,74% 40%,66% 44%,57% 45%,45% 47%,30% 46%,21% 38%);transform-origin:55% 45%}
+.dancing .ray-dance-head{animation:head-bobble 1s ease-out 4}
+@keyframes head-bobble{
+  0%,100%{transform:none}
+  24%{transform:translateY(-3px) rotate(-12deg)}
+  46%{transform:translateY(-4px) rotate(10deg)}
+  64%{transform:translateY(-1px) rotate(-6deg)}
+  80%{transform:rotate(3deg)}
+  92%{transform:rotate(-1deg)}
+}
+.ray-dance-arm-left{clip-path:polygon(46% 43%,52% 51%,39% 58%,27% 65%,9% 69%,10% 60%,25% 49%);transform-origin:43% 48%}
+.ray-dance-arm-right{clip-path:polygon(65% 44%,76% 48%,86% 53%,90% 61%,82% 64%,69% 62%,63% 55%);transform-origin:68% 50%}
+.ray-dance-foot-left{clip-path:polygon(28% 82%,41% 83%,40% 90%,47% 97%,42% 100%,17% 100%,18% 92%);transform-origin:33% 86%}
+.ray-dance-foot-right{clip-path:polygon(58% 81%,68% 78%,82% 75%,85% 85%,71% 98%,61% 98%,56% 89%);transform-origin:62% 85%}
+.dancing .ray-dance-arm-left{--raised:73deg;--pulse:88deg;animation:flippers-up 4s ease-in-out both}
+.dancing .ray-dance-arm-right{--raised:-64deg;--pulse:-79deg;animation:flippers-up 4s ease-in-out both}
+.dancing .ray-dance-foot-left{animation:step 1s ease-in-out 4}
+.dancing .ray-dance-foot-right{animation:step 1s ease-in-out 4 reverse}
+@keyframes flippers-up{
+  0%,100%{transform:rotate(0)}
+  10%,25%,50%,75%,90%{transform:rotate(var(--raised))}
+  18%,37%,62%,82%{transform:rotate(var(--pulse))}
+}
+@keyframes step{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-7px) rotate(-16deg)}70%{transform:translateY(1px) rotate(9deg)}}
+
+.ray-star-confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit; }
+.ray-star-confetti i {
+    --origin: 50%;
+    --x: 0px;
+    --delay: 0ms;
+    --color: #ffd166;
+    position:absolute;
+    left:var(--origin);
+    top:32%;
+    width:7px;
+    height:10px;
+    border-radius:2px;
+    opacity:0;
+    background:var(--color);
+    animation:ray-confetti-flight 1s ease-out var(--delay) both;
+}
+@keyframes ray-confetti-flight {
+    0%{opacity:0;transform:translate(0,0)}
+    12%{opacity:1}
+    63%{opacity:1;transform:translate(var(--x),-70px) rotate(220deg)}
+    100%{opacity:0;transform:translate(var(--x),150px) rotate(430deg)}
+}
+@media (prefers-reduced-motion: reduce) {
+    .ray-star-confetti { display:none; }
+    .ray-figure.dancing, .ray-figure.dancing img { animation:none; }
+}

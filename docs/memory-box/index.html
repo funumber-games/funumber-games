@@ -63,7 +63,6 @@
         .play-panel.is-memorizing .memory-side { grid-column:1; width:min(100%,820px); justify-self:center; }
         .section-title { margin:0 0 8px; font-size:clamp(18px,2vw,24px); }
         .play-panel.is-memorizing .section-title { display:flex; min-height:52px; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; width:fit-content; max-width:100%; margin:0 auto 14px; padding:8px 20px; border:2px solid rgba(255,255,255,.9); border-radius:18px; background:rgba(3,30,46,.9); color:#fff; font-size:clamp(20px,2.6vw,32px); line-height:1.15; text-shadow:0 2px 5px rgba(0,0,0,.35); box-shadow:0 5px 0 rgba(0,0,0,.22),0 0 0 4px rgba(255,209,102,.22); }
-        .memory-seconds { display:inline-grid; min-width:1.7em; aspect-ratio:1; place-items:center; border:3px solid white; border-radius:50%; background:linear-gradient(145deg,#ff745a,#f34e67); color:#fff4a8; font-size:1.15em; animation:countdown-pulse .9s ease-in-out infinite alternate; }
         .box-frame { position:relative; display:grid; min-height:0; place-items:center; overflow:hidden; padding:clamp(10px,1vw,16px); border:10px solid #6c3c20; border-radius:24px; background:linear-gradient(145deg,#d19a5c,#a65d2e 62%,#7c4426); box-shadow:inset 0 0 0 3px #f3d08c,0 8px 0 #432616,0 13px 22px rgba(0,0,0,.3); }
         .play-panel.is-memorizing .box-frame { border-color:#ffd166; box-shadow:inset 0 0 0 3px #fff2bd,0 8px 0 #432616,0 0 0 4px rgba(255,209,102,.3),0 0 22px rgba(255,209,102,.55); }
         .box-frame::before { position:absolute; inset:9px; border:1px solid rgba(255,238,194,.55); border-radius:12px; content:""; pointer-events:none; }
@@ -98,7 +97,6 @@
         @keyframes success-pop { 0%{transform:scale(.8)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
         @keyframes gentle-shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
         @keyframes reminder-pulse { 50%{outline-color:#fff} }
-        @keyframes countdown-pulse { to { transform:scale(1.06); box-shadow:0 5px 0 #a83b58,0 0 0 6px rgba(255,209,102,.38); } }
         @keyframes preview-glow { to { box-shadow:0 5px 0 rgba(69,42,25,.65),0 0 0 4px rgba(255,225,120,.6),0 8px 18px rgba(255,209,102,.55),inset 0 2px 5px #fff; } }
         .wheel-wrap { position:relative; display:grid; width:min(100%,min(43vh,420px)); aspect-ratio:1; place-items:center; margin:0 auto 5px; }
         .wheel-pointer { position:absolute; z-index:4; top:-1px; left:50%; width:0; height:0; transform:translateX(-50%); border-right:17px solid transparent; border-bottom:0; border-left:17px solid transparent; border-top:30px solid #ff7159; filter:drop-shadow(0 3px 2px rgba(0,0,0,.38)); }
@@ -184,7 +182,7 @@
             }
             .play-panel.is-memorizing .piece-grid,
             .play-panel.is-memorizing .piece-grid[data-columns="2"] {
-                width:min(70vw,calc(100dvh - 140px),300px);
+                width:min(70vw,calc(100dvh - 163px),300px);
             }
             .mode-panel { margin-block:8px; padding:12px; }
             .mode-options { flex-wrap:nowrap; gap:8px; }
@@ -231,6 +229,9 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
     <script defer src="../how-to-play-clip.js"></script>
+    <link rel="stylesheet" href="../countdown-bar.css">
+    <link rel="stylesheet" href="../mode-start.css">
+    <script defer src="../mode-start.js"></script>
 </head>
 <body>
 <header class="global-header">
@@ -264,6 +265,7 @@
         <div class="memory-layout">
             <section class="memory-side" aria-labelledby="boxTitle">
                 <h2 class="section-title" id="boxTitle">Your Memory Box</h2>
+                <div class="countdown-bar" id="countdownBar" role="timer" aria-label="Time remaining" hidden><span>Time</span><span class="countdown-track" aria-hidden="true"></span><strong><span id="timeCounter"></span>s</strong></div>
                 <div class="box-frame"><div class="piece-grid" id="pieceGrid" role="group" aria-label="Memory box pieces"></div></div>
             </section>
             <section class="wheel-side" aria-labelledby="wheelTitle">
@@ -378,7 +380,8 @@ window.MemoryBoxRules = (() => {
     const wheelLabels = document.getElementById("wheelLabels");
     const spinButton = document.getElementById("spinButton");
     const phaseCounter = document.getElementById("phaseCounter");
-    let timeCounter = null;
+    const timeCounter = document.getElementById("timeCounter");
+    const countdownBar = document.getElementById("countdownBar");
     const pairsLeft = document.getElementById("pairsLeft");
     const missCount = document.getElementById("missCount");
     const targetCallout = document.getElementById("targetCallout");
@@ -403,6 +406,8 @@ window.MemoryBoxRules = (() => {
     function setStatus(message) { gameStatus.textContent = message; }
 
     function clearTimers() {
+        countdownBar.hidden = true;
+        countdownBar.removeAttribute("data-running");
         window.clearInterval(memorizationTimer);
         window.clearTimeout(spinTimer);
         window.clearTimeout(hintTimer);
@@ -485,8 +490,7 @@ window.MemoryBoxRules = (() => {
         memorySide.style.transition = "";
         memorySide.style.transform = "";
         memorySide.style.transformOrigin = "";
-        boxTitle.innerHTML = 'Memorise these pairs in <strong class="memory-seconds" id="timeCounter">10</strong> seconds';
-        timeCounter = document.getElementById("timeCounter");
+        boxTitle.textContent = "Memorise these pairs";
         timeCounter.textContent = "10";
         targetCallout.textContent = "Look carefully at every pair!";
         spinButton.disabled = true;
@@ -506,9 +510,16 @@ window.MemoryBoxRules = (() => {
 
     function startMemorizationClock() {
         let remaining = 10;
+        countdownBar.style.setProperty("--duration", `${remaining}s`);
+        countdownBar.style.setProperty("--time-left", 1);
+        countdownBar.removeAttribute("data-low");
+        countdownBar.hidden = false;
+        countdownBar.setAttribute("data-running", "");
         memorizationTimer = window.setInterval(() => {
             remaining -= 1;
             timeCounter.textContent = String(Math.max(remaining, 0));
+            countdownBar.style.setProperty("--time-left", remaining / 10);
+            countdownBar.toggleAttribute("data-low", remaining <= 3);
             if (remaining <= 0) {
                 window.clearInterval(memorizationTimer);
                 memorizationTimer = null;
@@ -518,6 +529,8 @@ window.MemoryBoxRules = (() => {
     }
 
     function dropPieces() {
+        countdownBar.hidden = true;
+        countdownBar.removeAttribute("data-running");
         phase = "dropping";
         boxTitle.textContent = "Time’s up! Watch the pairs disappear!";
         phaseCounter.textContent = "Time’s up!";
@@ -671,16 +684,16 @@ window.MemoryBoxRules = (() => {
         endMessage.classList.toggle("sr-only", !won);
         endTitle.textContent = won ? "Congratulations! You win!" : "Nevermind, try again!";
         endMessage.textContent = won ? "You matched every pair!" : "Take a breath and try another round.";
-        endDialog.hidden = false;
-        document.getElementById("playAgainButton").focus();
         if (won) {
             const version = gameVersion;
             const speech = new Promise(resolve => PenguinWin.speak(endCard, `${endTitle.textContent} ${endMessage.textContent}`, resolve));
             Promise.all([speech, new Promise(resolve => setTimeout(resolve, 1500))]).then(() => {
                 if (version !== gameVersion) return;
-                endDialog.hidden = true;
-                stars.finish(() => { endDialog.hidden = false; }, beginMemorization);
+                stars.finish(undefined, beginMemorization);
             });
+        } else {
+            endDialog.hidden = false;
+            document.getElementById("playAgainButton").focus();
         }
     }
 

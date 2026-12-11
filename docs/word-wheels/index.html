@@ -22,6 +22,9 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
     <script defer src="../how-to-play-clip.js"></script>
+    <link rel="stylesheet" href="../countdown-bar.css">
+    <link rel="stylesheet" href="../mode-start.css">
+    <script defer src="../mode-start.js"></script>
 </head>
 <body class="site-page word-wheels-page">
 <header class="global-header">
@@ -67,7 +70,6 @@
     <section class="word-game-panel hidden" id="gamePanel" aria-label="Word Wheels round">
         <div class="game-topline" aria-live="polite">
             <span class="ray-star-progress" id="challengeProgress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="round-counter">Round <strong id="roundNumber">1</strong> of 10</span>
-            <span class="timer-counter" id="timerCounter">Time <strong id="timeLeft">60</strong>s</span>
             <span class="game-total-counter">Game total <strong id="gameTotal">0</strong></span>
         </div>
 
@@ -95,6 +97,7 @@
                     </div>
                     <p class="round-progress" aria-live="polite">Found <strong id="wordsFound">0/4</strong></p>
                 </div>
+                <div class="countdown-bar" id="countdownBar" role="timer" aria-label="Time remaining" hidden><span>Time</span><span class="countdown-track" aria-hidden="true"></span><strong><span id="timeLeft"></span>s</strong></div>
                 <div class="foosball-pitch">
                     <div class="letter-board" id="letterBoard" role="grid" aria-label="Letter search board"></div>
                 </div>

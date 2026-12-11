@@ -362,18 +362,15 @@ function endGame(message, outcome) {
     gameOverTitle.textContent = message;
     gameOverCard.classList.toggle("win-banner", outcome === "win");
     gameOverCard.classList.toggle("loss-banner", outcome === "loss");
-    gameOverPopup.classList.remove("hidden");
-    globalThis.PenguinWin?.celebrate(gameOverCard, outcome === "win");
+    if (outcome !== "win") {
+        gameOverPopup.classList.remove("hidden");
+        globalThis.PenguinWin?.celebrate(gameOverCard, false);
+    }
     spinButton.disabled = true;
     const won = outcome === "win";
     restartButton.disabled = won;
     const narration = speakInstruction(won ? "Congratulations! You completed Number Match." : "Try again. Start a new game when you are ready.");
     if (won) afterCelebration(narration, celebrationTimings.finalDelayMs, () => {
-        gameOverPopup.classList.add("hidden");
-        stars.finish(() => {
-            restartButton.disabled = false;
-            gameOverPopup.classList.remove("hidden");
-            restartButton.focus();
-        }, () => startGame(currentMode));
+        stars.finish(undefined, () => startGame(currentMode));
     });
 }

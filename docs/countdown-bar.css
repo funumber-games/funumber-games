@@ -1,0 +1,38 @@
+.countdown-bar {
+    --time-left: 1;
+    --duration: 60s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 4px auto 6px;
+    padding: 4px 8px;
+    border: 1px solid #e6b769;
+    border-radius: 999px;
+    background: #162340;
+    color: #fff1ca;
+    font: 800 13px/1.1 system-ui, sans-serif;
+}
+.countdown-bar[hidden] { display: none; }
+.countdown-bar strong { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+.countdown-track { flex: 1; height: 8px; border-radius: 999px; background: #ffffff32; overflow: hidden; }
+.countdown-track::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #ffe289;
+    transform: scaleX(var(--time-left, 1));
+    transform-origin: left;
+}
+.countdown-bar[data-low] .countdown-track::before { background: #ffb445; }
+.countdown-bar[data-running] .countdown-track::before { animation: countdown-drain var(--duration) linear forwards; }
+@keyframes countdown-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+    .countdown-bar[data-running] .countdown-track::before { animation: none; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+    .countdown-bar { margin-block: 2px 3px; padding-block: 2px; font-size: 11px; }
+    .countdown-track { height: 4px; }
+}

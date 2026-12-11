@@ -15,6 +15,7 @@
     const targetWord = document.getElementById("targetWord");
     const targetCaption = document.getElementById("targetCaption");
     const roundNumber = document.getElementById("roundNumber");
+    const countdownBar = document.getElementById("countdownBar");
     const timeLeft = document.getElementById("timeLeft");
     const gameTotalText = document.getElementById("gameTotal");
     const wordsFoundText = document.getElementById("wordsFound");
@@ -177,6 +178,8 @@
     }
 
     function stopTimer() {
+        countdownBar.hidden = true;
+        countdownBar.removeAttribute("data-running");
         if (timerInterval !== null) window.clearInterval(timerInterval);
         timerInterval = null;
     }
@@ -234,6 +237,8 @@
         const elapsed = currentElapsedSeconds();
         const remaining = Math.max(0, DIFFICULTIES[difficulty].seconds - elapsed);
         timeLeft.textContent = String(remaining);
+        countdownBar.style.setProperty("--time-left", remaining / DIFFICULTIES[difficulty].seconds);
+        countdownBar.toggleAttribute("data-low", remaining <= 5);
         updateCountdownValues(elapsed);
         if (remaining <= 0) handleTimeout();
     }
@@ -251,18 +256,19 @@
         endCard.classList.toggle("win", outcome === "win");
         endCard.classList.toggle("loss", outcome === "loss");
         endTitle.textContent = outcome === "win" ? "Congratulations!" : "Try again!";
-        endOverlay.classList.remove("hidden");
-        globalThis.PenguinWin?.celebrate(endCard, outcome === "win");
         if (outcome === "win") {
             const version = gameVersion;
             const speech = new Promise(resolve => speakInstruction("Congratulations! You completed Word Wheels.", resolve));
             Promise.all([Promise.race([speech, new Promise(resolve => setTimeout(resolve, 5500))]), new Promise(resolve => setTimeout(resolve, 1500))]).then(() => {
                 if (version !== gameVersion) return;
-                endOverlay.classList.add("hidden");
-                stars.finish(() => endOverlay.classList.remove("hidden"), startGame);
+                stars.finish(undefined, startGame);
             });
-        } else speakInstruction("Try again. Start a new game when you are ready.");
-        endButton.focus();
+        } else {
+            endOverlay.classList.remove("hidden");
+            globalThis.PenguinWin?.celebrate(endCard, false);
+            speakInstruction("Try again. Start a new game when you are ready.");
+            endButton.focus();
+        }
     }
 
     function clearTimers() {
@@ -279,6 +285,11 @@
         phase = "active";
         startTime = Date.now();
         timeLeft.textContent = String(DIFFICULTIES[difficulty].seconds);
+        countdownBar.style.setProperty("--duration", `${DIFFICULTIES[difficulty].seconds}s`);
+        countdownBar.style.setProperty("--time-left", 1);
+        countdownBar.removeAttribute("data-low");
+        countdownBar.hidden = false;
+        countdownBar.setAttribute("data-running", "");
         updateCountdownValues(0);
         setStatus(`Find ${currentWord.split("").join(" ")} four times. The clock is ticking!`);
         timerInterval = window.setInterval(tickTimer, 1000);
