@@ -362,7 +362,32 @@
         ctx.restore();
       }
     }
-    function render(now=performance.now()){if(!assets.creek)return;const pose=frogPose(now);ctx.clearRect(0,0,W,H);drawBackground(state.cameraX);drawStones(state.cameraX,now);drawFrog(pose,now);if(state.jump&&pose.done)completeJump();if(state.jump||state.sink)requestAnimationFrame(render)}
+    let renderFrame = null;
+    function scheduleRender() {
+      if (renderFrame !== null) return;
+      renderFrame = requestAnimationFrame(now => {
+        renderFrame = null;
+        render(now);
+      });
+    }
+
+    function cancelMotion() {
+      if (renderFrame !== null) cancelAnimationFrame(renderFrame);
+      renderFrame = null;
+      state.jump = null;
+      state.sink = null;
+    }
+
+    function render(now) {
+      if (!assets.creek) return;
+      const pose = frogPose(now);
+      ctx.clearRect(0, 0, W, H);
+      drawBackground(state.cameraX);
+      drawStones(state.cameraX, now);
+      drawFrog(pose, now);
+      if (state.jump && pose.done) completeJump();
+      if (state.jump || state.sink) scheduleRender();
+    }
     function updateWheelDisplay() {
       const hasSkip = state.activeSkip > 0 && state.phase !== "showing-result";
       byId("riverWheel").classList.toggle("hidden", hasSkip);
@@ -377,7 +402,7 @@
       W = canvas.width = nextWidth;
       if (state.jump?.correct) state.jump.cameraEnd = cameraForLanding(state.jump.to, state.jump.cameraStart);
       else if (state.activeSkip && !state.jump) state.cameraX = cameraForLanding(state.currentValue);
-      render();
+      scheduleRender();
     }
     function updateStatus(){updateWheelDisplay();byId("jumpLabel").textContent=`${state.jumps} / ${MODES[state.mode].jumps}`;byId("skipLabel").textContent=state.activeSkip||"–";byId("stoneLabel").textContent=`${state.currentValue} / ${MAX_STONE}`;byId("errorLabel").textContent=`${state.errors} / ${MAX_ERRORS}`;byId("modeLabel").textContent=MODES[state.mode].name}
     function renderWheelOptions(){const wheel=byId("wheel"),options=MODES[state.mode].skips,count=options.length,step=360/count;wheel.innerHTML="";wheel.style.background=`conic-gradient(from 0deg,${options.map((_,index)=>`${WHEEL_COLORS[index%WHEEL_COLORS.length]} ${index*100/count}% ${(index+1)*100/count}%`).join(",")})`;options.forEach((skip,index)=>{const angle=(-90+(index+.5)*step)*Math.PI/180,label=document.createElement("span");label.className="wheel-label";label.dataset.skip=skip;label.textContent=skip;label.style.setProperty("--label-x",`${50+36*Math.cos(angle)}%`);label.style.setProperty("--label-y",`${50+36*Math.sin(angle)}%`);wheel.appendChild(label)})}
@@ -387,7 +412,7 @@
         bestKey: () => `funumber:challenge:skipping-frog:${state.mode}`,
         nextGame: "../word-wheels/index.html", nextLabel: "Try Word Wheels"
     });
-    function resetBoard(){state.runId++;state.activeSkip=0;state.currentValue=0;state.jumps=0;state.errors=0;state.phase="choose";state.cameraX=0;state.jump=null;state.sink=null;state.hoverValue=null;state.wheelRotation=0;renderWheelOptions();byId("wheel").style.setProperty("--wheel-angle","0deg");byId("wheel").style.setProperty("--counter-angle","0deg");byId("spinButton").disabled=false;byId("spinButton").textContent="SPIN";byId("promptTitle").textContent="Spin the wheel!";byId("promptText").textContent="The frog is waiting on Stone 0. Choose a skip number to begin.";byId("feedback").className="feedback";byId("feedback").textContent="Spin the wheel to choose the frog’s skip-counting path.";updateStatus();render();stars.reset();stars.intro(()=>speak("Spin the wheel first to choose how far the frog will jump."))}
+    function resetBoard(){cancelMotion();state.runId++;state.activeSkip=0;state.currentValue=0;state.jumps=0;state.errors=0;state.phase="choose";state.cameraX=0;state.hoverValue=null;state.wheelRotation=0;renderWheelOptions();byId("wheel").style.setProperty("--wheel-angle","0deg");byId("wheel").style.setProperty("--counter-angle","0deg");byId("spinButton").disabled=false;byId("spinButton").textContent="SPIN";byId("promptTitle").textContent="Spin the wheel!";byId("promptText").textContent="The frog is waiting on Stone 0. Choose a skip number to begin.";byId("feedback").className="feedback";byId("feedback").textContent="Spin the wheel to choose the frog’s skip-counting path.";updateStatus();scheduleRender();stars.reset();stars.intro(()=>speak("Spin the wheel first to choose how far the frog will jump."))}
     function spinWheel() {
       if (state.phase !== "choose") return;
       window.speechSynthesis?.cancel();
@@ -422,13 +447,13 @@
           byId("promptText").textContent = `Start at 0. First jump: find ${state.activeSkip}.`;
           byId("feedback").textContent = `0 + ${state.activeSkip} = ?`;
           updateStatus();
-          render();
+          scheduleRender();
           speak(`Skip count by ${state.activeSkip}. Find stone ${state.activeSkip}.`);
         }, 900);
       }, reducedMotion.matches ? 0 : 1250);
     }
-    function beginJump(target,correct){if(state.phase!=="playing")return;const from=state.currentValue,toPoint=pointFor(target),fromPoint=pointFor(from),distance=Math.abs(toPoint.x-fromPoint.x),duration=reducedMotion.matches?1:Math.min(1120,760+distance*.36);state.phase=correct?"jumping":"falling";state.hoverValue=null;state.jump={from,to:target,correct,start:performance.now(),duration,cameraStart:state.cameraX,cameraEnd:correct&&!isRoundComplete(state.mode,state.jumps+1,target+state.activeSkip)?cameraForLanding(target):state.cameraX};byId("feedback").className=correct?"feedback":"feedback retry";byId("feedback").textContent=correct?`Jumping to ${target}…`:WRONG_NUMBER_MESSAGE;requestAnimationFrame(render)}
-    function completeJump(){const jump=state.jump;if(!jump)return;state.cameraX=jump.cameraEnd;state.jump=null;if(jump.correct){state.currentValue=jump.to;state.jumps++;updateStatus();byId("feedback").className="feedback success";byId("feedback").textContent=`Great jump! ${jump.to} is correct.`;const narration = new Promise(resolve => speak(String(jump.to), resolve));const next=expectedValue();if(isRoundComplete(state.mode,state.jumps,next)){state.phase="celebrating";render();const runId=state.runId;window.setTimeout(()=>{if(runId===state.runId)finish(true)},650);return}byId("promptText").textContent=`${jump.to} + ${state.activeSkip} = ?`;const resume = () => { state.phase="playing";render(); };
+    function beginJump(target,correct){if(state.phase!=="playing")return;const from=state.currentValue,toPoint=pointFor(target),fromPoint=pointFor(from),distance=Math.abs(toPoint.x-fromPoint.x),duration=reducedMotion.matches?1:Math.min(1120,760+distance*.36);state.phase=correct?"jumping":"falling";state.hoverValue=null;state.jump={from,to:target,correct,start:performance.now(),duration,cameraStart:state.cameraX,cameraEnd:correct&&!isRoundComplete(state.mode,state.jumps+1,target+state.activeSkip)?cameraForLanding(target):state.cameraX};byId("feedback").className=correct?"feedback":"feedback retry";byId("feedback").textContent=correct?`Jumping to ${target}…`:WRONG_NUMBER_MESSAGE;scheduleRender()}
+    function completeJump(){if(state.phase!=="jumping"&&state.phase!=="falling")return;const jump=state.jump;if(!jump)return;state.cameraX=jump.cameraEnd;state.jump=null;if(jump.correct){state.currentValue=jump.to;state.jumps++;updateStatus();byId("feedback").className="feedback success";byId("feedback").textContent=`Great jump! ${jump.to} is correct.`;const narration = new Promise(resolve => speak(String(jump.to), resolve));const next=expectedValue();if(isRoundComplete(state.mode,state.jumps,next)){state.phase="celebrating";scheduleRender();const runId=state.runId;window.setTimeout(()=>{if(runId===state.runId)finish(true)},650);return}byId("promptText").textContent=`${jump.to} + ${state.activeSkip} = ?`;const resume = () => { state.phase="playing";scheduleRender(); };
     if (!stars.willAward()) stars.advance(resume);
     else {
       const run = state.runId;
@@ -436,7 +461,7 @@
         if (run === state.runId) stars.advance(resume);
       });
     }
-    return}window.speechSynthesis?.cancel();state.errors++;updateStatus();state.sink={value:jump.to,start:performance.now(),duration:820};playSinkSound();render();const runId=state.runId;window.setTimeout(()=>{if(runId!==state.runId)return;speak(WRONG_NUMBER_MESSAGE);if(state.errors>=MAX_ERRORS){finish(false);return}state.sink=null;state.phase="playing";byId("promptText").textContent=`Back on ${state.currentValue}. ${state.currentValue} + ${state.activeSkip} = ?`;byId("feedback").className="feedback retry";const remaining=mistakesRemaining(state.errors);byId("feedback").textContent=`Try again! ${remaining} mistake chance${remaining===1?"":"s"} left.`;render()},850)}
+    return}window.speechSynthesis?.cancel();state.errors++;updateStatus();state.sink={value:jump.to,start:performance.now(),duration:820};playSinkSound();scheduleRender();const runId=state.runId;window.setTimeout(()=>{if(runId!==state.runId)return;speak(WRONG_NUMBER_MESSAGE);if(state.errors>=MAX_ERRORS){finish(false);return}state.sink=null;state.phase="playing";byId("promptText").textContent=`Back on ${state.currentValue}. ${state.currentValue} + ${state.activeSkip} = ?`;byId("feedback").className="feedback retry";const remaining=mistakesRemaining(state.errors);byId("feedback").textContent=`Try again! ${remaining} mistake chance${remaining===1?"":"s"} left.`;scheduleRender()},850)}
     function chooseStone(value){if(state.phase!=="playing")return;beginJump(value,isCorrectStone(state.currentValue,state.activeSkip,value))}
     function finish(won) {
       if (won) globalThis.FuNumberProgress?.complete();
@@ -460,16 +485,16 @@
         byId("endOverlay").showModal();
         globalThis.PenguinWin?.celebrate(byId("endCard"), false);
       }
-      render();
+      scheduleRender();
     }
     function stoneAtEvent(event){const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*W/rect.width,y=(event.clientY-rect.top)*H/rect.height;let result=null,nearest=46;for(let value=0;value<=MAX_STONE;value++){const point=screenPoint(value);if(point.x<-60||point.x>W+60)continue;const distance=Math.hypot(point.x-x,(point.y-y)*1.15);if(distance<nearest){nearest=distance;result=value}}return result}
-    canvas.addEventListener("pointermove",event=>{if(state.phase!=="playing")return;const value=stoneAtEvent(event);if(value!==state.hoverValue){state.hoverValue=value;render()}});canvas.addEventListener("pointerleave",()=>{state.hoverValue=null;render()});canvas.addEventListener("click",event=>{const value=stoneAtEvent(event);if(value!==null)chooseStone(value)});
+    canvas.addEventListener("pointermove",event=>{if(state.phase!=="playing")return;const value=stoneAtEvent(event);if(value!==state.hoverValue){state.hoverValue=value;scheduleRender()}});canvas.addEventListener("pointerleave",()=>{state.hoverValue=null;scheduleRender()});canvas.addEventListener("click",event=>{const value=stoneAtEvent(event);if(value!==null)chooseStone(value)});
     function beginGame(mode){getAudioContext();state.mode=mode;byId("modePanel").classList.add("hidden");byId("playPanel").classList.remove("hidden");byId("endOverlay").close();resetBoard()}
-    function showModes(){window.speechSynthesis?.cancel();state.runId++;state.phase="paused";byId("playPanel").classList.add("hidden");byId("endOverlay").close();byId("modePanel").classList.remove("hidden")}
+    function showModes(){window.speechSynthesis?.cancel();state.runId++;state.phase="paused";cancelMotion();byId("playPanel").classList.add("hidden");byId("endOverlay").close();byId("modePanel").classList.remove("hidden")}
     document.querySelectorAll('input[name="mode"]').forEach(input=>input.addEventListener("change",()=>state.mode=input.value));byId("startButton").addEventListener("click",()=>beginGame(state.mode));byId("resetButton").addEventListener("click",()=>beginGame(state.mode));byId("changeModeButton").addEventListener("click",showModes);byId("spinButton").addEventListener("click",spinWheel);byId("replayButton").addEventListener("click",()=>beginGame(state.mode));byId("endModeButton").addEventListener("click",showModes);byId("howButton").addEventListener("click",()=>byId("instructions").classList.remove("hidden"));byId("closeHow").addEventListener("click",()=>byId("instructions").classList.add("hidden"));byId("instructions").addEventListener("click",event=>{if(event.target===byId("instructions"))byId("instructions").classList.add("hidden")});
     byId("endOverlay").addEventListener("cancel", event => event.preventDefault());
     window.addEventListener("resize", resizeRiver);
-    Promise.all([loadImage("woodland-creek.jpg"),loadImage("river-hop-frog.png")]).then(([creek,frog])=>{assets.creek=creek;assets.frog=frog;state.phase="ready";byId("riverLoading").classList.add("hidden");byId("startButton").disabled=false;byId("startButton").textContent="Let’s Go!";render()}).catch(()=>{byId("riverLoading").textContent="The river artwork could not load.";byId("startButton").textContent="Artwork unavailable"});
+    Promise.all([loadImage("woodland-creek.jpg"),loadImage("river-hop-frog.png")]).then(([creek,frog])=>{assets.creek=creek;assets.frog=frog;state.phase="ready";byId("riverLoading").classList.add("hidden");byId("startButton").disabled=false;byId("startButton").textContent="Let’s Go!";scheduleRender()}).catch(()=>{byId("riverLoading").textContent="The river artwork could not load.";byId("startButton").textContent="Artwork unavailable"});
   </script>
 </body>
 </html>

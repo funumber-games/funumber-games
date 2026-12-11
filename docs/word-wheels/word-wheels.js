@@ -615,6 +615,11 @@
             setStatus("Select all three letters in a straight line by clicking or dragging.");
             return;
         }
+        tickTimer();
+        if (phase !== "active") {
+            resetSelection();
+            return;
+        }
         const path = [...selection];
         const letters = path.map(cellIndex => cells[cellIndex].letter).join("");
         if (letters === currentWord && markFound(path)) return;

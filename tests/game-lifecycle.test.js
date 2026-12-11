@@ -86,3 +86,66 @@ it("rejects a Word Wheels drag released after the deadline", () => {
     expect(resetSelection).toHaveBeenCalledTimes(1);
     expect(finishSelection).not.toHaveBeenCalled();
 });
+
+it("coalesces Frog draws and cancels abandoned motion", () => {
+    const file = "skipping-frog/index.html";
+    const render = vi.fn();
+    const cancelAnimationFrame = vi.fn();
+    const requestAnimationFrame = vi.fn(() => 42);
+    const state = { jump: {}, sink: {} };
+    runInNewContext(`let renderFrame = null;
+      ${gameFunction(file, "scheduleRender")}
+      ${gameFunction(file, "cancelMotion")}
+      scheduleRender(); scheduleRender(); cancelMotion();`,
+    { render, cancelAnimationFrame, requestAnimationFrame, state });
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+    expect(cancelAnimationFrame).toHaveBeenCalledExactlyOnceWith(42);
+    expect(state).toEqual({ jump: null, sink: null });
+
+    const source = readFileSync(new URL(`../docs/${file}`, import.meta.url), "utf8");
+    const completion = source.slice(source.indexOf("    function completeJump("), source.indexOf("    function chooseStone("));
+    for (const correct of [true, false]) {
+        const abandoned = { phase: "paused", jump: { correct }, jumps: 3, errors: 0 };
+        runInNewContext(completion + "\ncompleteJump()", { state: abandoned });
+        expect(abandoned).toEqual({ phase: "paused", jump: { correct }, jumps: 3, errors: 0 });
+    }
+});
+
+it("accepts Spell the Number shortcuts only during active play", () => {
+    const chooseLetter = vi.fn();
+    const state = { mode: "difficult", locked: false };
+    let setup = false, help = false, modal = false;
+    const context = {
+        state, LETTERS: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", chooseLetter,
+        byId: () => ({ classList: { contains: () => !help } }),
+        elements: {
+            gamePanel: { classList: { contains: () => setup } },
+            circus: { querySelector: () => null },
+        },
+        document: { querySelector: () => modal },
+    };
+    const handler = runInNewContext(gameFunction("spell-the-number/index.html", "handleLetterKey") + "\nhandleLetterKey", context);
+    setup = true; handler({ key: "B" }); setup = false;
+    help = true; handler({ key: "B" }); help = false;
+    modal = true; handler({ key: "B" }); modal = false;
+    handler({ key: "B", ctrlKey: true });
+    handler({ key: "B", target: { isContentEditable: true } });
+    expect(chooseLetter).not.toHaveBeenCalled();
+    handler({ key: "B" });
+    expect(chooseLetter).toHaveBeenCalledExactlyOnceWith("B", null);
+});
+
+it.each(["click", "drag"])("refreshes Word Wheels points before accepting a %s match", method => {
+    const cells = [..."CAT"].map(letter => ({ letter, value: 10 }));
+    const markFound = vi.fn(path => {
+        expect(path.reduce((score, index) => score + cells[index].value, 0)).toBe(27);
+        return true;
+    });
+    const context = {
+        method, phase: "active", selection: [0, 1, 2], currentWord: "CAT", boardSize: 6, cells, markFound,
+        rules: { isStraightLinePath: () => true },
+        tickTimer: () => cells.forEach(cell => { cell.value = 9; }),
+    };
+    runInNewContext(gameFunction("word-wheels/word-wheels.js", "finishSelection") + "\nfinishSelection(method)", context);
+    expect(markFound).toHaveBeenCalledTimes(1);
+});

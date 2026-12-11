@@ -298,6 +298,7 @@
     }
     function abandonRound(){
         lifecycle++;
+        state.locked = true;
         state.speechToken++;
         clearEasyHint();
         elements.celebration.classList.add("hidden");
@@ -566,7 +567,22 @@
     buildAnimalButtons(); buildLetterMasks();
     byId("startButton").addEventListener("click",startGame); byId("resetButton").addEventListener("click",startGame); byId("changeModeButton").addEventListener("click",changeMode); byId("replayPromptButton").addEventListener("click",announceRound); elements.playAgainButton.addEventListener("click",startGame);
     byId("howButton").addEventListener("click",()=>byId("instructions").classList.remove("hidden")); byId("closeInstructions").addEventListener("click",()=>byId("instructions").classList.add("hidden"));
-    document.addEventListener("keydown",event=>{ if(event.key==="Escape") { byId("instructions").classList.add("hidden"); return; } if(state.mode!=="difficult") return; const letter=event.key.toUpperCase(); if(LETTERS.includes(letter)){ const button=elements.circus.querySelector(`[data-letter="${letter}"]`); chooseLetter(letter,button); } });
+    function handleLetterKey(event) {
+        const instructions = byId("instructions");
+        if (event.key === "Escape") {
+            instructions.classList.add("hidden");
+            return;
+        }
+        if (state.mode !== "difficult" || state.locked || elements.gamePanel.classList.contains("hidden") ||
+            !instructions.classList.contains("hidden") || document.querySelector("dialog[open]") ||
+            event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.isComposing ||
+            event.target?.isContentEditable || event.target?.closest?.("input, textarea, select")) return;
+        const letter = event.key.toUpperCase();
+        if (!LETTERS.includes(letter)) return;
+        const button = elements.circus.querySelector(`[data-letter="${letter}"]`);
+        chooseLetter(letter, button);
+    }
+    document.addEventListener("keydown", handleLetterKey);
 })();
 </script>
 </body>

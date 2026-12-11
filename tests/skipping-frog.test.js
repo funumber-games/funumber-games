@@ -85,7 +85,7 @@ it("holds the wheel result before unlocking stones and ignores a hold from a res
     window: { setTimeout: (callback, delay) => timers.push({ callback, delay }) },
     document: { querySelectorAll: () => [] },
     updateStatus: () => runInNewContext(display + "updateWheelDisplay()", { state, byId: get }),
-    render() {}, speak() {}
+    scheduleRender() {}, speak() {}
   });
 
   spinWheel();
