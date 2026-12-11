@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Memory Box Team | FuNumber Games</title>
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../number-match-team/team.css">
+    <link rel="stylesheet" href="../countdown-bar.css">
+    <link rel="stylesheet" href="team.css?v=bonus-guesses">
+    <script defer src="../team-setup.js"></script>
+    <script defer src="../memory-box/rules.js"></script>
+    <script defer src="../memory-box/announcements.js"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="team.js?v=announcements"></script>
+    <script defer src="../game-progress.js" data-game="memory-box-team"></script>
+</head>
+<body class="site-page team-match memory-team">
+<header class="global-header">
+    <a class="brand" href="../index.html"><img class="nav-logo" src="../FuNumber-logo.jpg" alt="">FuNumber <strong>Games</strong></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html#team-games">Team Games</a></nav>
+</header>
+<main class="page-shell">
+    <h1>Memory Box Team</h1>
+    <form id="setup" class="team-panel">
+        <p>Play together on one screen. Choose a name for each team.</p>
+        <div class="team-options">
+            <label>Teams <select id="teamCount"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <label>Mode <select id="mode"><option value="easy">Simple</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option><option value="super">Super Difficult</option></select></label>
+        </div>
+        <div id="teamNames" class="team-options"></div>
+        <p id="setupError" role="alert"></p>
+        <button class="team-primary" type="submit">Let’s Go!</button>
+    </form>
+    <section id="memoryGame" hidden>
+        <p id="status" class="team-status" role="status" tabindex="-1"></p>
+        <div class="memory-team-layout">
+            <section id="boardPanel" class="team-panel memory-team-board" aria-label="Memory board">
+                <div class="countdown-bar" id="countdownBar" role="timer" aria-label="Time remaining" hidden><span>Time</span><span class="countdown-track" aria-hidden="true"></span><strong><span id="timeLeft"></span>s</strong></div>
+                <div id="grid"></div>
+            </section>
+            <section class="team-panel team-spinner" aria-label="Turn controls">
+                <div class="memory-team-wheel-frame" id="wheelFrame" hidden><div id="wheel" aria-hidden="true"></div></div>
+                <p id="target" class="memory-target" aria-live="polite"></p>
+                <button id="action" class="team-primary" type="button"></button>
+                <ul id="scores" class="memory-team-scores" aria-label="Team scores"></ul>
+            </section>
+        </div>
+        <p class="team-help" id="gameHelp"></p>
+        <button id="reset" class="team-primary" type="button">New Game</button>
+    </section>
+    <dialog id="result" class="team-panel" aria-labelledby="resultTitle">
+        <h2 id="resultTitle"></h2>
+        <ul id="finalScores" class="memory-team-scores"></ul>
+        <div class="team-options">
+            <button id="replay" class="team-primary" type="button">Play Again</button>
+            <a class="team-primary" href="../index.html#team-games">Team Games</a>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>

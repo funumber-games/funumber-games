@@ -312,61 +312,8 @@
     </section>
 </div>
 
-<script id="memory-box-rules">
-window.MemoryBoxRules = (() => {
-    const MODES = { easy: 4, moderate: 6, difficult: 9 };
-    const EMOJIS = ["🐶", "🚀", "🎨", "🦋", "🍎", "🐢", "⚽", "🐱", "🌈"];
-    const PALETTE = ["#ed2d2d", "#eab127", "#838007", "#0ec50e", "#36abf6", "#7344ea", "#ec61e3", "#56eaa9", "#f1ab57"];
-
-    function getSegmentGeometry(index, count) {
-        if (!Number.isInteger(index) || !Number.isInteger(count) || count < 1 || index < 0 || index >= count) return null;
-        const angle = (index + .5) * 360 / count;
-        const radians = angle * Math.PI / 180;
-        return { angle, x: Math.sin(radians), y: -Math.cos(radians), rotation: 1800 - angle };
-    }
-
-    function shuffle(items, random) {
-        const result = [...items];
-        for (let i = result.length - 1; i > 0; i--) {
-            const j = Math.floor(random() * (i + 1));
-            [result[i], result[j]] = [result[j], result[i]];
-        }
-        return result;
-    }
-
-    function createRound(mode, random = Math.random) {
-        const count = MODES[mode];
-        if (!count) return null;
-        const combinations = shuffle(EMOJIS.map((emoji, index) => ({ id: `pair-${index + 1}`, number: index + 1, emoji })), random).slice(0, count);
-        return shuffle(combinations, random).map((pair, originalIndex) => ({ ...pair, originalIndex }));
-    }
-
-    function chooseTarget(pieces, removedIds, random = Math.random) {
-        const available = pieces.filter(piece => !removedIds.has(piece.id));
-        if (!available.length) return null;
-        return available[Math.floor(random() * available.length)];
-    }
-
-    function checkGuess(pieces, targetId, clickedIndex, misses) {
-        const target = pieces.find(piece => piece.id === targetId);
-        if (!target || !Number.isInteger(clickedIndex) || clickedIndex < 0 || clickedIndex >= pieces.length) {
-            return { correct: false, misses: misses + 1, lost: misses + 1 >= pieces.length, reminderIndex: target?.originalIndex ?? -1 };
-        }
-        if (target.originalIndex === clickedIndex) {
-            return { correct: true, misses, lost: false, reminderIndex: clickedIndex, removedId: target.id };
-        }
-        const nextMisses = misses + 1;
-        return { correct: false, misses: nextMisses, lost: nextMisses >= pieces.length, reminderIndex: target.originalIndex };
-    }
-
-    function getOutcome(remainingCount, misses, pieceCount) {
-        if (misses >= pieceCount) return "loss";
-        return remainingCount === 0 ? "win" : "continue";
-    }
-
-    return { MODES, EMOJIS, PALETTE, getSegmentGeometry, shuffle, createRound, chooseTarget, checkGuess, getOutcome };
-})();
-</script>
+<script src="rules.js"></script>
+<script src="announcements.js"></script>
 
 <script>
 (() => {
@@ -403,9 +350,14 @@ window.MemoryBoxRules = (() => {
     let hintTimer = null;
     let layoutTimer = null;
 
-    function setStatus(message) { gameStatus.textContent = message; }
+    const narrator = MemoryBoxAnnouncements;
+    function setStatus(message, spoken = message) {
+        gameStatus.textContent = message;
+        if (spoken) narrator.speak(spoken);
+    }
 
     function clearTimers() {
+        narrator.stop();
         countdownBar.hidden = true;
         countdownBar.removeAttribute("data-running");
         window.clearInterval(memorizationTimer);
@@ -503,13 +455,14 @@ window.MemoryBoxRules = (() => {
         renderPieces(true);
         renderWheel();
         updateCounters();
-        setStatus("Remember which number and emoji are on each piece.");
+        setStatus("Remember which number and emoji are on each piece.", "");
         stars.reset();
         stars.intro(startMemorizationClock);
     }
 
     function startMemorizationClock() {
         let remaining = 10;
+        narrator.speak("You have ten seconds to remember the number and picture on each card.");
         countdownBar.style.setProperty("--duration", `${remaining}s`);
         countdownBar.style.setProperty("--time-left", 1);
         countdownBar.removeAttribute("data-low");
@@ -534,7 +487,7 @@ window.MemoryBoxRules = (() => {
         phase = "dropping";
         boxTitle.textContent = "Time’s up! Watch the pairs disappear!";
         phaseCounter.textContent = "Time’s up!";
-        setStatus("The pairs are going into the box!");
+        setStatus("The pairs are going into the box!", "Time is up. The cards are going into the box.");
         const tiles = [...pieceGrid.children];
         tiles.forEach((tile, index) => {
             tile.disabled = true;
@@ -586,7 +539,7 @@ window.MemoryBoxRules = (() => {
         phase = "spinning";
         spinButton.disabled = true;
         targetCallout.innerHTML = "The wheel is spinning…";
-        setStatus("Wait for the wheel to stop.");
+        setStatus("Wait for the wheel to stop.", "");
         const index = pieces.findIndex(piece => piece.id === target.id);
         const geometry = rules.getSegmentGeometry(index, pieces.length);
         const rotation = geometry.rotation;
@@ -606,7 +559,7 @@ window.MemoryBoxRules = (() => {
             spinTimer = null;
             phase = "guess";
             targetCallout.innerHTML = `Find: <strong>${target.number}</strong><span class="target-emoji" aria-hidden="true">${target.emoji}</span>`;
-            setStatus("Tap the empty piece that had this pair.");
+            setStatus("Tap the empty piece that had this pair.", `Find ${narrator.pair(target)}. Tap the card where you saw that pair.`);
         }, reducedMotion ? 0 : 3050);
     }
 
@@ -693,6 +646,7 @@ window.MemoryBoxRules = (() => {
             });
         } else {
             endDialog.hidden = false;
+            narrator.speak("That round is over. Take a breath, then play again when you are ready.");
             document.getElementById("playAgainButton").focus();
         }
     }

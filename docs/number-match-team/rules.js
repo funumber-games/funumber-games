@@ -8,13 +8,13 @@
         difficult: { size: 9, numbers: 9, limit: 10 }
     };
 
-    function createGame(names, mode, random = Math.random) {
+    function createGame(names, mode, random = Math.random, maths = false) {
         const { size, numbers, limit } = modes[mode];
         const teams = names.map(name => ({
             name, board: rules.createNumberMatchBoard(size, numbers, random),
             spins: 0, out: false, round: "ready", streak: 0, guided: false
         }));
-        return { teams, numbers, limit, recentNumbers: [], pendingMatch: null, roundHadMoves: false, number: null, turn: null, queue: [], winner: null };
+        return { teams, numbers, limit, answerLimit: maths ? rules.getMathSpinAnswerLimit(mode) : numbers, recentNumbers: [], pendingMatch: null, roundHadMoves: false, number: null, turn: null, queue: [], winner: null };
     }
 
     function closeTurn(game, index, result) {
@@ -36,7 +36,7 @@
     }
 
     function startSpin(game, number) {
-        if (game.turn !== null || isOver(game) || !Number.isInteger(number) || number < 1 || number > game.numbers) return false;
+        if (game.turn !== null || isOver(game) || !Number.isInteger(number) || number < 1 || number > game.answerLimit) return false;
         game.number = number;
         rules.rememberSpinResult(game.recentNumbers, number);
         game.queue = [];

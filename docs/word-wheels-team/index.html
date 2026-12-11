@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script defer src="../analytics.js"></script>
+    <link rel="stylesheet" href="../touch-gestures.css">
+    <meta name="theme-color" content="#073b4c">
+    <meta name="description" content="Spin the letter rollers and find hidden words before time runs out in Word Wheels.">
+    <title>Word Wheels Team — FuNumber Games</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../word-wheels/word-wheels.css">
+    <link rel="stylesheet" href="../number-match-team/team.css">
+    <script src="../word-wheels/game-logic.js" defer></script>
+    <script src="../instructions.js" defer></script>
+    <script defer src="../game-progress.js" data-game="word-wheels-team"></script>
+    <link rel="stylesheet" href="../penguin-win.css">
+    <script defer src="../team-setup.js"></script>
+    <script defer src="rules.js"></script>
+    <script src="../word-wheels/word-wheels.js" defer></script>
+    <script defer src="../penguin-win.js"></script>
+    <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css">
+    <script defer src="../how-to-play-clip.js"></script>
+    <link rel="stylesheet" href="../countdown-bar.css">
+</head>
+<body class="site-page word-wheels-page">
+<header class="global-header">
+    <a class="brand" href="../index.html" aria-label="FuNumber Games home">
+        <img class="nav-logo" src="../FuNumber-logo.jpg" alt="">
+        <span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a href="../index.html#team-games">Team Games</a>
+        <button type="button" class="how-to-play-trigger" data-open-instructions>How to Play</button>
+    </nav>
+</header>
+
+<main class="word-main">
+    <section class="word-intro" aria-labelledby="wordTitle">
+        <p class="eyebrow">SPIN • SEARCH • SCORE</p>
+        <h1 id="wordTitle">Word Wheels Team</h1>
+    </section>
+
+    <form id="modePanel" class="team-panel word-mode-panel">
+        <p>Play together on one screen. Choose a name for each team.</p>
+        <div class="team-options">
+            <label>Teams <select id="teamCount"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+            <label>Mode <select id="mode"><option value="simple">Simple</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option></select></label>
+        </div>
+        <div id="teamNames" class="team-options"></div>
+        <p id="setupError" role="alert"></p>
+        <button class="team-primary" type="submit" id="startGameButton">Let’s Go!</button>
+    </form>
+
+    <section class="word-game-panel hidden" id="gamePanel" aria-label="Word Wheels round">
+        <div class="game-topline" aria-live="polite">
+            <span class="round-counter" id="teamTurn" role="status"></span><span class="round-counter">Round <strong id="roundNumber">1</strong> of 10</span>
+            <span class="game-total-counter">Team total <strong id="gameTotal">0</strong></span>
+        </div>
+
+        <div class="word-game-layout foosball-assembly">
+            <section class="rollers-column circus-console" aria-labelledby="rollersHeading">
+                <h2 id="rollersHeading">Spin the letters</h2>
+                <div class="roller-stack" id="rollerRow" aria-label="Three alphabet rollers">
+                    <div class="roller-shell roller-one" role="img" aria-label="First alphabet roller"><div class="roller-window"><div class="roller-belt" data-roller="0"></div></div></div>
+                    <div class="roller-shell roller-two" role="img" aria-label="Second alphabet roller"><div class="roller-window"><div class="roller-belt" data-roller="1"></div></div></div>
+                    <div class="roller-shell roller-three" role="img" aria-label="Third alphabet roller"><div class="roller-window"><div class="roller-belt" data-roller="2"></div></div></div>
+                </div>
+                <button type="button" class="word-spin-button" id="spinWordButton" disabled>Spin</button>
+                <p class="spin-ready-note">Take a moment to get comfortable. Spin when you’re ready to start.</p>
+                <p class="word-status" role="status" aria-live="polite" id="wordStatus">Start the game, then spin the rollers.</p>
+                <button type="button" class="word-voice-button" id="replayVoiceButton" aria-label="Replay the spoken instruction">🔊 Hear Again</button>
+                <p id="voiceInstruction" class="visually-hidden" aria-live="polite">Press Spin to make a three-letter word.</p>
+            </section>
+
+            <section class="letter-board-section" aria-labelledby="letterBoardTitle">
+                <div class="board-heading">
+                    <div class="board-title-group">
+                        <h2 id="letterBoardTitle">Find all four</h2>
+                        <p class="target-caption" id="targetCaption">Spin to reveal your word</p>
+                        <p class="target-letters" id="targetWord" aria-live="polite">? ? ?</p>
+                    </div>
+                    <p class="round-progress" aria-live="polite">Found <strong id="wordsFound">0/4</strong></p>
+                </div>
+                <div class="countdown-bar" id="countdownBar" role="timer" aria-label="Time remaining" hidden><span>Time</span><span class="countdown-track" aria-hidden="true"></span><strong><span id="timeLeft"></span>s</strong></div>
+                <div class="foosball-pitch">
+                    <div class="letter-board" id="letterBoard" role="grid" aria-label="Letter search board"></div>
+                </div>
+            </section>
+
+            <details class="round-scores" id="roundScores" open>
+                <summary class="scores-toggle">Scores</summary>
+                <div class="scores-content">
+                    <h2>Team scores</h2>
+                    <div class="score-current">
+                        <span id="roundTotalLabel">Current round</span>
+                        <strong id="roundTotal">0</strong>
+                    </div>
+                    <ol class="round-score-list" id="roundScoreList" aria-live="polite"></ol>
+                    <p class="scores-empty" id="scoresEmpty">Team scores will appear here.</p>
+                </div>
+            </details>
+        </div>
+
+        <div class="game-actions">
+            <button type="button" class="word-reset-button" id="resetWordButton">Start / Reset</button>
+            <button type="button" class="word-mode-button" id="changeModeButton">Change Mode</button>
+        </div>
+    </section>
+</main>
+
+<div class="word-end-overlay hidden" id="wordEndOverlay" role="dialog" aria-modal="true" aria-labelledby="wordEndTitle">
+    <div class="word-end-content">
+        <div class="word-end-card" id="wordEndCard">
+            <h2 id="wordEndTitle" aria-live="assertive"></h2>
+            <ul id="teamFinalScores" class="round-score-list"></ul>
+            <button type="button" class="word-end-button" id="wordEndButton">Play again</button>
+        </div>
+    </div>
+</div>
+
+<div class="instruction-overlay hidden" id="instructionsDialog" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+    <section class="instruction-card help-window">
+        <button type="button" class="instruction-close" data-close-instructions aria-label="Close instructions">×</button>
+        <p class="eyebrow">WORD WHEELS</p>
+        <h2 id="instructionsTitle">How to play</h2>
+        <div class="tutorial-guide">
+            <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+            <p>I’ll show you how to find a word before time runs out!</p>
+        </div>
+        <p>Choose two to five teams. Each team gets a fresh word on every turn, with ten turns per team. Spin when your team is ready. Find as many of the four copies as you can before time runs out.</p>
+        <p>Each tile starts at 10 points and loses one point every three seconds. Every match adds its tile values. The highest total wins after all teams have played.</p>
+    </section>
+</div>
+<footer class="site-footer">© 2026 FuNumber Games</footer>
+</body>
+</html>

@@ -222,6 +222,25 @@
             !numbersSpun && !isClearing && !gameIsOver;
     }
 
+    function chooseMathSpinPuzzle(operations, answerLimit, history, random = Math.random) {
+        const groups = operations.map(operator => {
+            const pairs = [];
+            for (let first = 1; first <= 9; first++) {
+                for (let second = 1; second <= 9; second++) {
+                    if ((operator === "-" || operator === ">") && first <= second) continue;
+                    if (operator === "<" && first >= second) continue;
+                    const solution = calculateOperationResult(operator, first, second);
+                    if (solution >= 1 && solution <= answerLimit && !history.includes(solution)) {
+                        pairs.push({ operator, first, second, solution });
+                    }
+                }
+            }
+            return pairs;
+        }).filter(pairs => pairs.length);
+        const pairs = groups[Math.floor(random() * groups.length)];
+        return pairs[Math.floor(random() * pairs.length)];
+    }
+
     function getMathSpinOperations(mode) {
         const basic = ["+", "-", "<", ">"];
         return mode === "difficult" ? [...basic, "*", "/"] : basic;
@@ -255,6 +274,7 @@
         createNumberWheelValues,
         canPlaceFromCurrentSpin,
         canSpinMathNumberWheel,
+        chooseMathSpinPuzzle,
         getMathSpinOperations,
         getMathSpinAnswerLimit
     };

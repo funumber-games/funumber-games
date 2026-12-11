@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
+import { createRequire } from "node:module";
 
-const html = readFileSync(new URL("../docs/memory-box/index.html", import.meta.url), "utf8");
-const rulesScript = html.match(/<script id="memory-box-rules">([\s\S]*?)<\/script>/)?.[1];
-if (!rulesScript) throw new Error("Could not find the inline Memory Box rules module.");
-const browserContext = { window: {} };
-runInNewContext(rulesScript, browserContext);
-const rules = browserContext.window.MemoryBoxRules;
+const require = createRequire(import.meta.url);
+const rules = require("../docs/memory-box/rules.js");
 
 function seededRandom(seed) {
   let state = seed;
@@ -101,5 +96,36 @@ describe("Memory Box matching and endings", () => {
     expect(rules.getOutcome(1, 0, 4)).toBe("continue");
     expect(rules.getOutcome(0, 0, 4)).toBe("win");
     expect(rules.getOutcome(2, 0, 4)).toBe("continue");
+  });
+});
+
+describe("Super Difficult team guesses", () => {
+  const teamRules = require("../docs/memory-box-team/rules.js");
+
+  it("banks a guess on a solved row and spends it before exposing a hint", () => {
+    const game = teamRules.createGame(["Blue", "Gold"], "super", seededRandom(41));
+    const [blue, gold] = game.teams;
+    blue.rows.add(0);
+    game.rowDeck = [0];
+    expect(teamRules.startRow(game)).toBe(0);
+    expect(game.turn).toBe(1);
+    expect(blue.bonus).toBe(1);
+
+    const goldColumn = game.grid[0].findIndex(card => card.id === gold.card.id);
+    expect(teamRules.pickCard(game, 0, goldColumn).correct).toBe(true);
+    expect(teamRules.availableRows(game)).not.toContain(0);
+
+    game.round = 2;
+    game.rowDeck = [0, 1];
+    expect(teamRules.startRow(game)).toBe(1);
+    const blueColumn = game.grid[1].findIndex(card => card.id === blue.card.id);
+    const firstMiss = (blueColumn + 1) % 9;
+    const secondMiss = (blueColumn + 2) % 9;
+    expect(teamRules.pickCard(game, 1, firstMiss)).toMatchObject({ correct: false, retry: true });
+    expect(blue.bonus).toBe(0);
+    expect(game.turn).toBe(0);
+    expect(teamRules.pickCard(game, 1, firstMiss)).toBeNull();
+    expect(teamRules.pickCard(game, 1, secondMiss)).toMatchObject({ correct: false, hint: blueColumn });
+    expect(game.turn).toBe(1);
   });
 });

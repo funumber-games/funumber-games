@@ -120,6 +120,24 @@
                     </div>
                     <span class="game-tile-arrow" aria-hidden="true">→</span>
                 <span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span></a>
+                <a class="game-list-card game-list-violet" href="maths-spin-team/index.html">
+                    <img class="map-stop-art" src="map-art/equation.jpg" alt="" loading="lazy" width="440" height="270">
+                    <span class="game-list-icon" aria-hidden="true">➗</span>
+                    <div class="game-list-copy"><h3>Maths Spin Team</h3><p>Share one equation and race to clear your team’s board.</p></div>
+                    <span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span>
+                </a>
+                <a class="game-list-card game-list-teal" href="word-wheels-team/index.html">
+                    <img class="map-stop-art" src="map-art/word-wheels.jpg" alt="" loading="lazy" width="440" height="266">
+                    <span class="game-list-icon" aria-hidden="true">🔤</span>
+                    <div class="game-list-copy"><h3>Word Wheels Team</h3><p>Take turns finding new words and build your team’s score.</p></div>
+                    <span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span>
+                </a>
+                <a class="game-list-card game-list-gold" href="memory-box-team/index.html">
+                    <img class="map-stop-art" src="map-art/memory-box.jpg" alt="" loading="lazy" width="660" height="400">
+                    <span class="game-list-icon" aria-hidden="true">🎁</span>
+                    <div class="game-list-copy"><h3>Memory Box Team</h3><p>Take turns remembering pairs, or race to find your card in all nine rows.</p></div>
+                    <span class="game-tile-arrow" aria-hidden="true">→</span><span class="map-star" hidden aria-label="Completed">★</span><span class="map-entrance" aria-hidden="true"></span>
+                </a>
             </div>
         </section>
 
@@ -193,7 +211,7 @@
         const progress = globalThis.FuNumberProgress;
         body.replaceChildren();
         for (const game of games) {
-            const team = game.id === "number-match-team";
+            const team = game.id.endsWith("-team");
             const modes = [easyKeys.has(game.id) ? "easy" : "simple", "moderate", "difficult"];
             const ratings = team ? [] : modes.map(mode => {
                 const saved = progress?.modeStars?.(game.id, mode)

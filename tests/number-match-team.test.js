@@ -149,3 +149,31 @@ it("keeps the last four shared results while each team tracks its own spins", ()
     expect(game.teams.map(team => team.out)).toEqual([false, true]);
     expect(gameWithDigits([1, 6]).recentNumbers).toEqual([]);
 });
+
+it.each(["simple", "moderate", "difficult"])("uses one Maths Spin answer for five teams in %s", (mode) => {
+  const rules = require("../docs/game-logic.js");
+  const game = createGame(["A", "B", "C", "D", "E"], mode, () => 0, true);
+  const operations = rules.getMathSpinOperations(mode);
+  const history = [];
+  for (let roll = 0; roll < 12; roll++) {
+    const puzzle = rules.chooseMathSpinPuzzle(operations, game.answerLimit, history, () => 0);
+    expect(history).not.toContain(puzzle.solution);
+    expect(rules.calculateOperationResult(puzzle.operator, puzzle.first, puzzle.second)).toBe(puzzle.solution);
+    rules.rememberSpinResult(history, puzzle.solution);
+  }
+
+  const puzzle = rules.chooseMathSpinPuzzle(operations, game.answerLimit, [], () => 0);
+  for (const team of game.teams) {
+    team.board = team.board.map(row => row.map(() => null));
+    team.board[0][0] = puzzle.solution;
+  }
+  game.teams[1].board[0][0] = puzzle.solution === 1 ? 2 : 1;
+  expect(startSpin(game, puzzle.solution)).toBe(true);
+  const visited = [];
+  while (game.turn !== null) {
+    visited.push(game.turn);
+    finishTurn(game);
+  }
+  expect(visited).toEqual([0, 2, 3, 4]);
+  expect(game.teams.map(team => team.spins)).toEqual([1, 1, 1, 1, 1]);
+});

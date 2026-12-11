@@ -45,7 +45,7 @@ describe("home page game navigation", () => {
 
   it("makes every game tile one link to a playable page", () => {
     const tiles = [...homeMarkup.matchAll(/<a class="game-list-card[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    expect(tiles).toHaveLength(17);
+    expect(tiles).toHaveLength(20);
     expect(homeMarkup).not.toContain("game-launch");
     tiles.forEach(([, href, content]) => {
       expect(content).toContain("<h3>");
@@ -64,6 +64,10 @@ it("places Number Line-Up between Place Value Builder and Maths Spin", () => {
   expect(existsSync(resolve(projectRoot,"docs/number-line-up/index.html"))).toBe(true);
 });
 
-it("links the Number Match Team Game from its own homepage section", () => {
-  expect(homeMarkup).toMatch(/<section[^>]*id="team-games"[\s\S]*?href="number-match-team\/index.html"[\s\S]*?<\/section>/);
+it("links all four team games from the Team Games section", () => {
+  const section = homeMarkup.match(/<section[^>]*id="team-games"[\s\S]*?<\/section>/)?.[0];
+  expect(section).toContain('href="number-match-team/index.html"');
+  expect(section).toContain('href="maths-spin-team/index.html"');
+  expect(section).toContain('href="word-wheels-team/index.html"');
+  expect(section).toContain('href="memory-box-team/index.html"');
 });

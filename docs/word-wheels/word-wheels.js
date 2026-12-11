@@ -53,7 +53,11 @@
     let currentVoiceInstruction = "";
     let guidanceRoundsShown = 0;
 
-    const stars = RayStars({
+    const teamRules = globalThis.WordWheelsTeamRules;
+    const teamSetup = teamRules ? TeamSetup(modePanel) : null;
+    const teamTurn = document.getElementById("teamTurn");
+    let teamGame;
+    const stars = teamSetup ? null : RayStars({
         progress: document.getElementById("challengeProgress"),
         goals: () => [2, 5, 10], unit: "rounds",
         bestKey: () => `funumber:challenge:word-wheels:${difficulty}`,
@@ -106,7 +110,7 @@
     }
 
     function selectedDifficulty() {
-        return document.querySelector('input[name="mode"]:checked')?.value || "simple";
+        return (teamSetup ? document.getElementById("mode").value : document.querySelector('input[name="mode"]:checked')?.value) || "simple";
     }
 
     function setStatus(message) {
@@ -188,6 +192,10 @@
         if (phase !== "active") return;
         stopTimer();
         phase = "between";
+        if (teamGame) {
+            finishTeamTurn();
+            return;
+        }
         gameTotal += roundScore;
         roundTotalLabel.textContent = `Round ${round} total`;
         updateScoreDisplay();
@@ -218,12 +226,53 @@
         });
     }
 
+    function renderTeamScores(list) {
+        list.replaceChildren();
+        for (const team of teamGame.teams) {
+            const entry = document.createElement("li");
+            const name = document.createElement("span");
+            const total = document.createElement("strong");
+            name.textContent = team.name;
+            total.textContent = team.score;
+            entry.append(name, total);
+            list.append(entry);
+        }
+    }
+
+    function finishTeamTurn() {
+        const team = teamGame.teams[teamGame.turn];
+        const finished = teamRules.finishTurn(teamGame, currentWord, roundScore);
+        gameTotal = team.score;
+        updateScoreDisplay();
+        renderTeamScores(roundScoreList);
+        if (finished) {
+            phase = "ended";
+            setSpinLabel("Game complete", true);
+            const names = teamRules.winners(teamGame).map(winner => winner.name);
+            const result = names.length === 1 ? `${names[0]} wins!` : `Tie: ${names.join(", ")}`;
+            endTitle.textContent = result;
+            renderTeamScores(document.getElementById("teamFinalScores"));
+            endOverlay.classList.remove("hidden");
+            globalThis.FuNumberProgress?.complete();
+            globalThis.PenguinWin?.celebrate(endCard, true);
+            speakInstruction(result);
+            endButton.focus();
+            return;
+        }
+        const next = teamGame.teams[teamGame.turn].name;
+        const message = `${team.name} scored ${roundScore}. ${next}, you’re next!`;
+        teamTurn.textContent = `Next: ${next}`;
+        setSpinLabel("Spin next turn", false);
+        setStatus(message);
+        speakInstruction(message);
+    }
+
     function handleTimeout() {
         if (phase !== "active") return;
         stopTimer();
         timeLeft.textContent = "0";
         updateCountdownValues(DIFFICULTIES[difficulty].seconds);
-        if (!rules.shouldContinueAfterTimeout(foundKeys.size)) {
+        if (!teamGame && !rules.shouldContinueAfterTimeout(foundKeys.size)) {
             phase = "ended";
             speakInstruction("Time is up. Find at least two words to continue. Try again.");
             showEndBanner("loss");
@@ -298,14 +347,19 @@
     function beginRound() {
         if (phase === "rolling" || phase === "active" || phase === "ended" || phase === "ending-delay") return;
         const startingNextRound = phase === "between";
-        if (startingNextRound) round += 1;
+        if (teamGame) {
+            round = teamGame.round;
+            const team = teamGame.teams[teamGame.turn];
+            teamTurn.textContent = team.name;
+            gameTotal = team.score;
+        } else if (startingNextRound) round += 1;
         const config = DIFFICULTIES[difficulty];
         boardSize = config.size;
         const candidates = WORDS.filter(word => word !== lastWord);
-        const nextWord = candidates[Math.floor(Math.random() * candidates.length)];
+        const nextWord = teamGame ? teamRules.chooseWord(teamGame) : candidates[Math.floor(Math.random() * candidates.length)];
         const puzzle = rules.createPuzzle(nextWord, boardSize);
         if (!puzzle) {
-            if (startingNextRound) round -= 1;
+            if (startingNextRound && !teamGame) round -= 1;
             setStatus("We could not make a fresh puzzle. Please try again.");
             return;
         }
@@ -572,6 +626,11 @@
     }
 
     function startGame() {
+        if (teamSetup) {
+            const names = teamSetup.readNames();
+            if (!names) return;
+            teamGame = teamRules.createGame(names);
+        }
         clearTimers();
         belts.forEach(clearBelt);
         activePointerId = null;
@@ -610,6 +669,15 @@
         document.body.classList.add("word-game-active");
         setSpinLabel("Spin", false);
         setStatus("Take a moment to get comfortable. Your first spin starts the round.");
+        if (teamGame) {
+            const first = teamGame.teams[0].name;
+            teamTurn.textContent = first;
+            scoresEmpty.classList.add("hidden");
+            renderTeamScores(roundScoreList);
+            setStatus(`${first}, spin when you’re ready.`);
+            speakInstruction(`${first}, spin when you’re ready.`);
+            return;
+        }
         stars.reset();
         stars.intro(()=>speakInstruction("Press Spin to make a three letter word. Then find the word four times on the board."));
     }
@@ -651,7 +719,8 @@
     }
 
     function handleReset() {
-        startGame();
+        if (teamSetup) backToDifficulty();
+        else startGame();
     }
 
     function handleModeChange() {
@@ -671,7 +740,8 @@
     document.addEventListener("pointermove", moveDrag);
     document.addEventListener("pointerup", finishDrag);
     document.addEventListener("pointercancel", cancelDrag);
-    startButton.addEventListener("click", startGame);
+    if (teamSetup) modePanel.addEventListener("submit", event => { event.preventDefault(); startGame(); });
+    else startButton.addEventListener("click", startGame);
     spinButton.addEventListener("click", beginRound);
     resetButton.addEventListener("click", handleReset);
     changeModeButton.addEventListener("click", handleModeChange);
