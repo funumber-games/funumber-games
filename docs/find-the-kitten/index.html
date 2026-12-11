@@ -131,8 +131,10 @@
         .kitten-peek[data-position="middle-left"] { top:37%; left:2%; }
         .kitten-reveal { position:absolute; inset:0; display:grid; place-items:center; overflow:visible; clip-path:inset(calc(100% - var(--kitten-progress)) 0 0); transition:clip-path .65s cubic-bezier(.2,.8,.25,1); }
         .kitten-face { font-size:clamp(56px,9vw,105px); line-height:1; filter:drop-shadow(0 7px 6px rgba(0,0,0,.4)); }
-        .kitten-sign { position:absolute; bottom:0; left:50%; max-width:100%; padding:4px 7px; transform:translateX(-50%) scale(.7); border:2px solid white; border-radius:10px; background:var(--coral); box-shadow:0 3px 0 #a83b58; font-size:clamp(8px,1.1vw,12px); font-weight:1000; opacity:0; white-space:nowrap; transition:opacity .25s ease,transform .35s ease; }
-        .kitten-peek.complete .kitten-sign { opacity:1; transform:translateX(-50%) scale(1); }
+        .kitten-peek[data-position$="-left"] .kitten-face { transform-origin:left center; }
+        .kitten-peek[data-position$="-right"] .kitten-face { transform-origin:right center; }
+        .kitten-peek.complete .kitten-reveal { clip-path:inset(-50%); }
+        .kitten-peek.complete .kitten-face { transform:scale(1.3); transition:transform .3s ease-out .65s; }
         .confetti { position:absolute; z-index:11; inset:0; overflow:hidden; pointer-events:none; }
         .confetti i { position:absolute; top:-12%; width:10px; height:18px; border-radius:3px; animation:confetti 1.7s linear forwards; }
         .found-strip { display:flex; min-height:38px; align-items:center; justify-content:center; gap:9px; margin:8px auto 0; padding:5px 10px; border:1px solid rgba(255,255,255,.3); border-radius:14px; background:rgba(3,31,46,.76); }
@@ -303,7 +305,7 @@
             .main-nav .nav-button:hover { background:#ffffff38; }
         }
         @media (prefers-reduced-motion:reduce) {
-            *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+            *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; transition-delay:0s!important; }
         }
     </style>
     <script defer src="../game-progress.js" data-game="find-the-kitten"></script>
@@ -311,12 +313,12 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
     <link rel="stylesheet" href="../ray-stars.css">
 </head>
 <body>
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img src="../FuNumber-logo.jpg" alt=""><span>FuNumber <strong>Games</strong><sup>®</sup></span></a>
+    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt=""><span>FuNumber <strong>Games</strong><sup>®</sup></span></a>
     <nav class="main-nav" aria-label="Main navigation"><a class="nav-button" href="../index.html">Home</a><button class="nav-button" id="openInstructions" type="button">How to Play</button></nav>
 </header>
 
@@ -343,7 +345,7 @@
                     <img class="scene-image" id="sceneImage" alt="">
                     <div class="hotspot-layer" id="hotspotLayer"></div>
                     <div class="confetti" id="confetti" aria-hidden="true"></div>
-                    <div class="kitten-peek" id="kittenPeek" aria-hidden="true"><div class="kitten-reveal"><div class="kitten-face">🐱</div></div><div class="kitten-sign">You found me!</div></div>
+                    <div class="kitten-peek" id="kittenPeek" aria-hidden="true"><div class="kitten-reveal"><div class="kitten-face">🐱</div></div></div>
                 </div>
                 <div class="found-strip" aria-live="polite"><span class="found-label">Numbers found</span><div class="found-numbers" id="foundNumbers"><span class="found-empty">None yet</span></div></div>
             </section>
@@ -369,7 +371,7 @@
             <p>I’ll show you how to follow the clues and find the kitten!</p>
         </div>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Find the Kitten how-to-play video">
-            <source src="how-to-play.mp4" type="video/mp4">
+            <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
         </video>
         <ol><li>Choose a scene and a mode.</li><li>Listen to the clue or press Replay to hear it again.</li><li>Tap the place described by the clue. In Difficult mode, find two different places in order before the digit is revealed.</li><li>Found digits are added to the list below the picture. If a clue is difficult to locate, press Reveal.</li><li>Find every digit to make the kitten peek out.</li></ol></section>
@@ -380,7 +382,7 @@
 </div>
 
 <script src="../ray-stars.js"></script>
-<script src="game-logic.js"></script>
+<script src="game-logic.js?v=game-art"></script>
 <script>
 (() => {
     const rules = window.FindKittenRules;
@@ -417,7 +419,8 @@
     Object.entries(rules.SCENES).forEach(([id, scene], index) => {
         const label = document.createElement("label");
         label.className = "theme-card";
-        label.innerHTML = `<input type="radio" name="theme" value="${id}" ${index === 0 ? "checked" : ""}><img src="${scene.image}" alt=""><span>${scene.emoji} ${scene.name}</span>`;
+        const thumbnail = scene.image.replace(".webp", "-thumb.webp");
+        label.innerHTML = `<input type="radio" name="theme" value="${id}" ${index === 0 ? "checked" : ""}><img src="${thumbnail}" alt=""><span>${scene.emoji} ${scene.name}</span>`;
         themeGrid.append(label);
     });
 

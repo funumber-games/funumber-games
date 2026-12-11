@@ -21,7 +21,7 @@
     /* Circus cube-climb towers, adapted from the supplied animation reference. */
     .blocks-zone{min-width:0}
     .blocks-zone>h2::after{content:"Count upward and tap the cube you need";display:block;margin-top:2px;color:#ffe28a;font-size:11px;letter-spacing:.04em}
-    .place-grid{position:relative;padding:18px 12px 12px;border:3px solid #ffd16699;border-radius:28px;background:radial-gradient(circle at 50% 104%,#ffd16655,transparent 30%),linear-gradient(180deg,#30143cbb,#6b2148b8 58%,#2c173ddd),url("circus-place-value-towers.png") center/cover no-repeat;box-shadow:inset 0 0 28px #17091f99,0 12px 25px #001d2a55;overflow:hidden}
+    .place-grid{position:relative;padding:18px 12px 12px;border:3px solid #ffd16699;border-radius:28px;background:radial-gradient(circle at 50% 104%,#ffd16655,transparent 30%),linear-gradient(180deg,#30143cbb,#6b2148b8 58%,#2c173ddd),url("circus-place-value-towers.webp") center/cover no-repeat;box-shadow:inset 0 0 28px #17091f99,0 12px 25px #001d2a55;overflow:hidden}
     .place-grid::before{content:"";position:absolute;z-index:0;top:0;right:0;left:0;height:32px;background:repeating-linear-gradient(90deg,#fff4cf 0 22px,#ef3d5d 22px 44px);clip-path:polygon(0 0,100% 0,96% 62%,92% 32%,88% 62%,84% 32%,80% 62%,76% 32%,72% 62%,68% 32%,64% 62%,60% 32%,56% 62%,52% 32%,48% 62%,44% 32%,40% 62%,36% 32%,32% 62%,28% 32%,24% 62%,20% 32%,16% 62%,12% 32%,8% 62%,4% 32%,0 62%);filter:drop-shadow(0 4px 2px #0005)}
     .place-column{--column-delay:0ms;--cube:#ef4b62;--cube-dark:#a62143;--cube-light:#ff9aaa;--art-x:21.85%;z-index:1;padding:35px 12px 14px;border:4px solid #ffd76a;border-radius:28px 28px 18px 18px;background:linear-gradient(90deg,#ffffff14 0 12%,transparent 12% 88%,#00000020 88%),linear-gradient(180deg,#641c3f,#35172f);box-shadow:inset 0 0 0 3px #fff3ce77,inset 0 -12px 20px #16091e88,0 10px 0 #241226,0 16px 24px #0007;overflow:visible}
     .place-column.tens{--cube:#f6c844;--cube-dark:#a86d0f;--cube-light:#fff09a;--art-x:49.72%;background:linear-gradient(90deg,#ffffff14 0 12%,transparent 12% 88%,#00000020 88%),linear-gradient(180deg,#164f7a,#132b55)}
@@ -30,10 +30,10 @@
     .place-column small{color:#fff1c7}
     .tower-stage{position:relative;padding:9px 7px 4px;border-radius:18px 18px 8px 8px;background:linear-gradient(90deg,#0003,#ffffff10 18% 82%,#0004);box-shadow:inset 0 0 18px #0006;overflow:hidden}
     .block-stack{position:relative;z-index:2;width:clamp(57px,6vw,68px);height:min(45vh,405px);min-height:270px;margin:0 auto;gap:3px;filter:drop-shadow(5px 10px 5px #0007)}
-    .block{--slice-size:760%;--slice-y:100%;--level:1;position:relative;overflow:visible;margin-right:7px;border:2px solid color-mix(in srgb,var(--cube-light) 82%,white);border-radius:7px 5px 5px 7px;background-image:linear-gradient(105deg,#ffffff35 0 15%,transparent 34% 72%,#00000025 100%),url("circus-place-value-towers.png");background-size:100% 100%,720% var(--slice-size);background-position:center,var(--art-x) var(--slice-y);background-repeat:no-repeat;box-shadow:inset 2px 3px 3px #fff8,inset -4px -5px 4px #0003,0 3px 0 color-mix(in srgb,var(--cube-dark) 82%,black);transform-origin:50% 100%;transform-style:preserve-3d;isolation:isolate}
+    .block{--slice-size:760%;--slice-y:100%;--level:1;position:relative;overflow:visible;margin-right:7px;border:2px solid color-mix(in srgb,var(--cube-light) 82%,white);border-radius:7px 5px 5px 7px;background-image:linear-gradient(105deg,#ffffff35 0 15%,transparent 34% 72%,#00000025 100%),url("circus-place-value-towers.webp");background-size:100% 100%,720% var(--slice-size);background-position:center,var(--art-x) var(--slice-y);background-repeat:no-repeat;box-shadow:inset 2px 3px 3px #fff8,inset -4px -5px 4px #0003,0 3px 0 color-mix(in srgb,var(--cube-dark) 82%,black);transform-origin:50% 100%;transform-style:preserve-3d;isolation:isolate}
     .block::before{content:"";position:absolute;z-index:2;top:-7px;right:-2px;left:4px;height:9px;border:1px solid color-mix(in srgb,var(--cube-light) 76%,white);border-radius:5px 5px 1px 1px;background:linear-gradient(135deg,#fff9,var(--cube-light) 38%,var(--cube));clip-path:polygon(7% 0,100% 0,91% 100%,0 100%);pointer-events:none}
     .block::after{content:"";position:absolute;z-index:2;top:-1px;right:-9px;bottom:-3px;width:10px;border:1px solid color-mix(in srgb,var(--cube-dark) 78%,black);border-radius:1px 5px 5px 1px;background:linear-gradient(180deg,var(--cube),var(--cube-dark));clip-path:polygon(0 4%,100% 0,100% 91%,0 100%);box-shadow:2px 2px 2px #0004;pointer-events:none}
-    .place-column .block.selected{z-index:3!important;background-image:linear-gradient(105deg,#ffffff52 0 15%,transparent 34% 72%,#00000020 100%),url("circus-place-value-towers.png")!important;background-size:100% 100%,720% var(--slice-size)!important;background-position:center,var(--art-x) var(--slice-y)!important;background-repeat:no-repeat!important;outline:4px solid #fff5a5;outline-offset:-3px;filter:brightness(1.14) saturate(1.12);animation:cube-choice .38s cubic-bezier(.2,.85,.3,1.35)}
+    .place-column .block.selected{z-index:3!important;background-image:linear-gradient(105deg,#ffffff52 0 15%,transparent 34% 72%,#00000020 100%),url("circus-place-value-towers.webp")!important;background-size:100% 100%,720% var(--slice-size)!important;background-position:center,var(--art-x) var(--slice-y)!important;background-repeat:no-repeat!important;outline:4px solid #fff5a5;outline-offset:-3px;filter:brightness(1.14) saturate(1.12);animation:cube-choice .38s cubic-bezier(.2,.85,.3,1.35)}
     .zero-button{position:relative;z-index:4;margin-top:9px;border-color:#ffd76a;background:linear-gradient(#193b4b,#082733);box-shadow:0 4px 0 #061b24}
     .zero-button.selected{outline-color:#fff2a4;background:#68448e}
     .place-grid.climbing .block-stack{animation:mascot-tower-rise 1.15s cubic-bezier(.16,.82,.24,1.08) both;animation-delay:var(--column-delay,0ms)}
@@ -208,7 +208,7 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
 </head>
@@ -259,7 +259,7 @@
         <p>I’ll show you how to build a number with blocks, then read a number from the towers!</p>
       </div>
       <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Place Value Builder how-to-play video">
-        <source src="how-to-play.mp4?v=d3a33042a2" type="video/mp4">
+        <source data-src="how-to-play.mp4?v=d3a33042a2" type="video/mp4">
         <a href="how-to-play.mp4?v=d3a33042a2">Download the how-to-play video</a>.
       </video>
       <ul>

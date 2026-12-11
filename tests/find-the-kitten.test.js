@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const rules = require("../docs/find-the-kitten/game-logic.js");
 
@@ -16,7 +16,10 @@ describe("Find the Kitten scene content", () => {
     expect(Object.keys(rules.SCENES)).toHaveLength(8);
     Object.values(rules.SCENES).forEach(scene => {
       expect(scene.locations).toHaveLength(10);
-      expect(scene.image).toMatch(/^scenes\/.+\.png$/);
+      expect(scene.image).toMatch(/^scenes\/.+\.webp$/);
+      expect(existsSync(new URL(`../docs/find-the-kitten/${scene.image}`, import.meta.url))).toBe(true);
+      const thumbnail = scene.image.replace(".webp", "-thumb.webp");
+      expect(existsSync(new URL(`../docs/find-the-kitten/${thumbnail}`, import.meta.url))).toBe(true);
       expect(scene.locations[0].clue.toLowerCase()).toContain("empty");
     });
   });

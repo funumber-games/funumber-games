@@ -8,8 +8,8 @@
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Spin the letter rollers and find hidden words before time runs out in Word Wheels.">
     <title>Word Wheels — FuNumber Games</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../style.css?v=game-art">
+    <link rel="stylesheet" href="../site.css?v=game-art">
     <link rel="stylesheet" href="word-wheels.css">
     <script src="game-logic.js" defer></script>
     <script src="word-wheels.js" defer></script>
@@ -21,7 +21,7 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
     <link rel="stylesheet" href="../countdown-bar.css">
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
@@ -29,7 +29,7 @@
 <body class="site-page word-wheels-page">
 <header class="global-header">
     <a class="brand" href="../index.html" aria-label="FuNumber Games home">
-        <img class="nav-logo" src="../FuNumber-logo.jpg" alt="">
+        <img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="">
         <span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
@@ -143,7 +143,7 @@
             <p>I’ll show you how to find a word before time runs out!</p>
         </div>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Word Wheels how-to-play video">
-            <source src="how-to-play.mp4" type="video/mp4">
+            <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
         </video>
         <ol class="instruction-steps">

@@ -13,7 +13,7 @@
 
     const SCENES = {
         circus: {
-            name: "Circus Backstage", image: "scenes/circus-backstage.png", emoji: "🎪",
+            name: "Circus Backstage", image: "scenes/circus-backstage.webp", emoji: "🎪",
             locations: [
                 point("empty chest", 72, 47, 18, 27, "Look in the empty chest", "lift"),
                 point("drum", 14, 45, 18, 27, "Find it on the drum"),
@@ -28,7 +28,7 @@
             ]
         },
         kitchen: {
-            name: "Kitchen", image: "scenes/kitchen.png", emoji: "🥣",
+            name: "Kitchen", image: "scenes/kitchen.webp", emoji: "🥣",
             locations: [
                 point("empty basket", 89, 76, 17, 28, "Look in the empty basket", "rock"),
                 point("blue bowl", 30, 55, 14, 13, "Look in the blue bowl", "rock"),
@@ -43,7 +43,7 @@
             ]
         },
         vegetables: {
-            name: "Vegetable Stall", image: "scenes/vegetable-stall.png", emoji: "🥕",
+            name: "Vegetable Stall", image: "scenes/vegetable-stall.webp", emoji: "🥕",
             locations: [
                 point("empty crate", 24, 78, 18, 17, "Look in the empty crate", "lift"),
                 point("carrot crate", 22, 50, 18, 16, "Look in the carrot crate"),
@@ -58,7 +58,7 @@
             ]
         },
         music: {
-            name: "Music Room", image: "scenes/music-room.png", emoji: "🎵",
+            name: "Music Room", image: "scenes/music-room.webp", emoji: "🎵",
             locations: [
                 point("empty music stand", 88, 39, 14, 17, "Look on the empty music stand", "tip"),
                 point("drum", 14, 42, 16, 17, "Look on the drum"),
@@ -73,7 +73,7 @@
             ]
         },
         grocery: {
-            name: "Grocery Store", image: "scenes/grocery-store.png", emoji: "🛒",
+            name: "Grocery Store", image: "scenes/grocery-store.webp", emoji: "🛒",
             locations: [
                 point("empty shopping basket", 40, 78, 18, 26, "Look in the empty shopping basket", "rock"),
                 point("cash register", 18, 54, 20, 25, "Look on the cash register"),
@@ -88,7 +88,7 @@
             ]
         },
         storeroom: {
-            name: "Storeroom", image: "scenes/storeroom.png", emoji: "📦",
+            name: "Storeroom", image: "scenes/storeroom.webp", emoji: "📦",
             locations: [
                 point("empty wooden crate", 54, 78, 25, 27, "Look in the empty wooden crate", "lift"),
                 point("space beneath the watering can", 32, 30, 13, 8, "Look beneath the watering can", "tip", 32, 18),
@@ -103,7 +103,7 @@
             ]
         },
         jungle: {
-            name: "Jungle Clearing", image: "scenes/jungle-clearing.png", emoji: "🌿",
+            name: "Jungle Clearing", image: "scenes/jungle-clearing.webp", emoji: "🌿",
             locations: [
                 point("empty tree hollow", 14, 29, 13, 25, "Look in the empty tree hollow", "peek"),
                 point("hollow log", 72, 42, 17, 22, "Look in the hollow log"),
@@ -118,7 +118,7 @@
             ]
         },
         zoo: {
-            name: "Zoo Path", image: "scenes/zoo-path.png", emoji: "🦒",
+            name: "Zoo Path", image: "scenes/zoo-path.webp", emoji: "🦒",
             locations: [
                 point("empty sign", 51, 32, 17, 17, "Look on the empty sign", "wobble"),
                 point("space under the bench", 26, 80, 22, 12, "Look under the bench", "wobble", 26, 68),

@@ -4,18 +4,18 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#211b43"><meta name="description" content="Order numbers with a circus animal parade. Drag number cards onto animal heads to practise ascending and descending order.">
     <title>Number Line-Up — FuNumber Games</title>
-    <link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="../touch-gestures.css"><link rel="stylesheet" href="number-line-up.css">
+    <link rel="stylesheet" href="../site.css?v=game-art"><link rel="stylesheet" href="../touch-gestures.css"><link rel="stylesheet" href="number-line-up.css">
     <script src="../analytics.js" defer></script><script src="game-logic.js" defer></script><link rel="stylesheet" href="../ray-stars.css"><script defer src="../ray-stars.js"></script><script src="number-line-up.js" defer></script>
     <script defer src="../game-progress.js" data-game="number-line-up"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
 </head>
 <body class="site-page lineup-page">
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img class="nav-logo" src="../FuNumber-logo.jpg" alt=""><span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span></a>
+    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt=""><span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span></a>
     <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button class="how-to-play-trigger" type="button" id="openHelp">How to Play</button></nav>
 </header>
 <main class="lineup-shell">
@@ -34,7 +34,7 @@
         <div class="play-layout">
             <div class="stage-cabinet" id="stageCabinet">
             <section class="circus-scene" id="scene" aria-label="Circus animal stage">
-                <img class="stage-art" src="circus-stage.png" alt="" draggable="false">
+                <img class="stage-art" src="circus-stage.webp" alt="" draggable="false">
                 <div class="marquee-title" aria-hidden="true">Number Line-Up</div>
                 <div id="animals" class="animal-layer"></div>
                 <div id="confetti" class="confetti-layer" aria-hidden="true"></div>
@@ -65,7 +65,7 @@
         <p>I’ll show you how to line up your numbers by looking at the animals’ heights!</p>
     </div>
     <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Number Line-Up how-to-play video">
-        <source src="how-to-play.mp4" type="video/mp4">
+        <source data-src="how-to-play.mp4" type="video/mp4">
         <a href="how-to-play.mp4">Download the how-to-play video</a>.
     </video>
     <ol><li>Look at the animals’ heights. A shorter animal needs a smaller number; a taller animal needs a bigger number.</li><li>Drag each number card onto an animal’s head. You can also tap a card, then tap an animal’s head.</li><li>To change a number, drag it to another head, or tap it and then another head. Tap the tray to bring a selected number back.</li><li>Press Check Order when all the cards are placed. You can fix mistakes and try again.</li><li>The animals reverse their line-up between rounds, so you practise both ascending and descending order. Complete six rounds for the final bow!</li></ol></dialog>

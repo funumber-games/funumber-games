@@ -256,7 +256,7 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
 </head>
 <body>
 <header class="global-header">
@@ -320,7 +320,7 @@
             <p>I’ll show you how to help the shapes escape!</p>
         </div>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Shape Escape how-to-play video">
-            <source src="how-to-play.mp4" type="video/mp4">
+            <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
         </video><p>1. Spin the wheel to see which shape wants to get out.</p><p>2. Tap a window with the same shape. Some 3D shapes fit more than one window.</p><p>3. A correct window opens and the shape escapes. Three mistakes in a row end the game.</p><p>4. Free every shape to win!</p></section></div>
 <div class="dialog-backdrop" id="endDialog" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle"><section class="dialog-card" id="endCard"><div class="dialog-emoji" id="endEmoji" aria-hidden="true"></div><h2 id="endTitle"></h2><p id="endMessage"></p><div class="dialog-actions"><button type="button" class="action-button" id="playAgainButton">Play Again</button><button type="button" class="action-button mode-button" id="endModeButton">Change Mode</button></div></section></div>

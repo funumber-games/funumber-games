@@ -186,13 +186,13 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
 </head>
 <body>
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img src="../FuNumber-logo.jpg" alt=""><span>FuNumber <strong>Games</strong><sup>®</sup></span></a>
+    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt=""><span>FuNumber <strong>Games</strong><sup>®</sup></span></a>
     <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button class="how-button" id="howButton" type="button">How to Play</button></nav>
 </header>
 
@@ -214,7 +214,7 @@
     <div class="live-status" aria-live="polite"><span class="status-card" id="roundStatus">Number 1 of 3</span><span id="challengeProgress" class="ray-star-progress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="status-card hearts" id="heartStatus" aria-label="3 mistakes remaining">♥ ♥ ♥</span></div>
         <div class="circus" id="circus">
             <div class="stage-display">
-                <img class="circus-bg" src="spell-the-number-circus-clean.png" alt="">
+                <img class="circus-bg" src="spell-the-number-circus-clean.webp" alt="">
                 <div class="number-marquee" id="targetNumber">4</div>
                 <div class="word-slots" id="wordSlots" aria-label="Number word spelling"></div>
             </div>
@@ -231,7 +231,7 @@
             <p>I’ll show you how to spell the number on the stage!</p>
         </div>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Spell the Number how-to-play video">
-            <source src="how-to-play.mp4" type="video/mp4">
+            <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
         </video><ol><li>Look at the large number above the stage.</li><li>In Simple or Moderate mode, tap the whole word that matches the number.</li><li>In Difficult mode, tap the letters from left to right. You can use a letter more than once.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p></section></div>
 <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="dialog"><h2 id="resultTitle">Congratulations!</h2><p id="resultMessage">You spelled every number!</p><button class="primary result-button" id="playAgainButton" type="button">Play Again</button></section></div>
@@ -270,9 +270,9 @@
         ]
     };
     const MODE_BACKGROUNDS={
-      easy:"spell-easy.png",
-      moderate:"spell-moderate.png",
-      difficult:"spell-difficult.png"
+      easy:"spell-easy.webp",
+      moderate:"spell-moderate.webp",
+      difficult:"spell-difficult.webp"
     };
     const byId=id=>document.getElementById(id);
     const elements={modePanel:byId("modePanel"),gamePanel:byId("gamePanel"),circus:byId("circus"),circusBg:document.querySelector(".circus-bg"),wordSlots:byId("wordSlots"),modeStatus:byId("modeStatus"),roundStatus:byId("roundStatus"),heartStatus:byId("heartStatus"),targetNumber:byId("targetNumber"),hint:byId("hint"),celebration:byId("celebration"),celebrationText:byId("celebrationText"),confetti:byId("confetti"),resultOverlay:byId("resultOverlay"),resultTitle:byId("resultTitle"),resultMessage:byId("resultMessage"),playAgainButton:byId("playAgainButton")};

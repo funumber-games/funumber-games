@@ -9,8 +9,11 @@
 html { scroll-behavior: smooth; }
 body.site-page {
     display: flex; min-height: 100vh; flex-direction: column; margin: 0; padding: 0; color: #fff;
-    background: linear-gradient(135deg, rgba(3,43,62,.78), rgba(2,111,126,.55) 54%, rgba(246,163,75,.32)), url("beach-background.jpg") center / cover fixed no-repeat;
+    background: linear-gradient(135deg, rgba(3,43,62,.78), rgba(2,111,126,.55) 54%, rgba(246,163,75,.32)), var(--site-beach, url("beach-background.jpg")) center / cover fixed no-repeat;
     font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+@media (max-width: 900px) {
+    body.site-page:not(.schools-page) { --site-beach: url("beach-compact.webp"); }
 }
 @supports (min-height: 100dvh) {
     body.site-page { min-height: 100dvh; }

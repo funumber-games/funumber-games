@@ -11,6 +11,10 @@ body {
     font-family: Arial, sans-serif;
 }
 
+@media (max-width: 900px) {
+    body { background-image: url("beach-compact.webp"); }
+}
+
 main {
     width: 100%;
     text-align: center;

@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Build two-digit orders with bundles of ten and loose colour pencils.">
     <title>Bundle Delivery — FuNumber Games</title>
-    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../site.css?v=game-art">
     <link rel="stylesheet" href="bundle-delivery.css">
     <script src="game-logic.js" defer></script>
     <link rel="stylesheet" href="../ray-stars.css">
@@ -20,14 +20,14 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
 </head>
 <body class="site-page bundle-page">
 <header class="global-header">
     <a class="brand" href="../index.html" aria-label="FuNumber Games home">
-        <img class="nav-logo" src="../FuNumber-logo.jpg" alt="">
+        <img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="">
         <span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
@@ -63,7 +63,7 @@
 
         <div class="bundle-layout">
             <div class="bundle-scene" id="bundleScene">
-                <img src="stationery-store.png" alt="A stationery shop with two wooden supply trays and a lined delivery basket">
+                <img src="stationery-store.webp" alt="A stationery shop with two wooden supply trays and a lined delivery basket">
 
                 <section class="order-card" aria-live="polite">
                     <span class="order-number" id="orderNumber">34</span>
@@ -120,7 +120,7 @@
             <p>I’ll show you how to pack bundles of ten and loose pencils for delivery!</p>
         </div>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Bundle Delivery how-to-play video">
-            <source src="how-to-play.mp4" type="video/mp4">
+            <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
         </video>
         <ol class="instruction-steps">

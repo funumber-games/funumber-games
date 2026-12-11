@@ -308,7 +308,7 @@ dialog h2 { font-size:2rem; margin:.2rem 0; }
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: url("build-a-number-background-v6.png") center / 100% 100% no-repeat;
+    background: url("build-a-number-background-v6.webp") center / 100% 100% no-repeat;
     transform: translateY(-2%);
     mask-image: linear-gradient(to right, transparent 22%, #000 25%, #000 75%, transparent 78%),
                 linear-gradient(to bottom, transparent 76%, #000 79%, #000 94%, transparent 96%);

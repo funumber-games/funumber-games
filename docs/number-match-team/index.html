@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Number Match Team Game | FuNumber Games</title>
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../style.css?v=game-art">
+    <link rel="stylesheet" href="../site.css?v=game-art">
     <link rel="stylesheet" href="team.css">
     <script defer src="../game-logic.js"></script>
     <script defer src="../team-setup.js"></script>
@@ -17,11 +17,11 @@
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js"></script>
+    <script defer src="../how-to-play-clip.js?v=deferred"></script>
 </head>
 <body class="site-page team-match">
 <header class="global-header">
-    <a class="brand" href="../index.html"><img class="nav-logo" src="../FuNumber-logo.jpg" alt="">FuNumber <strong>Games</strong></a>
+    <a class="brand" href="../index.html"><img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="">FuNumber <strong>Games</strong></a>
     <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button type="button" class="how-to-play-trigger" data-open-tutorial-dialog>How to Play</button></nav>
 </header>
 <main class="page-shell">
@@ -73,7 +73,7 @@
             <p>I’ll show you how teams take turns on one screen!</p>
         </div>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Number Match Team Game how-to-play video">
-            <source src="how-to-play.mp4" type="video/mp4">
+            <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
         </video>
         <p>Choose two to five teams on one screen. Spin once per round. When your board appears, tap an empty square beside the matching number in the same 3 × 3 block. Tap <strong>Done Matching</strong> to pass the turn. The first team to clear its board wins.</p>

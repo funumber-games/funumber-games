@@ -10,15 +10,29 @@
         video.currentTime = 0;
     }
 
-    if (dialog instanceof HTMLDialogElement) {
+    const nativeDialog = dialog instanceof HTMLDialogElement;
+    if (nativeDialog) {
         document.querySelector("[data-open-tutorial-dialog]")?.addEventListener("click", () => dialog.showModal());
-        dialog.addEventListener("close", resetVideo);
-    } else {
-        // Custom instruction overlays can close with the hidden attribute or class.
-        new MutationObserver(() => {
-            if (dialog.hidden || dialog.classList.contains("hidden")) resetVideo();
-        }).observe(dialog, { attributes: true, attributeFilter: ["class", "hidden"] });
     }
+
+    function syncVideo() {
+        const isOpen = nativeDialog ? dialog.open : !dialog.hidden && !dialog.classList.contains("hidden");
+        if (!isOpen) {
+            resetVideo();
+            return;
+        }
+        const source = video.querySelector("source[data-src]");
+        if (!source) return;
+        source.src = source.dataset.src;
+        delete source.dataset.src;
+        video.load();
+    }
+
+    new MutationObserver(syncVideo).observe(dialog, {
+        attributes: true,
+        attributeFilter: nativeDialog ? ["open"] : ["class", "hidden"]
+    });
+    syncVideo();
 
     window.addEventListener("pagehide", resetVideo);
 })();
