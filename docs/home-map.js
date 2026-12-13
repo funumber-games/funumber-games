@@ -3,7 +3,7 @@
     const stops = Array.from(map.querySelectorAll(".game-list-card"));
     const penguin = map.querySelector(".map-penguin");
     const art = [...penguin.querySelectorAll("img")];
-    const resume = document.querySelector("#map-continue");
+    const startPlaying = document.querySelector("#start-playing");
     const welcome = document.querySelector("#map-welcome-text");
     const hearRay = document.querySelector("#map-hear-ray");
     const rayAudio = new Audio();
@@ -31,11 +31,7 @@
     function refreshProgress() {
         const last = ids.indexOf(store.last());
         const stars = ids.map(id => store.hasStar(id));
-        const suggested = last < 0 ? 0 : stars[last]
-            ? stars.findIndex((star, index) => !star && index > last)
-            : last;
-        const target = suggested < 0 ? stars.indexOf(false) : suggested;
-        resume.href = stops[target < 0 ? last : target].href;
+        startPlaying.href = stops[last < 0 ? 0 : last].href;
         stops.forEach((stop, index) => { stop.querySelector(".map-star").hidden = !stars[index]; });
     }
 
@@ -75,7 +71,7 @@
                 y: rect.top + rect.height / 2 - bounds.top - map.clientTop };
         };
         const middle = map.clientWidth / 2;
-        const start = { x: middle, y: center(map.querySelector(".map-start strong")).y + 21 };
+        const start = { x: middle, y: center(map.querySelector(".map-start")).y + 21 };
         const endpoints = stops.map(stop => center(stop.querySelector(".map-entrance")));
         const columns = matchMedia("(max-width: 620px)").matches ? 2 : 4;
         const junctions = endpoints.map((point, index) => {
@@ -210,7 +206,6 @@
         if (selected) openGame(selected);
     }));
     stops.forEach(stop => stop.addEventListener("click", event => select(event, stop)));
-    resume.addEventListener("click", event => select(event, stops.find(stop => stop.href === resume.href)));
     new ResizeObserver(drawRoad).observe(map);
     hearRay.hidden = false;
     hearRay.addEventListener("click", speakWelcome);

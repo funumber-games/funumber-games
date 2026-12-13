@@ -10,10 +10,10 @@
     <meta name="description" content="Play free interactive maths and number games for children. Practise counting, number recognition, place value, shapes, spelling and mental maths.">
     <title>Free Maths Games for Kids | FuNumber Games</title>
     <link rel="stylesheet" href="site.css?v=mobile-art">
-    <link rel="stylesheet" href="home-map.css?v=ray-button-clearance">
+    <link rel="stylesheet" href="home-map.css?v=start-playing">
     <script defer src="game-progress.js?v=star-card-2"></script>
     <link rel="stylesheet" href="star-card.css?v=2">
-    <script defer src="home-map.js?v=star-card-count-removed"></script>
+    <script defer src="home-map.js?v=start-playing"></script>
 </head>
 <body class="site-page home-page">
 <header class="global-header">
@@ -32,6 +32,7 @@
         <div class="hero-copy">
             <p class="eyebrow"><span>✦</span> PLAY • SPIN • LEARN</p>
             <h1>Big smiles.<br><span>Bigger learning.</span></h1>
+            <a id="start-playing" href="build-a-number/index.html">Start Playing <span aria-hidden="true">▶</span></a>
             <p class="hero-description">Play colourful online maths and number games that help children practise counting, number recognition, addition, subtraction, place value, shapes, sorting and number spelling.</p>
             <p class="age-note">A playful challenge for ages 3–7</p>
         </div>
@@ -46,23 +47,14 @@
         </div>
     </section>
 
-    <section class="games-section page-shell" id="games" aria-labelledby="games-title">
-        <div class="map-section-heading">
-            <div class="section-heading">
-                <h2 id="games-title">Your Game Map</h2>
-            </div>
-            <div class="map-resume">
-                <a id="map-continue" href="build-a-number/index.html">Continue Playing</a>
+    <section class="games-section page-shell" id="games" aria-label="Game map">
+        <div class="adventure-map">
+            <div class="map-start">
+                <p id="map-welcome-text" class="map-welcome-text">Welcome to FuNumber Games! I’m Ray, your penguin guide. Pick your stop on the map to begin your journey!</p>
                 <button type="button" id="open-star-card" aria-haspopup="dialog" aria-controls="star-card">
                     <span class="star-card-button-icon" aria-hidden="true">★</span>
                     <span>Star Card</span>
                 </button>
-            </div>
-        </div>
-        <div class="adventure-map">
-            <div class="map-start">
-                <p id="map-welcome-text" class="map-welcome-text">Welcome to FuNumber Games! I’m Ray, your penguin guide. Pick your stop on the map to begin your journey!</p>
-                <strong>Pick your stop to play</strong>
             </div>
             <svg class="map-road" aria-hidden="true">
                 <path class="map-road-edge"></path>
