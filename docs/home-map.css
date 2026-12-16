@@ -96,7 +96,9 @@
     text-decoration: none;
     transform: none;
 }
-.adventure-map .game-list-card:is(:hover,:focus-visible,[data-selected]) { outline: 3px solid #087c78; outline-offset: 3px; transform: none; }
+.adventure-map .game-list-card:is(:hover,:focus-visible) { outline: 3px solid #087c78; outline-offset: 3px; transform: none; }
+.adventure-map .game-list-card[data-selected] { outline: 4px solid #fff1a8; outline-offset: 3px; box-shadow: 0 0 0 8px #9c5c21, 0 0 18px #fff1a8; transform: none; }
+.adventure-map .game-list-card[data-selected] .game-list-icon { background: #ffe079; box-shadow: 0 0 0 3px #fff4c4; }
 .adventure-map .game-list-card[data-arrived] { outline: 4px solid #00776e; box-shadow: 0 0 0 9px #edffbbaa, 0 0 22px #fff4a0; }
 .map-first-flag { position: absolute; left: 7px; bottom: calc(100% + 8px); z-index: 1; padding: 3px 13px 3px 6px; background: #a8322f; color: #fff9e3; clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%); font-size: .75rem; font-weight: 900; white-space: nowrap; }
 .adventure-map .game-list-card:has(.map-first-flag)::before { content: ""; position: absolute; bottom: 100%; left: 6px; width: 3px; height: 32px; background: #e5bd72; box-shadow: 1px 0 #8d572e; }
