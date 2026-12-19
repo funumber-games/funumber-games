@@ -9,7 +9,7 @@
   <meta name="description" content="Build three-digit numbers with hundreds, tens, and ones in a colorful place-value game.">
   <title>Place Value Builder — FuNumber Games</title>
   <link rel="stylesheet" href="../ray-stars.css">
-    <script src="../ray-stars.js"></script>
+    <script src="../ray-stars.js?v=direct-play"></script>
     <script src="game-logic.js"></script>
   <!-- Tower, selection, and feedback selectors also match elements and classes created by the game script. -->
   <!--suppress CssUnusedSymbol -->
@@ -599,5 +599,6 @@
     byId("howButton").addEventListener("click",()=>byId("instructions").classList.remove("hidden"));byId("closeHow").addEventListener("click",()=>byId("instructions").classList.add("hidden"));byId("instructions").addEventListener("click",event=>{if(event.target===byId("instructions"))byId("instructions").classList.add("hidden");});
     buildColumns();
   </script>
+    <script defer src="../direct-play.js"></script>
 </body>
 </html>

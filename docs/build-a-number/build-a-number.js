@@ -275,6 +275,10 @@
     byId('build-star-progress').hidden=false;
     renderStars();
     begin(state.numberDeck.shift(),false);
+    if (globalThis.FuNumberDirectPlay) {
+      globalThis.FuNumberDirectPlay = false;
+      return;
+    }
     showChallenge(0, () => speak(`Build the number ${state.number}. Choose a shape.`));
   }));
   byId('changeModeBtn').addEventListener('click',()=>{state.roundId += 1; pendingStar = false; byId('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});

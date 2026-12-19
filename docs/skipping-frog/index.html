@@ -177,7 +177,7 @@
     </div>
   </dialog>
   <script src="game-logic.js"></script>
-  <script src="../ray-stars.js"></script>
+  <script src="../ray-stars.js?v=direct-play"></script>
   <script>
     "use strict";
     const byId=id=>document.getElementById(id),{MAX_STONE,MAX_ERRORS,MODES,expectedStone,isCorrectStone,isRoundComplete,mistakesRemaining}=window.SkippingFrogLogic,WHEEL_COLORS=["#ff6b6b","#39aaf0","#52c79f","#9d6ee2","#f6bd3f","#eb5ba6","#49c6d8","#91cf4f"];
@@ -496,5 +496,6 @@
     window.addEventListener("resize", resizeRiver);
     Promise.all([loadImage("woodland-creek.jpg"),loadImage("river-hop-frog.png")]).then(([creek,frog])=>{assets.creek=creek;assets.frog=frog;state.phase="ready";byId("riverLoading").classList.add("hidden");byId("startButton").disabled=false;byId("startButton").textContent="Let’s Go!";scheduleRender()}).catch(()=>{byId("riverLoading").textContent="The river artwork could not load.";byId("startButton").textContent="Artwork unavailable"});
   </script>
+    <script defer src="../direct-play.js"></script>
 </body>
 </html>

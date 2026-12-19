@@ -107,7 +107,7 @@ function returnToModeSelection() {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
-function startGame(modeKey) {
+function startGame(modeKey, { showIntro = true } = {}) {
     hasSpun = false;
     currentMode = modeKey;
     const run = ++gameRun;
@@ -137,9 +137,14 @@ function startGame(modeKey) {
 
     startButton.textContent = "Start / Reset";
     changeModeButton.classList.remove("hidden");
-    stars.intro(() => {
-        if (run === gameRun) speakInstruction("Press Spin. Listen for the number, then tap an empty square beside the same number in its three by three block.");
-    });
+    const instruction = "Press Spin. Listen for the number, then tap an empty square beside the same number in its three by three block.";
+    if (showIntro) {
+        stars.intro(() => {
+            if (run === gameRun) speakInstruction(instruction);
+        });
+    } else {
+        speakInstruction(instruction, false);
+    }
 }
 
 function buildTable(config) {
@@ -373,4 +378,10 @@ function endGame(message, outcome) {
     if (won) afterCelebration(narration, celebrationTimings.finalDelayMs, () => {
         stars.finish(undefined, () => startGame(currentMode));
     });
+}
+
+const linkedMode = new URLSearchParams(window.location.search).get("mode");
+if (Object.hasOwn(modes, linkedMode)) {
+    document.querySelector(`input[name="mode"][value="${linkedMode}"]`).checked = true;
+    startGame(linkedMode, { showIntro: false });
 }

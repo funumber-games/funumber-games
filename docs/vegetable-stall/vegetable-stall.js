@@ -407,6 +407,10 @@
         modePanel.classList.add("hidden");
         gamePanel.classList.remove("hidden");
         clearReceivingBasket();
+        if (globalThis.FuNumberDirectPlay) {
+            stars.intro(startOrder);
+            return;
+        }
         state.busy = true;
         setFeedback("Mr. Ramesh is visiting the vegetable stall.");
         await speak("Mr. Ramesh has gone to buy vegetables at the vegetable stall. Please help him pack the vegetables.", { voiceRole:"male", pitch:1.18 });

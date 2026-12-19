@@ -182,7 +182,14 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
             else resume?.();
         },
         willAward() { return goals().includes(count + 1); },
-        intro(resume) { show(0, resume); },
+        intro(resume) {
+            if (globalThis.FuNumberDirectPlay) {
+                globalThis.FuNumberDirectPlay = false;
+                resume?.();
+            } else {
+                show(0, resume);
+            }
+        },
         advance(resume, replay) {
             count += 1;
             const earned = goals().indexOf(count) + 1;

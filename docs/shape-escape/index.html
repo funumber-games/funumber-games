@@ -261,7 +261,7 @@
     <script defer src="../game-progress.js" data-game="shape-escape"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <link rel="stylesheet" href="../ray-stars.css">
-    <script src="../ray-stars.js"></script>
+    <script src="../ray-stars.js?v=direct-play"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css">
@@ -569,5 +569,6 @@
     openInstructions.addEventListener("click",()=>{instructions.hidden=false;closeInstructions.focus();});closeInstructions.addEventListener("click",()=>{instructions.hidden=true;openInstructions.focus();});instructions.addEventListener("click",event=>{if(event.target===instructions){instructions.hidden=true;openInstructions.focus();}});endDialog.addEventListener("click",event=>{if(event.target===endDialog)returnToModes();});
 })();
 </script>
+    <script defer src="../direct-play.js"></script>
 </body>
 </html>

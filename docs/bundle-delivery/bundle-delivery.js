@@ -419,7 +419,7 @@
         state.round = 1;
         modePanel.classList.add("hidden");
         gamePanel.classList.remove("hidden");
-        const showDemo = state.mode === "simple" && !state.demoShown;
+        const showDemo = state.mode === "simple" && !state.demoShown && !globalThis.FuNumberDirectPlay;
         stars.reset();
         startOrder({ announce: false });
         if (!showDemo) stars.intro(announceOrder);
