@@ -256,6 +256,7 @@
 
     spin.addEventListener("click", () => {
         if (spin.disabled) return;
+        globalThis.FuNumberProgress?.start();
         if (maths) {
             puzzle = GameRules.chooseMathSpinPuzzle(GameRules.getMathSpinOperations(byId("mode").value), game.answerLimit, game.recentNumbers);
             solutionButton.disabled = true;

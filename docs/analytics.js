@@ -13,6 +13,12 @@
         ad_user_data: "denied",
         ad_personalization: "denied"
     });
+    globalThis.FuNumberAnalytics = {
+        trackGame(event, gameId) {
+            gtag("event", event, { game_id: gameId });
+        }
+    };
+
     gtag("js", new Date());
     gtag("config", measurementId, {
         allow_google_signals: false,

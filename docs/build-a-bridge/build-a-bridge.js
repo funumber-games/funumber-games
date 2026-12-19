@@ -298,6 +298,7 @@
 
     function placeBlock() {
         if (state.phase !== "measure" || state.placed >= state.supply) return;
+        globalThis.FuNumberProgress?.start();
         state.placed += 1;
         renderPlacedBlocks();
         renderSupply();

@@ -227,6 +227,7 @@
         const toy = currentToy();
         const outcome = rules.getOutcome(toy, state.orientationIndex, station);
         if (!outcome) return;
+        globalThis.FuNumberProgress?.start();
         const runId = ++state.runId;
         state.busy = true;
         state.tests += 1;

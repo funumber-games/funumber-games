@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 
 const script = readFileSync(new URL("../docs/game-progress.js", import.meta.url), "utf8");
 
-function page(game, localStorage, links = []) {
+function page(game, localStorage, links = [], trackGame) {
     const context = {
         document: {
             currentScript: { src: "https://example.test/games/game-progress.js", dataset: { game } },
@@ -12,6 +12,7 @@ function page(game, localStorage, links = []) {
         },
         URL,
         localStorage,
+        FuNumberAnalytics: trackGame ? { trackGame } : undefined,
     };
     runInNewContext(script, context);
     return context.FuNumberProgress;
@@ -44,4 +45,20 @@ it("marks links from a game to its homepage", () => {
     page("build-a-bridge", { setItem() {} }, [home, help]);
     expect(home.href).toBe("https://example.test/games/index.html?fromGame=build-a-bridge");
     expect(help.href).toBe("https://example.test/games/how-to-play/");
+});
+
+it("reports only the first gameplay action and successful completion on a game page", () => {
+    const events = [];
+    const trackGame = (...event) => events.push(event);
+    const storage = { getItem: () => null, setItem() {} };
+    const progress = page("build-a-number", storage, [], trackGame);
+    expect(events).toEqual([]);
+    progress.start();
+    progress.start();
+    progress.complete();
+    progress.complete();
+    expect(events).toEqual([
+        ["game_start", "build-a-number"],
+        ["game_complete", "build-a-number"],
+    ]);
 });

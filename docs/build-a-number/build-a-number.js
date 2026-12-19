@@ -195,6 +195,7 @@
     if(!state.selected||state.locked){speak('Choose a shape first.');return;}
     const piece=getPiece(state.selected), target=state.parts.find(p=>p.id===targetId);
     if(!L.accepts(piece,target)){speak(`That piece needs a different place${piece.rotation!==target.rotation?' or turn':''}. Try again.`);return;}
+    globalThis.FuNumberProgress?.start();
     state.history.push({type:'place',targetId,pieceId:piece.pieceId}); state.placed.add(targetId); piece.used=true; state.selected=null; render();
     if (L.isComplete(state.parts, [...state.placed])) {
       finish();

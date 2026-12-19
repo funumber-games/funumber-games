@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script defer src="../analytics.js"></script>
+    <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Remember colorful number and emoji pairs, spin the wheel, and find each hidden match in Memory Box.">
@@ -221,7 +221,7 @@
         }
         @media (prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
     </style>
-    <script defer src="../game-progress.js" data-game="memory-box"></script>
+    <script defer src="../game-progress.js?v=game-events" data-game="memory-box"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play"></script>
@@ -461,6 +461,7 @@
     }
 
     function startMemorizationClock() {
+        globalThis.FuNumberProgress?.start();
         let remaining = 10;
         narrator.speak("You have ten seconds to remember the number and picture on each card.");
         countdownBar.style.setProperty("--duration", `${remaining}s`);

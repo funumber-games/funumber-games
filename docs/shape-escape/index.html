@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script defer src="../analytics.js"></script>
+    <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Spin for a shape and help it escape through a matching window in Shape Escape.">
@@ -258,7 +258,7 @@
             }
         }
     </style>
-    <script defer src="../game-progress.js" data-game="shape-escape"></script>
+    <script defer src="../game-progress.js?v=game-events" data-game="shape-escape"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play"></script>
@@ -476,6 +476,7 @@
 
     function spin(){
         if(phase!=="ready"||!remaining.length)return;
+        globalThis.FuNumberProgress?.start();
         phase="spinning";spinButton.disabled=true;active=null;activeShape.textContent="The wheel is spinning…";setStatus("Watch the wheel to see which shape needs help!");speakInstruction("The wheel is spinning.");
         for(const button of windowGrid.querySelectorAll(".shape-window"))button.disabled=true;
         const index=Math.floor(Math.random()*remaining.length),step=360/remaining.length,center=(index+.5)*step;

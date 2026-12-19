@@ -231,6 +231,7 @@
 
     async function chooseVegetable(button, id) {
         if (state.busy || state.answered || logic.isComplete(state.order, state.packedCounts)) return;
+        globalThis.FuNumberProgress?.start();
         const active = logic.activePart(state.order, state.packedCounts);
         if (!logic.canAccept(state.order, state.packedCounts, id)) {
             button.classList.remove("wrong");

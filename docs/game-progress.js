@@ -11,6 +11,15 @@
     }
     const script = document.currentScript;
     const game = script?.dataset.game;
+    let started = false;
+    let completed = false;
+
+    function start() {
+        if (!game || started) return;
+        started = true;
+        globalThis.FuNumberAnalytics?.trackGame("game_start", game);
+    }
+
     globalThis.FuNumberProgress = {
         last: () => read(lastKey),
         takeGameReturn: () => {
@@ -30,7 +39,15 @@
             write(lastKey, id);
             write(playedPrefix + id, "1");
         },
-        complete: () => { if (game) write(starPrefix + game, "1"); }
+        start,
+        complete: () => {
+            if (!game) return;
+            write(starPrefix + game, "1");
+            if (completed) return;
+            start();
+            completed = true;
+            globalThis.FuNumberAnalytics?.trackGame("game_complete", game);
+        }
     };
     if (game) {
         globalThis.FuNumberProgress.visit(game);

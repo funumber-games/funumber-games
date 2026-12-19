@@ -122,6 +122,7 @@
     }
 
     function preview() {
+        globalThis.FuNumberProgress?.start();
         phase = "preview";
         const total = game.superMode ? 20 : 10;
         const deadline = Date.now() + total * 1000;

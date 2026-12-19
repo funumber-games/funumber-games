@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script defer src="../analytics.js"></script>
+  <script defer src="../analytics.js?v=game-events"></script>
   <link rel="stylesheet" href="../touch-gestures.css">
   <title>Skipping Frog — FuNumber Games</title>
   <meta name="description" content="Guide a cheerful frog across a river by finding the next skip-counting number.">
@@ -116,7 +116,7 @@
     .end-card.win .primary { background: #eab94c; color: #183522; box-shadow: 0 4px #896627; }
 
   </style>
-    <script defer src="../game-progress.js" data-game="skipping-frog"></script>
+    <script defer src="../game-progress.js?v=game-events" data-game="skipping-frog"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <link rel="stylesheet" href="../ray-stars.css">
     <script defer src="../penguin-win.js"></script>
@@ -418,6 +418,7 @@
     stars.intro(() => speak(instruction))}
     function spinWheel() {
       if (state.phase !== "choose") return;
+      globalThis.FuNumberProgress?.start();
       window.speechSynthesis?.cancel();
       state.phase = "spinning";
       byId("spinButton").disabled = true;

@@ -206,6 +206,7 @@ function updateWheelSelection() {
 
 spinButton.addEventListener("click", () => {
     if (!currentMode || isSpinning || isClearingMatches || !gameOverPopup.classList.contains("hidden")) return;
+    globalThis.FuNumberProgress?.start();
     const config = modes[currentMode];
     if (GameRules.hasReachedSpinLimit(rotationsWithoutClick, config.rotationLimit)) {
         endGame("Try again!", "loss");

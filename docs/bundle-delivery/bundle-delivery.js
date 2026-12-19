@@ -218,6 +218,7 @@
         if (state.busy || state.delivered) return;
         if (kind === "bundle" && state.bundles >= 9) return setPrompt("The Tens compartment is full.", true);
         if (kind === "stick" && state.loose >= 10) return setPrompt("The Ones compartment is full. Return a pencil before adding another.", true);
+        globalThis.FuNumberProgress?.start();
         state.busy = true;
         source.disabled = true;
         await animateHop(source, kind, kind === "bundle" ? packedBundles : packedSticks);

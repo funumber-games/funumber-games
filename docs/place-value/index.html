@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script defer src="../analytics.js"></script>
+  <script defer src="../analytics.js?v=game-events"></script>
   <link rel="stylesheet" href="../touch-gestures.css">
   <meta name="theme-color" content="#073b4c">
   <meta name="description" content="Build three-digit numbers with hundreds, tens, and ones in a colorful place-value game.">
@@ -203,7 +203,7 @@
       #rollerDisplay { container-type: inline-size; }
     #rolledNumber { min-width: 0; padding-block: .16em; font-size: min(112px, 42cqi); }
   </style>
-    <script defer src="../game-progress.js" data-game="place-value"></script>
+    <script defer src="../game-progress.js?v=game-events" data-game="place-value"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
@@ -394,6 +394,7 @@
     function clearSelections(){state.selections={hundreds:null,tens:null,ones:null};PLACES.forEach(place=>renderSelection(place.key));}
     function select(key,value){
       if(state.busy||state.mode==="difficult")return;
+      globalThis.FuNumberProgress?.start();
       state.selections[key]=value;
       renderSelection(key,true);
       const spokenValue=towerSpeech(key,value);
@@ -563,6 +564,7 @@
       key.textContent=digit;
       key.addEventListener("click",()=>{
         if(state.busy||numberGuess.length>=3)return;
+        globalThis.FuNumberProgress?.start();
         numberGuess+=digit;
         renderNumberGuess();
         if(numberGuess.length===3)byId("checkNumber").focus();

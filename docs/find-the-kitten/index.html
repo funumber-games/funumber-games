@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <script defer src="../analytics.js"></script>
+    <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Explore colorful scenes, follow spatial clues, find digits, and reveal a playful kitten.">
@@ -308,7 +308,7 @@
             *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; transition-delay:0s!important; }
         }
     </style>
-    <script defer src="../game-progress.js" data-game="find-the-kitten"></script>
+    <script defer src="../game-progress.js?v=game-events" data-game="find-the-kitten"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
@@ -607,6 +607,7 @@
 
     function handleTap(index, button) {
         if (!state || state.locked) return;
+        globalThis.FuNumberProgress?.start();
         const result = rules.checkTap(state.turn, state.step, index);
         const location = rules.SCENES[state.theme].locations[index];
         animateLocation(button, location, result.correct ? "correct" : "wrong");

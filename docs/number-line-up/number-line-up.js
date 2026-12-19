@@ -141,6 +141,7 @@
     function clearMarks() { heads.forEach(head => head.classList.remove('incorrect', 'correct')); }
     function move(number, slot) {
         if (!round || solved) return;
+        globalThis.FuNumberProgress?.start();
         round = R.place(round, number, slot); selected = null; clearMarks(); render();
         feedback('Arrange the numbers in the same order as the animals’ heights. Check when you are ready.');
     }

@@ -279,6 +279,7 @@ function choosePuzzle(operations, answerLimit, history, random = Math.random) {
 operatorSpinButton.addEventListener("click", () => {
     if (!currentMode || rolling || clearingMatches || !gameOverPopup.classList.contains("hidden")) return;
     if (!beginNextRound()) return;
+    globalThis.FuNumberProgress?.start();
     clearAnswerReminder();
     matchesSinceLastSpin = GameRules.updateMatchStreak(matchesSinceLastSpin, "spin").count;
     const puzzle = choosePuzzle(currentOperations, modes[currentMode].answerLimit, recentAnswers);

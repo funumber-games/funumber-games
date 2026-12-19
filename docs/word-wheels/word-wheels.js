@@ -346,6 +346,7 @@
 
     function beginRound() {
         if (phase === "rolling" || phase === "active" || phase === "ended" || phase === "ending-delay") return;
+        globalThis.FuNumberProgress?.start();
         const startingNextRound = phase === "between";
         if (teamGame) {
             round = teamGame.round;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script defer src="../analytics.js"></script>
+    <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
     <meta name="description" content="Spell English number words with friendly circus animals.">
@@ -179,7 +179,7 @@
             .word-choice::before { position:absolute; inset:-4px -2px; content:""; }
         }
     </style>
-    <script defer src="../game-progress.js" data-game="spell-the-number"></script>
+    <script defer src="../game-progress.js?v=game-events" data-game="spell-the-number"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play"></script>
@@ -441,6 +441,7 @@
     }
     function chooseWord(value,button){
         if(state.locked||state.mode==="difficult") return;
+        globalThis.FuNumberProgress?.start();
         clearEasyHint();
         const target=state.targets[state.round];
         if(value!==target){
@@ -494,6 +495,7 @@
     }
     function chooseLetter(letter,button){
         if(state.locked||state.index>=state.letters.length) return;
+        globalThis.FuNumberProgress?.start();
         const expected=state.letters[state.index];
         if(letter!==expected){
             state.hearts=Math.max(0,state.hearts-1); state.locked=state.hearts===0; updateHearts(); const active=elements.wordSlots.querySelector(".active"); active?.classList.remove("wrong"); void active?.offsetWidth; active?.classList.add("wrong");
