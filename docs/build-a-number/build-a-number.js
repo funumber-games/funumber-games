@@ -9,6 +9,10 @@
   const challenge = byId('build-challenge');
   const continueChallenge = byId('build-challenge-continue');
   const starAudio = new Audio();
+  const welcome = byId('build-welcome');
+  const pieceCompliments = ['Nice fit!', 'Well done!'];
+  let nextCompliment = 0;
+  let welcomeSpeaking = false;
   let challengeTimer;
   let resumeChallenge;
   let pendingStar = false;
@@ -93,7 +97,7 @@
   function speak(text, { interrupt = true } = {}) {
     caption.textContent = text;
     if (!('speechSynthesis' in window)) return null;
-    if (interrupt) speechSynthesis.cancel();
+    if (interrupt && !welcomeSpeaking) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.rate = .82; u.pitch = 1.12; speechSynthesis.speak(u);
     return u;
   }
@@ -192,7 +196,12 @@
     const piece=getPiece(state.selected), target=state.parts.find(p=>p.id===targetId);
     if(!L.accepts(piece,target)){speak(`That piece needs a different place${piece.rotation!==target.rotation?' or turn':''}. Try again.`);return;}
     state.history.push({type:'place',targetId,pieceId:piece.pieceId}); state.placed.add(targetId); piece.used=true; state.selected=null; render();
-    if(L.isComplete(state.parts,[...state.placed])) finish(); else speak(`Great! ${state.placed.size} part${state.placed.size===1?'':'s'} placed.`);
+    if (L.isComplete(state.parts, [...state.placed])) {
+      finish();
+    } else {
+      speak(pieceCompliments[nextCompliment]);
+      nextCompliment = (nextCompliment + 1) % pieceCompliments.length;
+    }
   }
   function turnPiece(pieceId){ if(state.locked)return; const p=getPiece(pieceId); if(!p||p.used)return; state.selected=pieceId; state.history.push({type:'turn',pieceId:p.pieceId,from:p.rotation}); p.rotation=(p.rotation+45)%180; render(); speak(`Turned ${p.name}.`); }
   function launchConfetti(){
@@ -277,10 +286,22 @@
     begin(state.numberDeck.shift(),false);
     if (globalThis.FuNumberDirectPlay) {
       globalThis.FuNumberDirectPlay = false;
+      welcome.showModal();
       return;
     }
     showChallenge(0, () => speak(`Build the number ${state.number}. Choose a shape.`));
   }));
+  byId('build-welcome-play').addEventListener('click', () => {
+    if (!welcome.open) return;
+    welcome.close();
+    const announcement = speak(`Welcome to Fun Number Games dot com! Let’s build the number ${state.number}. Choose a shape.`, { interrupt: false });
+    if (announcement) {
+      welcomeSpeaking = true;
+      const finishWelcome = () => { welcomeSpeaking = false; };
+      announcement.addEventListener('end', finishWelcome, { once: true });
+      announcement.addEventListener('error', finishWelcome, { once: true });
+    }
+  });
   byId('changeModeBtn').addEventListener('click',()=>{state.roundId += 1; pendingStar = false; byId('modeOverlay').hidden=false; if('speechSynthesis' in window) speechSynthesis.cancel();});
   byId('hearBtn').addEventListener('click',()=>speak(`Build the number ${state.number}.`)); byId('nextBtn').addEventListener('click',next);
   byId('resetBtn').addEventListener('click',()=>begin(state.number));

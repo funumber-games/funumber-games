@@ -210,7 +210,10 @@ function startGame(modeKey) {
     game.classList.remove("hidden");
     startButton.textContent = "Start / Reset";
     changeModeButton.classList.remove("hidden");
-    stars.intro(() => speakInstruction("Welcome to Maths Spin! Solve maths puzzles to clear the board. Press Roll to choose two numbers and an operation. Work out the answer. Find that number on the board, then tap an empty square next to it."));
+    const opening = globalThis.FuNumberDirectPlay
+        ? "Tap Roll to make a maths puzzle. Solve it, then find the answer on the board."
+        : "Welcome to Maths Spin! Solve maths puzzles to clear the board. Press Roll to choose two numbers and an operation. Work out the answer. Find that number on the board, then tap an empty square next to it.";
+    stars.intro(() => speakInstruction(opening));
 }
 
 function spinButtonReset() {

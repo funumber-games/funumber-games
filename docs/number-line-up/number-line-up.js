@@ -176,16 +176,17 @@
         clearContext(); mode = chosenMode; roundIndex = 0; firstDirection = Math.random() < .5 ? 'ascending' : 'descending';
         document.body.classList.add('playing'); ui.modePanel.hidden = true; ui.finishPanel.hidden = true; ui.gamePanel.hidden = false;
         stars.reset();
-        stars.intro(startRound);
+        const directPlay = Boolean(globalThis.FuNumberDirectPlay);
+        stars.intro(() => startRound({ directPlay }));
     }
-    function startRound() {
+    function startRound({ directPlay = false } = {}) {
         clearContext(); ui.nextButton.disabled = false; solved = false; round = R.createRound(mode, R.directionForRound(firstDirection, roundIndex));
         ui.roundStatus.textContent = `Round ${roundIndex + 1} of ${TOTAL_ROUNDS}`; ui.modeStatus.textContent = animalNames(mode);
         const introduce = !introductionPlayed; introductionPlayed = true;
         buildAnimals(); buildCards(); render(); resize();
         prompt = introduce ? roundPrompt() : 'Look at the new line-up. Arrange the numbers in the same order as the animals’ heights.';
         feedback('Look at the heights. Give each animal its number.');
-        speak(introduce ? `Welcome to Number Line-Up! ${prompt}` : prompt);
+        speak(introduce && !directPlay ? `Welcome to Number Line-Up! ${prompt}` : prompt);
     }
     function showModes() {
         clearContext(); round = null; solved = false; document.body.classList.remove('playing');

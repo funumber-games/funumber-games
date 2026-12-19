@@ -412,7 +412,10 @@
         bestKey: () => `funumber:challenge:skipping-frog:${state.mode}`,
         nextGame: "../word-wheels/index.html", nextLabel: "Try Word Wheels"
     });
-    function resetBoard(){cancelMotion();state.runId++;state.activeSkip=0;state.currentValue=0;state.jumps=0;state.errors=0;state.phase="choose";state.cameraX=0;state.hoverValue=null;state.wheelRotation=0;renderWheelOptions();byId("wheel").style.setProperty("--wheel-angle","0deg");byId("wheel").style.setProperty("--counter-angle","0deg");byId("spinButton").disabled=false;byId("spinButton").textContent="SPIN";byId("promptTitle").textContent="Spin the wheel!";byId("promptText").textContent="The frog is waiting on Stone 0. Choose a skip number to begin.";byId("feedback").className="feedback";byId("feedback").textContent="Spin the wheel to choose the frog’s skip-counting path.";updateStatus();scheduleRender();stars.reset();stars.intro(()=>speak("Spin the wheel first to choose how far the frog will jump."))}
+    function resetBoard(){cancelMotion();state.runId++;state.activeSkip=0;state.currentValue=0;state.jumps=0;state.errors=0;state.phase="choose";state.cameraX=0;state.hoverValue=null;state.wheelRotation=0;renderWheelOptions();byId("wheel").style.setProperty("--wheel-angle","0deg");byId("wheel").style.setProperty("--counter-angle","0deg");byId("spinButton").disabled=false;byId("spinButton").textContent="SPIN";byId("promptTitle").textContent="Spin the wheel!";byId("promptText").textContent="The frog is waiting on Stone 0. Choose a skip number to begin.";byId("feedback").className="feedback";byId("feedback").textContent="Spin the wheel to choose the frog’s skip-counting path.";updateStatus();scheduleRender();stars.reset();const instruction = globalThis.FuNumberDirectPlay
+      ? "Let’s learn multiplication tables from Mr. Frog. Spin to find out how far to jump."
+      : "Spin the wheel first to choose how far the frog will jump.";
+    stars.intro(() => speak(instruction))}
     function spinWheel() {
       if (state.phase !== "choose") return;
       window.speechSynthesis?.cancel();
@@ -496,6 +499,6 @@
     window.addEventListener("resize", resizeRiver);
     Promise.all([loadImage("woodland-creek.jpg"),loadImage("river-hop-frog.png")]).then(([creek,frog])=>{assets.creek=creek;assets.frog=frog;state.phase="ready";byId("riverLoading").classList.add("hidden");byId("startButton").disabled=false;byId("startButton").textContent="Let’s Go!";scheduleRender()}).catch(()=>{byId("riverLoading").textContent="The river artwork could not load.";byId("startButton").textContent="Artwork unavailable"});
   </script>
-    <script defer src="../direct-play.js"></script>
+    <script defer src="../direct-play.js?v=welcome" data-welcome=""></script>
 </body>
 </html>

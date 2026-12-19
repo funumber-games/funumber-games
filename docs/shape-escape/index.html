@@ -569,6 +569,6 @@
     openInstructions.addEventListener("click",()=>{instructions.hidden=false;closeInstructions.focus();});closeInstructions.addEventListener("click",()=>{instructions.hidden=true;openInstructions.focus();});instructions.addEventListener("click",event=>{if(event.target===instructions){instructions.hidden=true;openInstructions.focus();}});endDialog.addEventListener("click",event=>{if(event.target===endDialog)returnToModes();});
 })();
 </script>
-    <script defer src="../direct-play.js"></script>
+    <script defer src="../direct-play.js?v=welcome" data-welcome="Let’s help the shapes escape."></script>
 </body>
 </html>
