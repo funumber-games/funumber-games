@@ -9,10 +9,10 @@
     <meta name="description" content="Measure a creek with equal blocks, choose the matching plank, and help a rabbit cross.">
     <title>Build a Bridge — FuNumber Games</title>
     <link rel="stylesheet" href="../site.css?v=game-art">
-    <link rel="stylesheet" href="build-a-bridge.css">
+    <link rel="stylesheet" href="build-a-bridge.css?v=carrot-bank">
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play" defer></script>
-    <script src="build-a-bridge.js?v=game-events" defer></script>
+    <script src="build-a-bridge.js?v=next-crossing" defer></script>
     <script src="../instructions.js" defer></script>
     <script defer src="../game-progress.js?v=game-events" data-game="build-a-bridge"></script>
     <link rel="stylesheet" href="../penguin-win.css">
@@ -71,19 +71,29 @@
             <span class="status-pill">Blocks placed <strong id="blockStatus">0</strong></span>
         </div>
 
+        <div class="journey-progress" aria-label="Picnic journey">
+            <span id="journeyDestination"></span>
+            <ol id="journeyStops" aria-label="Six journey stops">
+                <li></li><li></li><li></li><li></li><li></li><li></li>
+            </ol>
+        </div>
+
         <section class="instruction-bar" aria-live="polite">
             <div>
                 <strong id="instructionTitle">How many blocks wide is the creek?</strong>
                 <span id="instructionText">Tap the blocks to measure from one bank to the other.</span>
             </div>
-            <button type="button" class="voice-button" id="voiceButton" aria-label="Replay the instruction">🔊 Hear again</button>
+            <div class="journey-audio">
+                <button type="button" class="voice-button" id="voiceButton">Hear Again</button>
+                <button type="button" class="voice-button" id="muteButton" aria-pressed="false">Mute</button>
+            </div>
         </section>
 
         <div class="bridge-stage">
             <div class="river-view">
                 <div class="scene" id="scene" aria-label="A rabbit waiting beside a creek with measuring blocks and wooden planks">
-                    <img class="scene-background layout-background" id="sceneBackground" src="build-a-bridge-layout-white-rabbit.png" alt="A white rabbit beside a creek between two grassy banks with a wooden work area below.">
-                    <button type="button" class="next-button hidden" id="nextButton">Next Crossing →</button>
+                    <img class="scene-background" id="sceneBackground" src="journey/01-home.jpg" alt="">
+                    <span class="journey-effect" id="journeyEffect" hidden aria-hidden="true"></span>
 
                     <div class="measure-track" id="measureTrack" aria-label="Creek measuring line">
                         <span class="end-mark start-mark" aria-hidden="true"></span>
@@ -92,9 +102,9 @@
                         <span class="end-mark finish-mark" aria-hidden="true"></span>
                     </div>
 
-                    <img class="rabbit-cover" id="rabbitCover" src="build-a-bridge-crossing.png" alt="" aria-hidden="true">
                     <div class="bridge-plank hidden" id="bridgePlank" aria-hidden="true"></div>
                     <canvas class="rabbit-canvas" id="rabbitCanvas" role="img" aria-label="White rabbit waiting beside the creek and running across the bridge"></canvas>
+                    <button type="button" class="next-button hidden" id="nextButton">Next Crossing →</button>
                 </div>
             </div>
 
@@ -104,8 +114,9 @@
                     <div class="block-supply-row">
                         <div class="block-pile" id="blockPile"></div>
                         <div class="workbench-measure-actions">
-                            <button type="button" class="undo-button" id="undoButton" disabled>↶ Undo</button>
-                            <button type="button" class="done-button hidden" id="doneButton" disabled>Done Measuring</button>
+                            <button type="button" class="undo-button" id="recountButton" disabled>Recount</button>
+                            <button type="button" class="undo-button" id="undoButton" disabled>Undo</button>
+                            <button type="button" class="done-button hidden" id="doneButton" disabled>Done</button>
                         </div>
                     </div>
                 </section>
