@@ -10,6 +10,18 @@
         try { localStorage.setItem(key, value); } catch { /* Play still works with storage disabled. */ }
     }
     const script = document.currentScript;
+    // When opened from disk there is no web server to resolve a directory link.
+    if (script?.src.startsWith("file:")) {
+        document.querySelectorAll("a[href]").forEach(link => {
+            if (link.protocol === "file:" && link.pathname.endsWith("/")) link.pathname += "index.html";
+        });
+    } else if (script) {
+        // Keep explicit file targets in the markup, but use the canonical homepage online.
+        const home = new URL(".", script.src);
+        document.querySelectorAll('a[href^="../index.html#"]').forEach(link => {
+            link.pathname = home.pathname;
+        });
+    }
     const game = script?.dataset.game;
     let started = false;
     let completed = false;

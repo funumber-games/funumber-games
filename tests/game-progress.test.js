@@ -8,7 +8,8 @@ function page(game, localStorage, links = [], trackGame) {
     const context = {
         document: {
             currentScript: { src: "https://example.test/games/game-progress.js", dataset: { game } },
-            querySelectorAll: () => links,
+            querySelectorAll: selector => selector === "a[href]" ? links
+                : links.filter(link => link.href.includes("/index.html#")),
         },
         URL,
         localStorage,
@@ -39,10 +40,18 @@ it("keeps the game usable when browser storage is blocked", () => {
     expect(() => progress.complete()).not.toThrow();
 });
 
+it("keeps the FAQ team link on the canonical homepage without a game return", () => {
+    const teams = new URL("https://example.test/games/index.html#team-games");
+    page(undefined, {}, [teams]);
+    expect(teams.href).toBe("https://example.test/games/#team-games");
+});
+
 it("marks links from a game to its homepage", () => {
     const home = { href: "https://example.test/games/index.html" };
+    const map = new URL("https://example.test/games/index.html#games");
     const help = { href: "https://example.test/games/how-to-play/" };
-    page("build-a-bridge", { setItem() {} }, [home, help]);
+    page("build-a-bridge", { setItem() {} }, [home, map, help]);
+    expect(map.href).toBe("https://example.test/games/?fromGame=build-a-bridge#games");
     expect(home.href).toBe("https://example.test/games/index.html?fromGame=build-a-bridge");
     expect(help.href).toBe("https://example.test/games/how-to-play/");
 });

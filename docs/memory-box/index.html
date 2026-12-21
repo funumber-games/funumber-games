@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <link rel="canonical" href="https://www.funumbergames.com/memory-box/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
@@ -227,17 +228,17 @@
     <script src="../ray-stars.js?v=direct-play"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
-    <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js?v=deferred"></script>
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
     <link rel="stylesheet" href="../countdown-bar.css">
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
 </head>
 <body>
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home">FuNumber <strong>Games</strong><sup>®</sup></a>
+    <a class="brand" href="../" aria-label="FuNumber Games home">FuNumber <strong>Games</strong><sup>®</sup></a>
     <nav class="main-nav" aria-label="Main navigation">
-        <a href="../index.html">Home</a>
+        <a href="../">Home</a>
         <button type="button" class="how-to-play-trigger" id="openInstructions">How to Play</button>
     </nav>
 </header>
@@ -297,7 +298,19 @@
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Memory Box how-to-play video">
             <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
-        </video><p>1. Study the number and emoji pairs for 10 seconds.</p><p>2. When the pieces drop into the box, spin the wheel to reveal a pair.</p><p>3. Tap the empty square that held that pair. A correct match stays revealed and leaves the wheel.</p><p>4. Find every pair to win. Too many wrong picks end the game.</p></section>
+        </video><p>1. Study the number and emoji pairs for 10 seconds.</p><p>2. When the pieces drop into the box, spin the wheel to reveal a pair.</p><p>3. Tap the empty square that held that pair. A correct match stays revealed and leaves the wheel.</p><p>4. Find every pair to win. Too many wrong picks end the game.</p>
+        <section class="tutorial-skills" aria-labelledby="tutorialSkillsTitle">
+            <h3 id="tutorialSkillsTitle">Educational Skills and Benefits</h3>
+            <dl>
+                <dt>Visual memory</dt>
+                <dd>Practise remembering number-and-picture pairs after they are hidden.</dd>
+                <dt>Matching and recall</dt>
+                <dd>Connect the wheel’s target with the corresponding remembered pair.</dd>
+                <dt>Attention to detail</dt>
+                <dd>Notice both parts of a pair and distinguish it from similar choices.</dd>
+            </dl>
+        </section>
+    </section>
 </div>
 
 <div class="dialog-backdrop" id="endDialog" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <link rel="canonical" href="https://www.funumbergames.com/spell-the-number/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
@@ -185,15 +186,15 @@
     <script src="../ray-stars.js?v=direct-play"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
-    <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js?v=deferred"></script>
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
 </head>
 <body>
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home"><img src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt=""><span>FuNumber <strong>Games</strong><sup>®</sup></span></a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button class="how-button" id="howButton" type="button">How to Play</button></nav>
+    <a class="brand" href="../" aria-label="FuNumber Games home"><img src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt=""><span>FuNumber <strong>Games</strong><sup>®</sup></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../">Home</a><button class="how-button" id="howButton" type="button">How to Play</button></nav>
 </header>
 
 <main>
@@ -233,7 +234,19 @@
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Spell the Number how-to-play video">
             <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
-        </video><ol><li>Look at the large number above the stage.</li><li>In Simple or Moderate mode, tap the whole word that matches the number.</li><li>In Difficult mode, tap the letters from left to right. You can use a letter more than once.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p></section></div>
+        </video><ol><li>Look at the large number above the stage.</li><li>In Simple or Moderate mode, tap the whole word that matches the number.</li><li>In Difficult mode, tap the letters from left to right. You can use a letter more than once.</li><li>Finish every number before the hearts run out.</li></ol><p>You can also type letters on a physical keyboard.</p>
+        <section class="tutorial-skills" aria-labelledby="tutorialSkillsTitle">
+            <h3 id="tutorialSkillsTitle">Educational Skills and Benefits</h3>
+            <dl>
+                <dt>Number-word connections</dt>
+                <dd>Match a numeral with its written English number word.</dd>
+                <dt>Word recognition</dt>
+                <dd>Notice the spelling and appearance of different number words.</dd>
+                <dt>Letter sequencing</dt>
+                <dd>In Difficult mode, select letters in the correct order to spell the number.</dd>
+            </dl>
+        </section>
+    </section></div>
 <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="dialog"><h2 id="resultTitle">Congratulations!</h2><p id="resultMessage">You spelled every number!</p><button class="primary result-button" id="playAgainButton" type="button">Play Again</button></section></div>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
 

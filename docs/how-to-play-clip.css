@@ -41,3 +41,55 @@ dialog.help-window:has(#closeTutorial)::backdrop { background: #031f2dbf; }
     .tutorial-guide img { width: 44px; }
     .tutorial-guide + video.tutorial-clip { height: calc(39 * var(--tutorial-vh)); }
 }
+
+.tutorial-skills {
+    margin-top: 1.25rem;
+    border: 1px solid #97c9c3;
+    border-radius: 16px;
+    background: #fffdf6;
+    color: #254559;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.tutorial-skills h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -1px;
+    padding: 12px 16px;
+    border-radius: 16px 16px 0 0;
+    background: #075a65;
+    color: #fff;
+    font-size: clamp(1.05rem, 3vw, 1.25rem);
+    line-height: 1.25;
+}
+
+/* Open book beside the heading. */
+.tutorial-skills h3::before {
+    content: "";
+    flex: 0 0 26px;
+    height: 20px;
+    background: linear-gradient(90deg, #ffd166 46%, transparent 46% 54%, #ffd166 54%);
+    clip-path: polygon(0 0, 50% 14%, 100% 0, 100% 86%, 50% 100%, 0 86%);
+}
+
+.tutorial-skills dl {
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+.tutorial-skills dt {
+    color: #075a65;
+    font-weight: 800;
+}
+
+.tutorial-skills dd { margin: 2px 0 0; }
+
+.tutorial-skills dd + dt {
+    margin-top: 11px;
+    padding-top: 11px;
+    border-top: 1px solid #d0e5de;
+}

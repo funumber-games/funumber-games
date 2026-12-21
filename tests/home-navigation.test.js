@@ -24,23 +24,47 @@ describe("home page game navigation", () => {
   });
 
   it("links Word Wheels to its playable page", () => {
-    expect(homeMarkup).toContain('href="./word-wheels/index.html"');
+    expect(homeMarkup).toContain('href="./word-wheels/"');
     expect(existsSync(resolve(projectRoot, "docs/word-wheels/index.html"))).toBe(true);
   });
 
   it("links Roll or Stack to its playable page", () => {
-    expect(homeMarkup).toContain('href="roll-or-stack/index.html"');
+    expect(homeMarkup).toContain('href="roll-or-stack/"');
     expect(existsSync(resolve(projectRoot, "docs/roll-or-stack/index.html"))).toBe(true);
   });
 
   it("links Vegetable Stall to its playable page", () => {
-    expect(homeMarkup).toContain('href="vegetable-stall/index.html"');
+    expect(homeMarkup).toContain('href="vegetable-stall/"');
     expect(existsSync(resolve(projectRoot, "docs/vegetable-stall/index.html"))).toBe(true);
   });
 
   it("links Bundle Delivery to its playable page", () => {
-    expect(homeMarkup).toContain('href="bundle-delivery/index.html"');
+    expect(homeMarkup).toContain('href="bundle-delivery/"');
     expect(existsSync(resolve(projectRoot, "docs/bundle-delivery/index.html"))).toBe(true);
+  });
+
+  it("matches the sitemap, game links and canonical URLs", () => {
+    const docs = resolve(projectRoot, "docs");
+    const home = "https://www.funumbergames.com/";
+    const sitemap = readFileSync(resolve(docs, "sitemap.xml"), "utf8");
+    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    const stops = [...homeMarkup.matchAll(/<a class="game-list-card[^"]*" href="([^"]+)"/g)];
+    expect(homeMarkup).toContain('href="faq/">FAQs</a>');
+    const expected = [home, new URL("faq/", home).href, ...stops.map(([, href]) => new URL(href, home).href)];
+    expect(new Set(expected).size).toBe(expected.length);
+    expect(urls.sort()).toEqual(expected.sort());
+    for (const url of urls) {
+      expect(url).toMatch(/^https:\/\/www\.funumbergames\.com\/(?:[a-z-]+\/)?$/);
+      const html = readFileSync(resolve(docs, url.slice(home.length), "index.html"), "utf8");
+      const head = html.split("</head>")[0];
+      expect(head.match(/<link rel="canonical"[^>]*>/g)).toEqual([`<link rel="canonical" href="${url}">`]);
+      expect(head).not.toContain("noindex");
+      for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+        if (!href.includes("index.html") && !href.startsWith("../#")) continue;
+        expect(href).toMatch(/^\.\.\/index\.html#(games|team-games)$/);
+        expect(homeMarkup).toContain('id="' + new URL(href, url).hash.slice(1) + '"');
+      }
+    }
   });
 
   it("makes every game tile one link to a playable page", () => {
@@ -50,24 +74,24 @@ describe("home page game navigation", () => {
     tiles.forEach(([, href, content]) => {
       expect(content).toContain("<h3>");
       expect(content).not.toMatch(/<a\b|<button\b|Let’s Go!/);
-      expect(existsSync(resolve(projectRoot, "docs", href))).toBe(true);
+      expect(existsSync(resolve(projectRoot, "docs", href, "index.html"))).toBe(true);
     });
   });
 });
 
 
 it("places Number Line-Up between Place Value Builder and Maths Spin", () => {
-  const place=homeMarkup.indexOf('href="place-value/index.html"');
-  const lineup=homeMarkup.indexOf('href="number-line-up/index.html"');
-  const maths=homeMarkup.indexOf('href="equation/index.html"');
+  const place=homeMarkup.indexOf('href="place-value/"');
+  const lineup=homeMarkup.indexOf('href="number-line-up/"');
+  const maths=homeMarkup.indexOf('href="equation/"');
   expect(lineup).toBeGreaterThan(place); expect(lineup).toBeLessThan(maths);
   expect(existsSync(resolve(projectRoot,"docs/number-line-up/index.html"))).toBe(true);
 });
 
 it("links all four team games from the Team Games section", () => {
   const section = homeMarkup.match(/<section[^>]*id="team-games"[\s\S]*?<\/section>/)?.[0];
-  expect(section).toContain('href="number-match-team/index.html"');
-  expect(section).toContain('href="maths-spin-team/index.html"');
-  expect(section).toContain('href="word-wheels-team/index.html"');
-  expect(section).toContain('href="memory-box-team/index.html"');
+  expect(section).toContain('href="number-match-team/"');
+  expect(section).toContain('href="maths-spin-team/"');
+  expect(section).toContain('href="word-wheels-team/"');
+  expect(section).toContain('href="memory-box-team/"');
 });

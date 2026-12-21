@@ -75,8 +75,9 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
     const [continueButton, replayButton] = dialog.querySelectorAll("button");
     const [nextLink, mapLink] = dialog.querySelectorAll("a");
     dialog.querySelector("img").src = new URL("./map-art/penguin.png", rayStarsScriptUrl).href;
-    mapLink.href = new URL("./index.html#games", rayStarsScriptUrl).href;
-    nextLink.href = nextGame;
+    const local = rayStarsScriptUrl.startsWith("file:");
+    mapLink.href = new URL(local ? "./index.html#games" : "./#games", rayStarsScriptUrl).href;
+    nextLink.href = local ? nextGame : nextGame.replace(/index\.html(?=#|$)/, "");
     nextLink.textContent = nextLabel;
     const audio = new Audio();
     const phrases = [

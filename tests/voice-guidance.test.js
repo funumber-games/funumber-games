@@ -20,7 +20,8 @@ describe("spoken game guidance",()=>{
     expect(html).not.toContain('class="voice-guide');
     expect(script).toContain("SpeechSynthesisUtterance");
     expect(script).toContain("speakInstruction");
-    expect(html).not.toMatch(/https?:\/\//);
+    const canonical = `<link rel="canonical" href="https://www.funumbergames.com/${htmlPath.split("/")[1]}/">`;
+    expect(html.replace(canonical, "")).not.toMatch(/https?:\/\//);
   });
 
   it("keeps Number Match success feedback short and celebratory",()=>{

@@ -118,6 +118,7 @@ describe("Word Wheels voice guidance",()=>{
     expect(html).toContain('id="voiceInstruction"');
     expect(script).toContain("SpeechSynthesisUtterance");
     expect(script).toContain("speakInstruction");
-    expect(html).not.toMatch(/https?:\/\//);
+    const canonical = `<link rel="canonical" href="https://www.funumbergames.com/word-wheels/">`;
+    expect(html.replace(canonical, "")).not.toMatch(/https?:\/\//);
   });
 });

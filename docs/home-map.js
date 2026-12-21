@@ -14,7 +14,7 @@
     const gameUrls = stops.map(stop => new URL(stop.href));
     const ids = gameUrls.map(url => url.pathname.split("/").at(-2));
     const fromGame = referrer && gameUrls.some(url => url.origin === referrer.origin
-        && (url.pathname === referrer.pathname || url.pathname.replace(/index\.html$/, "") === referrer.pathname));
+        && url.pathname.replace(/index\.html$/, "") === referrer.pathname.replace(/index\.html$/, ""));
     const store = globalThis.FuNumberProgress;
     const walkingSpeed = 200;
     let mainRoad;

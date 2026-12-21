@@ -48,7 +48,8 @@ describe("Skipping Frog page integration", () => {
     expect(html).toContain('loadImage("woodland-creek.jpg")');
     expect(readFileSync(resolve(gameDir, "woodland-creek.jpg")).readUInt16BE(0)).toBe(0xffd8);
     expect(html).toContain('loadImage("river-hop-frog.png")');
-    expect(html).not.toMatch(/https?:\/\//);
+    const canonical = `<link rel="canonical" href="https://www.funumbergames.com/skipping-frog/">`;
+    expect(html.replace(canonical, "")).not.toMatch(/https?:\/\//);
   });
 
   it("hides the wheel and shows the selected skip on every viewport", () => {

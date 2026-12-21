@@ -2,29 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+    <link rel="canonical" href="https://www.funumbergames.com/build-a-number/">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <script defer src="../analytics.js?v=game-events"></script>
   <link rel="stylesheet" href="../touch-gestures.css">
   <title>Build a Number | FuNumber Games</title>
   <link rel="stylesheet" href="../site.css?v=game-art">
   <link rel="stylesheet" href="build-a-number.css?v=tap-to-play">
-    <script defer src="../game-progress.js?v=game-events" data-game="build-a-number"></script>
+    <script defer src="../game-progress.js?v=map-links" data-game="build-a-number"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
-    <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script src="../how-to-play-clip.js?v=deferred" defer></script>
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <script src="../how-to-play-clip.js?v=skills" defer></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play"></script>
 </head>
 <body>
   <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home">
+    <a class="brand" href="../" aria-label="FuNumber Games home">
       <img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="">
       <span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="../index.html">Home</a>
+      <a href="../">Home</a>
       <button id="helpBtn" type="button">How to Play</button>
     </nav>
   </header>
@@ -90,6 +91,17 @@
     </video>
     <p>Choose a shape, then tap its matching dotted place on the board. You can also drag a shape into place.</p>
     <p>Use <strong>Turn Piece</strong> when a shape faces the wrong way. Finish every part to build the number.</p>
+    <section class="tutorial-skills" aria-labelledby="tutorialSkillsTitle">
+        <h3 id="tutorialSkillsTitle">Educational Skills and Benefits</h3>
+        <dl>
+            <dt>Number recognition</dt>
+            <dd>Discover how straight lines, curves and circles combine to form numerals.</dd>
+            <dt>Visual observation</dt>
+            <dd>Notice differences between number shapes and select the pieces needed.</dd>
+            <dt>Spatial thinking</dt>
+            <dd>Work out how individual pieces fit together to make a complete number.</dd>
+        </dl>
+    </section>
   </dialog>
   <dialog id="build-challenge" aria-labelledby="build-challenge-title">
     <header class="build-challenge-head">
@@ -103,7 +115,7 @@
       </div>
       <button id="build-challenge-continue" type="button">Keep Playing</button>
       <div id="build-challenge-choices" hidden>
-        <a class="build-challenge-next" href="../build-a-bridge/index.html">Try Build a Bridge</a>
+        <a class="build-challenge-next" href="../build-a-bridge/">Try Build a Bridge</a>
         <button id="build-challenge-replay" type="button">Play Again</button>
         <a href="../index.html#games">Back to Map</a>
       </div>

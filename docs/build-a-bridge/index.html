@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <link rel="canonical" href="https://www.funumbergames.com/build-a-bridge/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
@@ -17,20 +18,20 @@
     <script defer src="../game-progress.js?v=game-events" data-game="build-a-bridge"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
-    <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script src="../how-to-play-clip.js?v=deferred" defer></script>
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <script src="../how-to-play-clip.js?v=skills" defer></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
 </head>
 <body class="site-page bridge-page">
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home">
+    <a class="brand" href="../" aria-label="FuNumber Games home">
         <img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="">
         <span>FuNumber <strong>Games</strong><sup class="registered-mark" aria-label="registered">®</sup></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
-        <a href="../index.html">Home</a>
+        <a href="../">Home</a>
         <button type="button" class="how-to-play-trigger" data-open-instructions>How to Play</button>
     </nav>
 </header>
@@ -142,16 +143,27 @@
         <p class="eyebrow">BUILD A BRIDGE</p>
         <h2 id="instructionsTitle">How to play</h2>
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Build a Bridge how-to-play video">
-            <source data-src="how-to-play.mp4" type="video/mp4">
-            <a href="how-to-play.mp4">Download the how-to-play video</a>.
+            <source data-src="how-to-play.mp4?v=picnic-journey" type="video/mp4">
+            <a href="how-to-play.mp4?v=picnic-journey">Download the how-to-play video</a>.
         </video>
         <ol class="instruction-steps">
-            <li><strong>Measure the creek</strong><span>Tap equal blocks and place them end to end across the line.</span></li>
-            <li><strong>Count the blocks</strong><span>Listen as every block lands, then finish the measurement.</span></li>
-            <li><strong>Choose a plank</strong><span>Tap the plank with the same length as the measured gap.</span></li>
-            <li><strong>Help the rabbit cross</strong><span>An exact plank makes a safe bridge. Short and long planks can be tried again.</span></li>
+            <li><strong>Measure the creek</strong><span>Tap +1 to add a block. Keep going until you reach the other bank.</span></li>
+            <li><strong>Count the blocks</strong><span>Count the whole row, including any blocks already there. Tap Done if you see it.</span></li>
+            <li><strong>Choose a plank</strong><span>Pick the plank with one section for each block you counted.</span></li>
+            <li><strong>Reach the picnic</strong><span>When Rabbit hops across, tap Next Crossing. Build all six bridges to reach the picnic!</span></li>
         </ol>
-        <p class="instruction-tip">There is no timer or penalty. Use Undo whenever you want to change the measurement.</p>
+        <p class="instruction-tip">Try Recount to hear the numbers again, or Undo to take back a block you added.</p>
+        <section class="tutorial-skills" aria-labelledby="tutorialSkillsTitle">
+            <h3 id="tutorialSkillsTitle">Educational Skills and Benefits</h3>
+            <dl>
+                <dt>Counting and measuring</dt>
+                <dd>Measure a gap using equal-sized blocks placed end to end.</dd>
+                <dt>Comparing lengths</dt>
+                <dd>Explore “too short,” “too long” and “just right” when choosing a plank.</dd>
+                <dt>Problem-solving</dt>
+                <dd>Help Bunny Rabbit complete a six-stop adventure by checking measurements, completing missing blocks and trying again.</dd>
+            </dl>
+        </section>
     </section>
 </div>
 

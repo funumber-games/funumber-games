@@ -66,7 +66,8 @@ describe('Build a Number game logic', () => {
 
   it('keeps all artwork and scripts inside the game folder', () => {
     const html = readFileSync(resolve(gameDir, 'index.html'), 'utf8');
-    expect(html).not.toMatch(/https?:\/\//);
+    const canonical = `<link rel="canonical" href="https://www.funumbergames.com/build-a-number/">`;
+    expect(html.replace(canonical, "")).not.toMatch(/https?:\/\//);
     expect(existsSync(resolve(gameDir, 'build-a-number-background-v6.png'))).toBe(true);
     expect(existsSync(resolve(gameDir, 'number-reference-0-9.png'))).toBe(true);
   });

@@ -21,6 +21,8 @@
             resetVideo();
             return;
         }
+        // Reopen at the video even after reading the last section of the instructions.
+        video.closest(".help-window")?.scrollTo(0, 0);
         const source = video.querySelector("source[data-src]");
         if (!source) return;
         source.src = source.dataset.src;

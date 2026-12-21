@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <link rel="canonical" href="https://www.funumbergames.com/shape-escape/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
@@ -264,13 +265,13 @@
     <script src="../ray-stars.js?v=direct-play"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
-    <link rel="stylesheet" href="../how-to-play-clip.css">
-    <script defer src="../how-to-play-clip.js?v=deferred"></script>
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
 </head>
 <body>
 <header class="global-header">
-    <a class="brand" href="../index.html" aria-label="FuNumber Games home">FuNumber <strong>Games</strong><sup>®</sup></a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="../index.html">Home</a><button type="button" class="how-to-play-trigger" id="openInstructions">How to Play</button></nav>
+    <a class="brand" href="../" aria-label="FuNumber Games home">FuNumber <strong>Games</strong><sup>®</sup></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../">Home</a><button type="button" class="how-to-play-trigger" id="openInstructions">How to Play</button></nav>
 </header>
 <main>
     <header class="page-title"><p class="eyebrow">SPIN • MATCH • ESCAPE</p><h1>Shape Escape</h1></header>
@@ -332,7 +333,19 @@
         <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="Shape Escape how-to-play video">
             <source data-src="how-to-play.mp4" type="video/mp4">
             <a href="how-to-play.mp4">Download the how-to-play video</a>.
-        </video><p>1. Spin the wheel to see which shape wants to get out.</p><p>2. Tap a window with the same shape. Some 3D shapes fit more than one window.</p><p>3. A correct window opens and the shape escapes. Three mistakes in a row end the game.</p><p>4. Free every shape to win!</p></section></div>
+        </video><p>1. Spin the wheel to see which shape wants to get out.</p><p>2. Tap a window with the same shape. Some 3D shapes fit more than one window.</p><p>3. A correct window opens and the shape escapes. Three mistakes in a row end the game.</p><p>4. Free every shape to win!</p>
+        <section class="tutorial-skills" aria-labelledby="tutorialSkillsTitle">
+            <h3 id="tutorialSkillsTitle">Educational Skills and Benefits</h3>
+            <dl>
+                <dt>Shape recognition</dt>
+                <dd>Identify shapes and match them with suitable openings.</dd>
+                <dt>Comparing features</dt>
+                <dd>Notice straight sides, corners and curved edges.</dd>
+                <dt>Spatial reasoning</dt>
+                <dd>Consider how a shape’s outline relates to the window it can pass through.</dd>
+            </dl>
+        </section>
+    </section></div>
 <div class="dialog-backdrop" id="endDialog" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle"><section class="dialog-card" id="endCard"><div class="dialog-emoji" id="endEmoji" aria-hidden="true"></div><h2 id="endTitle"></h2><p id="endMessage"></p><div class="dialog-actions"><button type="button" class="action-button" id="playAgainButton">Play Again</button><button type="button" class="action-button mode-button" id="endModeButton">Change Mode</button></div></section></div>
 <div class="sr-only" id="liveAnnouncer" aria-live="assertive"></div>
 <script>
