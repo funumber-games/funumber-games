@@ -7,9 +7,10 @@
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
-    <title>Maths Spin — FuNumber Games</title>
+    <meta name="description" content="Spin, calculate and match answers. Practise addition, subtraction, multiplication and division through playful maths challenges at different difficulty levels.">
+    <title>Free Mental Maths Game for Kids | Maths Spin</title>
     <link rel="stylesheet" href="../style.css?v=game-art">
-    <link rel="stylesheet" href="../site.css?v=game-art">
+    <link rel="stylesheet" href="../site.css?v=modal">
     <link rel="stylesheet" href="equation.css">
     <script src="../game-logic.js" defer></script>
     <link rel="stylesheet" href="../ray-stars.css"><script defer src="../ray-stars.js?v=direct-play"></script><script src="equation-game.js?v=game-events" defer></script>
@@ -21,6 +22,8 @@
     <script defer src="../how-to-play-clip.js?v=skills"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
+    <link rel="stylesheet" href="../learning-subtitle.css?v=3">
+    <script defer src="../board-keyboard.js"></script>
 </head>
 <body class="site-page program-page equation-page">
 <header class="global-header">
@@ -36,6 +39,7 @@
 
 <main class="program-main equation-main">
     <h1 class="visually-hidden">FuNumber Games Maths Spin</h1>
+    <header class="learning-game-heading"><div class="learning-game-title">Maths Spin</div><p class="learning-subtitle">Explore arithmetic through play</p></header>
     <section class="mode-panel" id="modePanel" aria-labelledby="modeHeading">
         <h2 id="modeHeading">Choose a mode</h2>
         <div class="mode-options">
@@ -66,7 +70,7 @@
             <button type="button" class="voice-replay-button" id="replayVoiceButton" aria-label="Replay the spoken instruction">🔊 Hear Again</button>
             <p id="voiceInstruction" class="visually-hidden" aria-live="polite">Roll to make an equation.</p>
         </div>
-        <table id="grid" aria-label="Number grid"></table>
+        <table id="grid" role="grid" aria-label="Number grid. Use arrow keys to move and Enter or Space to select."></table>
         <div id="gameOver" class="game-over hidden" role="dialog" aria-modal="true">
             <div class="popup" id="gameOverCard">
                 <h2 id="gameOverTitle" aria-live="assertive"></h2>
@@ -79,7 +83,7 @@
         <button type="button" class="change-mode-button hidden" id="changeModeButton">Change Mode</button>
     </div>
 </main>
-<div class="instruction-overlay hidden" id="instructionsDialog" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+<dialog class="instruction-overlay" id="instructionsDialog" aria-labelledby="instructionsTitle">
     <section class="instruction-card help-window">
         <button type="button" class="instruction-close" data-close-instructions aria-label="Close instructions">×</button>
         <p class="eyebrow">MATHS SPIN</p>
@@ -112,9 +116,9 @@
             </dl>
         </section>
     </section>
-</div>
+</dialog>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
-<script src="../instructions.js" defer></script>
+<script src="../instructions.js?v=modal" defer></script>
     <script defer src="../direct-play.js?v=welcome" data-welcome=""></script>
 </body>
 </html>

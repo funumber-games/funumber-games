@@ -221,6 +221,16 @@
     const previousSize = solved.size;
     solved.add(state.number);
     const milestone = solved.size !== previousSize ? starTargets.indexOf(solved.size) + 1 : 0;
+    // Reset can cancel the celebration, but the milestone is already earned.
+    if (milestone) {
+      try {
+        const key = `funumber:challenge:build-a-number:${state.mode}`;
+        const best = Number(localStorage.getItem(key));
+        if (!Number.isInteger(best) || best > 3 || milestone > best) {
+          localStorage.setItem(key, String(milestone));
+        }
+      } catch { /* Challenge progress still works without storage. */ }
+    }
     pendingStar = milestone > 0;
     if (!pendingStar) renderStars();
     globalThis.FuNumberProgress?.complete();
@@ -248,11 +258,6 @@
     pendingStar = false;
     celebration.hidden = true;
     const stars = renderStars();
-    try {
-      const key = `funumber:challenge:build-a-number:${state.mode}`;
-      const best = Math.max(0, Math.min(3, Number(localStorage.getItem(key)) || 0));
-      if (stars > best) localStorage.setItem(key, String(stars));
-    } catch { /* Challenge progress still works without storage. */ }
     showChallenge(stars, stars < 3 ? next : undefined);
   }
   function next(){

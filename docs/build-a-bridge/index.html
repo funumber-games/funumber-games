@@ -7,14 +7,14 @@
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
-    <meta name="description" content="Measure a creek with equal blocks, choose the matching plank, and help a rabbit cross.">
-    <title>Build a Bridge — FuNumber Games</title>
-    <link rel="stylesheet" href="../site.css?v=game-art">
+    <meta name="description" content="Help Bunny Rabbit reach a picnic through six exciting adventures. Practise counting, measuring, comparing lengths and solving problems. Play free!">
+    <title>Counting &amp; Measuring Game for Kids | Build a Bridge</title>
+    <link rel="stylesheet" href="../site.css?v=modal">
     <link rel="stylesheet" href="build-a-bridge.css?v=carrot-bank">
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play" defer></script>
     <script src="build-a-bridge.js?v=next-crossing" defer></script>
-    <script src="../instructions.js" defer></script>
+    <script src="../instructions.js?v=modal" defer></script>
     <script defer src="../game-progress.js?v=game-events" data-game="build-a-bridge"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
+    <link rel="stylesheet" href="../learning-subtitle.css?v=3">
 </head>
 <body class="site-page bridge-page">
 <header class="global-header">
@@ -38,8 +39,9 @@
 
 <main class="bridge-main">
     <header class="page-heading">
-        <p class="eyebrow">MEASURE • MATCH • CROSS</p>
+        <p class="eyebrow" data-original-game-tagline>MEASURE • MATCH • CROSS</p>
         <h1>Build a Bridge</h1>
+        <p class="learning-subtitle">Counting &amp; measuring through play</p>
     </header>
 
     <section class="mode-panel" id="modePanel" aria-labelledby="modeHeading">
@@ -137,7 +139,7 @@
     </section>
 </main>
 
-<div class="instruction-overlay hidden" id="instructionsDialog" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+<dialog class="instruction-overlay" id="instructionsDialog" aria-labelledby="instructionsTitle">
     <section class="instruction-card help-window">
         <button type="button" class="instruction-close" data-close-instructions aria-label="Close instructions">×</button>
         <p class="eyebrow">BUILD A BRIDGE</p>
@@ -165,7 +167,7 @@
             </dl>
         </section>
     </section>
-</div>
+</dialog>
 
 <footer class="site-footer">© 2026 FuNumber Games</footer>
     <script defer src="../direct-play.js?v=welcome" data-welcome="Let’s help the rabbit cross the creek."></script>

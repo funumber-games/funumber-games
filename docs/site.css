@@ -104,7 +104,18 @@ body.site-page {
 .home-page .site-footer a:last-child { justify-self: end; text-align: right; }
 .home-page .site-footer a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; color: #ffe4a3; font-size: 13px; pointer-events: auto; text-underline-offset: 3px; }
 .instruction-overlay { position: fixed; z-index: 300; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 22px; background: rgba(3,31,45,.72); backdrop-filter: blur(8px); }
-.instruction-overlay.hidden { display: none; }
+dialog.instruction-overlay {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    overscroll-behavior: contain;
+}
+dialog.instruction-overlay:not([open]) { display: none; }
+dialog.instruction-overlay::backdrop { background: transparent; }
+body:has(dialog.instruction-overlay[open]) { overflow: hidden; }
 .instruction-card { position: relative; width: min(680px,100%); max-height: min(86vh,850px); overflow-y: auto; padding: clamp(26px,5vw,44px); border: 2px solid rgba(255,255,255,.78); border-radius: 28px; background: linear-gradient(145deg,#fffaf0,#e7f9f3); color: #183a4d; box-shadow: 0 24px 75px rgba(0,0,0,.4); }
 .instruction-card .eyebrow { margin-bottom: 7px; color: #c2505d; }
 .instruction-card h2 { margin: 0 50px 20px 0; color: #123c50; font-size: clamp(30px,6vw,42px); letter-spacing: -.04em; }
@@ -355,4 +366,10 @@ body.site-page {
         background: #ffffff38;
         transform: none;
     }
+}
+
+#grid[role="grid"] td:focus-visible {
+    outline: 3px solid #082e45;
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 6px #fff;
 }

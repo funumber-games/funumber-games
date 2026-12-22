@@ -10,7 +10,7 @@ const homeStyles = readFileSync(resolve(projectRoot, "docs/site.css"), "utf8");
 
 describe("home page game navigation", () => {
   it("includes a concise search description and learning-skills summary", () => {
-    expect(homeMarkup).toContain("Free Maths Games for Kids | FuNumber Games");
+    expect(homeMarkup).toContain("<title>Free Maths &amp; Number Games for Kids Ages 3–7 | FuNumber Games</title>");
     expect(homeMarkup).toContain("Big smiles.<br><span>Bigger learning.</span>");
     expect(homeMarkup).toContain('id="skills-title"');
     expect(homeMarkup).toContain("Counting &amp; number recognition");

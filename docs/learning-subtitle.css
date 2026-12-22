@@ -1,0 +1,27 @@
+/* Learning subtitles are desktop-only; original mobile headings remain intact. */
+.learning-subtitle, .learning-game-heading { display: none; }
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+    /* The number-building header previously reserved only one title line. */
+    .game-shell > .page-heading { height: auto; margin-bottom: 8px; }
+    .game-shell > .scene { width: min(100%, calc((100dvh - 232px) * 1.7787)); }
+    [data-original-game-tagline] { display: none; }
+    .learning-subtitle,
+    body .page-heading p.learning-subtitle,
+    .page-title .learning-subtitle,
+    .word-intro .learning-subtitle {
+        display: block;
+        margin: 6px 0 0;
+        padding: 0;
+        color: #fff9ed;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.35;
+        letter-spacing: normal;
+        text-align: center;
+        text-transform: none;
+    }
+    .program-main > .learning-subtitle { margin: 6px 0 10px; }
+    .learning-game-heading { display: block; margin: 0 0 10px; text-align: center; }
+    .learning-game-title { margin: 0; font-size: clamp(30px, 4.4vw, 52px); font-weight: 700; line-height: 1; }
+    .equation-main:has(#game:not(.hidden)) > .learning-game-heading { display: none; }
+}

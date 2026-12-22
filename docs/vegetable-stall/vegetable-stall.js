@@ -229,6 +229,12 @@
         hopper.remove();
     }
 
+    function trackOrder() {
+        const run = gameRun;
+        const order = state.order;
+        return () => run === gameRun && order === state.order;
+    }
+
     async function chooseVegetable(button, id) {
         if (state.busy || state.answered || logic.isComplete(state.order, state.packedCounts)) return;
         globalThis.FuNumberProgress?.start();
@@ -243,37 +249,45 @@
             return;
         }
 
-        state.busy = true;
-        button.disabled = true;
-        await animateHop(button, id);
-        const transfer=logic.transferOne(state.stock,state.packedCounts,id);
-        state.stock=transfer.stock;
-        state.packedCounts=transfer.packedCounts;
-        state.packedItems.push(id);
-        renderPacked();
-        updateStockButton(id);
-        renderStock();
-        updateStatus();
+        const current = trackOrder();
+        await logic.withBusyLock(state, async () => {
+            button.disabled = true;
+            try {
+                await animateHop(button, id);
+            } finally {
+                if (current()) button.disabled = false;
+            }
+            if (!current()) return;
+            const transfer=logic.transferOne(state.stock,state.packedCounts,id);
+            if (!transfer) return;
+            state.stock=transfer.stock;
+            state.packedCounts=transfer.packedCounts;
+            state.packedItems.push(id);
+            renderPacked();
+            updateStockButton(id);
+            renderStock();
+            updateStatus();
 
-        const groupCount = state.packedCounts[id];
-        const packedVegetable = logic.vegetableById(id);
-        setFeedback(`${countWords[groupCount]} ${groupCount === 1 ? packedVegetable.singular : packedVegetable.plural}`);
-        speak(countWords[groupCount]);
-        button.disabled = false;
+            const groupCount = state.packedCounts[id];
+            const packedVegetable = logic.vegetableById(id);
+            setFeedback(`${countWords[groupCount]} ${groupCount === 1 ? packedVegetable.singular : packedVegetable.plural}`);
+            speak(countWords[groupCount]);
 
-        const nextPart = logic.activePart(state.order, state.packedCounts);
-        if (nextPart && nextPart.vegetableId !== id) {
-            const vegetable = logic.vegetableById(nextPart.vegetableId);
-            await wait(650);
-            setFeedback(`Great! Now pack ${nextPart.quantity} ${nextPart.quantity === 1 ? vegetable.singular : vegetable.plural}.`);
-            speak(`Great! Now pack ${nextPart.quantity} ${vegetable.plural}.`);
-        }
+            const nextPart = logic.activePart(state.order, state.packedCounts);
+            if (nextPart && nextPart.vegetableId !== id) {
+                const vegetable = logic.vegetableById(nextPart.vegetableId);
+                await wait(650);
+                if (!current()) return;
+                setFeedback(`Great! Now pack ${nextPart.quantity} ${nextPart.quantity === 1 ? vegetable.singular : vegetable.plural}.`);
+                speak(`Great! Now pack ${nextPart.quantity} ${vegetable.plural}.`);
+            }
 
-        if (logic.isComplete(state.order, state.packedCounts)) {
-            await wait(550);
-            showAnswers();
-        }
-        state.busy = false;
+            if (logic.isComplete(state.order, state.packedCounts)) {
+                await wait(550);
+                if (!current()) return;
+                showAnswers();
+            }
+        }, current);
     }
 
     function showAnswers() {
@@ -299,6 +313,7 @@
 
     async function checkAnswer(button, value) {
         if (state.answered || state.busy) return;
+        const current = trackOrder();
         if (value !== state.order.total) {
             button.classList.remove("wrong");
             void button.offsetWidth;
@@ -308,13 +323,16 @@
             await logic.withBusyLock(state, async () => {
                 try {
                     await speak("Let's count them again.");
+                    if (!current()) return;
                     await recount({ alreadyLocked:true });
                 } finally {
-                    answerQuestion.textContent = originalQuestion;
-                    button.classList.remove("wrong");
-                    button.focus({ preventScroll:true });
+                    if (current()) {
+                        answerQuestion.textContent = originalQuestion;
+                        button.classList.remove("wrong");
+                        button.focus({ preventScroll:true });
+                    }
                 }
-            });
+            }, current);
             return;
         }
 
@@ -329,10 +347,10 @@
         globalThis.FuNumberProgress?.complete();
         createCelebration();
         globalThis.PenguinWin?.toast(stallScene, completionMessage);
-        const run = gameRun;
         await Promise.all([speak(completionMessage), wait(1600)]);
-        if (run !== gameRun) return;
+        if (!current()) return;
         stars.advance(() => {
+            if (!current()) return;
             answerQuestion.textContent = "Next order!";
             setFeedback("Next order!");
             speak("Next order!");
@@ -344,13 +362,16 @@
     async function recount({ alreadyLocked = false } = {}) {
         if (!state.packedItems.length || state.busy && !alreadyLocked) return false;
         const items = [...basketLayer.querySelectorAll(".packed-vegetable")];
+        const current = trackOrder();
         const performRecount = async () => {
             try {
                 for (let index = 0; index < items.length; index += 1) {
                     items.forEach(item => item.classList.remove("counting"));
                     items[index].classList.add("counting");
                     await speak(countWords[index + 1]);
+                    if (!current()) return;
                     await wait(120);
+                    if (!current()) return;
                 }
             } finally {
                 items.forEach(item => item.classList.remove("counting"));
@@ -360,7 +381,7 @@
             await performRecount();
             return true;
         }
-        return logic.withBusyLock(state, performRecount);
+        return logic.withBusyLock(state, performRecount, current);
     }
 
     function createCelebration() {
@@ -380,6 +401,7 @@
 
     function startOrder({ announce = true } = {}) {
         window.speechSynthesis?.cancel();
+        hopLayer.replaceChildren();
         const vegetableCount = logic.MODE_CONFIG[state.mode].parts;
         const draw = logic.drawVegetables(state.vegetableDeck, vegetableCount);
         state.vegetableDeck = draw.remaining;
@@ -416,7 +438,7 @@
         setFeedback("Hello, Mr. Ramesh. How can I help you today?");
         await speak("Hello, Mr. Ramesh. How can I help you today?", { voiceRole:"female", pitch:1.05 });
         await wait(250);
-        if (run === gameRun) stars.intro(startOrder);
+        if (run === gameRun) stars.intro(() => { if (run === gameRun) startOrder(); });
     }
 
     function resetGame() {
@@ -424,7 +446,8 @@
         stars.reset();
         state.vegetableDeck = [];
         startOrder({ announce: false });
-        stars.intro(() => speak(orderCaption.textContent));
+        const current = trackOrder();
+        stars.intro(() => { if (current()) speak(orderCaption.textContent); });
     }
 
     function nextOrder() {

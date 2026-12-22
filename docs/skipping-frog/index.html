@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <script defer src="../analytics.js?v=game-events"></script>
   <link rel="stylesheet" href="../touch-gestures.css">
-  <title>Skipping Frog — FuNumber Games</title>
-  <meta name="description" content="Guide a cheerful frog across a river by finding the next skip-counting number.">
+  <title>Free Skip Counting Game for Kids | Skipping Frog</title>
+  <meta name="description" content="Help a cheerful frog cross the river by finding the next number. Explore skip counting, number patterns and repeated addition, one hop at a time.">
   <style>
     :root{font-family:"Trebuchet MS","Segoe UI",sans-serif;--gold:#ffd166;--coral:#ff7058;--navy:#073b4c;color:#fff}
     *{box-sizing:border-box}
@@ -116,6 +116,13 @@
     .end-actions button { min-height: 44px; padding: 4px 10px; font-size: 14px; }
     .end-card.win .primary { background: #eab94c; color: #183522; box-shadow: 0 4px #896627; }
 
+      #stoneControls { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+    #stoneControls button {
+      position: absolute; transform: translate(-50%, -50%); width: 6%; min-width: 22px;
+      aspect-ratio: 1; padding: 0; border: none; border-radius: 50%; background: transparent;
+    }
+    #stoneControls button:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px #05384b; }
+    #stoneControls button[aria-disabled]:focus { outline: none; box-shadow: none; }
   </style>
     <script defer src="../game-progress.js?v=game-events" data-game="skipping-frog"></script>
     <link rel="stylesheet" href="../penguin-win.css">
@@ -126,11 +133,13 @@
     <script defer src="../how-to-play-clip.js?v=skills"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
+    <link rel="stylesheet" href="../learning-subtitle.css?v=3">
 </head>
 <body>
   <header class="global-header"><a class="brand" href="../">FuNumber <strong>Games</strong><sup>®</sup></a><nav class="nav"><a href="../">Home</a><button id="howButton" type="button">How to Play</button></nav></header>
   <main>
-    <header class="page-title"><p>SPIN • COUNT • HOP</p><h1>Skipping Frog</h1></header>
+    <header class="page-title"><p data-original-game-tagline>SPIN • COUNT • HOP</p><h1>Skipping Frog</h1>
+        <p class="learning-subtitle">Discover number patterns, hop by hop</p></header>
     <section class="mode-panel" id="modePanel">
       <h2>Choose a mode</h2>
       <div class="mode-options">
@@ -146,6 +155,7 @@
       <div class="top-game"><div class="prompt"><h2 id="promptTitle">Spin the wheel!</h2><p id="promptText">The frog is waiting on Stone 0. Choose a skip number to begin.</p></div></div>
       <div class="river-wrap">
         <canvas class="river-canvas" id="riverCanvas" width="1672" height="760" aria-label="A river path with stepping stones numbered from 0 to 220"></canvas>
+        <div id="stoneControls" role="group" aria-label="Stepping stones. Use arrow keys to move and Enter or Space to jump."></div>
         <div class="skip-badge hidden" id="riverSkipBadge" aria-hidden="true"></div>
         <div class="wheel-zone river-wheel" id="riverWheel"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel" id="wheel"></div><button class="spin" id="spinButton" type="button">SPIN</button></div>
         <div class="river-loading" id="riverLoading">Preparing the river…</div>
@@ -391,6 +401,58 @@
       state.sink = null;
     }
 
+    const stoneControls = byId("stoneControls");
+    let stoneLayout = "";
+    function syncStoneControls() {
+      const playing = state.phase === "playing";
+      const layout = playing ? W + ":" + state.cameraX : state.phase;
+      if (layout === stoneLayout) return;
+      stoneLayout = layout;
+      if (!playing) {
+        // Keep the focused button during motion, but prevent further jumps.
+        stoneControls.hidden = !["jumping", "falling"].includes(state.phase);
+        for (const button of stoneControls.children) {
+          button.tabIndex = -1;
+          button.setAttribute("aria-disabled", "true");
+        }
+        return;
+      }
+      stoneControls.hidden = false;
+      const focused = stoneControls.contains(document.activeElement);
+      const previous = stoneControls.querySelector('[tabindex="0"]');
+      const selected = focused ? document.activeElement.value : previous?.value;
+      const buttons = [];
+      for (let value = 0; value <= MAX_STONE; value++) {
+        const point = screenPoint(value);
+        if (point.x < 0 || point.x > W) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.value = String(value);
+        button.setAttribute("aria-label", "Stone " + value);
+        button.style.left = point.x / W * 100 + "%";
+        button.style.top = point.y / H * 100 + "%";
+        button.tabIndex = -1;
+        button.addEventListener("click", () => chooseStone(value));
+        buttons.push(button);
+      }
+      const active = buttons.find(button => button.value === selected)
+        || buttons.find(button => Number(button.value) === state.currentValue) || buttons[0];
+      active.tabIndex = 0;
+      stoneControls.replaceChildren(...buttons);
+      if (focused) active.focus({ preventScroll: true });
+    }
+    stoneControls.addEventListener("keydown", event => {
+      if (state.phase !== "playing") return;
+      const direction = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const next = direction > 0 ? event.target.nextElementSibling : event.target.previousElementSibling;
+      if (!next) return;
+      event.target.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus({ preventScroll: true });
+    });
+
     function render(now) {
       if (!assets.creek) return;
       const pose = frogPose(now);
@@ -399,6 +461,7 @@
       drawStones(state.cameraX, now);
       drawFrog(pose, now);
       if (state.jump && pose.done) completeJump();
+      syncStoneControls();
       if (state.jump || state.sink) scheduleRender();
     }
     function updateWheelDisplay() {

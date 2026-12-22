@@ -7,14 +7,14 @@
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
-    <meta name="description" content="Spin the letter rollers and find hidden words before time runs out in Word Wheels.">
-    <title>Word Wheels — FuNumber Games</title>
+    <meta name="description" content="Spin the wheels and discover hidden three-letter words. Practise early reading, letter sequencing, visual scanning and concentration through play.">
+    <title>Three-Letter Word Search Game for Kids | Word Wheels</title>
     <link rel="stylesheet" href="../style.css?v=game-art">
-    <link rel="stylesheet" href="../site.css?v=game-art">
+    <link rel="stylesheet" href="../site.css?v=modal">
     <link rel="stylesheet" href="word-wheels.css">
     <script src="game-logic.js" defer></script>
     <script src="word-wheels.js?v=game-events" defer></script>
-    <script src="../instructions.js" defer></script>
+    <script src="../instructions.js?v=modal" defer></script>
     <script defer src="../game-progress.js?v=game-events" data-game="word-wheels"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <link rel="stylesheet" href="../ray-stars.css">
@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="../countdown-bar.css">
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
+    <link rel="stylesheet" href="../learning-subtitle.css?v=3">
 </head>
 <body class="site-page word-wheels-page">
 <header class="global-header">
@@ -41,8 +42,9 @@
 
 <main class="word-main">
     <section class="word-intro" aria-labelledby="wordTitle">
-        <p class="eyebrow">SPIN • SEARCH • SCORE</p>
+        <p class="eyebrow" data-original-game-tagline>SPIN • SEARCH • SCORE</p>
         <h1 id="wordTitle">Word Wheels</h1>
+        <p class="learning-subtitle">Find words. Follow letter patterns.</p>
     </section>
 
     <section class="mode-panel word-mode-panel" id="modePanel" aria-labelledby="modeHeading">
@@ -134,7 +136,7 @@
     </div>
 </div>
 
-<div class="instruction-overlay hidden" id="instructionsDialog" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+<dialog class="instruction-overlay" id="instructionsDialog" aria-labelledby="instructionsTitle">
     <section class="instruction-card help-window">
         <button type="button" class="instruction-close" data-close-instructions aria-label="Close instructions">×</button>
         <p class="eyebrow">WORD WHEELS</p>
@@ -165,7 +167,7 @@
             </dl>
         </section>
     </section>
-</div>
+</dialog>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
     <script defer src="../direct-play.js?v=welcome" data-welcome=""></script>
 </body>

@@ -1,18 +1,19 @@
 (() => {
     const video = document.querySelector("video.tutorial-clip");
-    if (!video) return;
-
-    const dialog = video.closest("dialog, [role='dialog']");
+    const dialog = video?.closest("dialog, [role='dialog']") || document.getElementById("helpDialog");
     if (!dialog) return;
+
+    const nativeDialog = dialog instanceof HTMLDialogElement;
+    if (nativeDialog) {
+        document.querySelector("[data-open-tutorial-dialog]")?.addEventListener("click", () => {
+            if (!dialog.open) dialog.showModal();
+        });
+    }
+    if (!video) return;
 
     function resetVideo() {
         video.pause();
         video.currentTime = 0;
-    }
-
-    const nativeDialog = dialog instanceof HTMLDialogElement;
-    if (nativeDialog) {
-        document.querySelector("[data-open-tutorial-dialog]")?.addEventListener("click", () => dialog.showModal());
     }
 
     function syncVideo() {

@@ -7,8 +7,8 @@
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
-    <meta name="description" content="Spell English number words with friendly circus animals.">
-    <title>Spell the Number — FuNumber Games</title>
+    <meta name="description" content="Connect numbers with their English names in a colourful circus adventure. Practise reading, recognising and spelling number words through play.">
+    <title>Number Names &amp; Spelling Game for Kids | Spell the Number</title>
     <style>
         :root { font-family:"Trebuchet MS","Segoe UI",sans-serif; --navy:#073b4c; --gold:#ffd166; --coral:#ff7058; }
         * { box-sizing:border-box; }
@@ -190,6 +190,7 @@
     <script defer src="../how-to-play-clip.js?v=skills"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
+    <link rel="stylesheet" href="../learning-subtitle.css?v=3">
 </head>
 <body>
 <header class="global-header">
@@ -198,7 +199,8 @@
 </header>
 
 <main>
-    <header class="page-title"><p>LOOK • LISTEN • SPELL</p><h1>Spell the Number</h1></header>
+    <header class="page-title"><p data-original-game-tagline>LOOK • LISTEN • SPELL</p><h1>Spell the Number</h1>
+        <p class="learning-subtitle">Match numbers with their names</p></header>
 
     <section class="mode-panel" id="modePanel" aria-labelledby="modeTitle">
         <h2 id="modeTitle">Choose a mode</h2>
@@ -215,7 +217,7 @@
     <div class="live-status" aria-live="polite"><span class="status-card" id="roundStatus">Number 1 of 3</span><span id="challengeProgress" class="ray-star-progress" role="img" aria-live="polite"><span aria-hidden="true">☆☆☆</span> <strong aria-hidden="true"></strong></span><span class="status-card hearts" id="heartStatus" aria-label="3 mistakes remaining">♥ ♥ ♥</span></div>
         <div class="circus" id="circus">
             <div class="stage-display">
-                <img class="circus-bg" src="spell-the-number-circus-clean.webp" alt="">
+                <img class="circus-bg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">
                 <div class="number-marquee" id="targetNumber">4</div>
                 <div class="word-slots" id="wordSlots" aria-label="Number word spelling"></div>
             </div>
@@ -289,7 +291,7 @@
     };
     const byId=id=>document.getElementById(id);
     const elements={modePanel:byId("modePanel"),gamePanel:byId("gamePanel"),circus:byId("circus"),circusBg:document.querySelector(".circus-bg"),wordSlots:byId("wordSlots"),modeStatus:byId("modeStatus"),roundStatus:byId("roundStatus"),heartStatus:byId("heartStatus"),targetNumber:byId("targetNumber"),hint:byId("hint"),celebration:byId("celebration"),celebrationText:byId("celebrationText"),confetti:byId("confetti"),resultOverlay:byId("resultOverlay"),resultTitle:byId("resultTitle"),resultMessage:byId("resultMessage"),playAgainButton:byId("playAgainButton")};
-    const DEFAULT_BACKGROUND=elements.circusBg.src;
+    const DEFAULT_BACKGROUND=MODE_BACKGROUNDS.easy;
     const state={mode:"easy",targets:[],round:0,hearts:3,word:"",letters:[],index:0,locked:false,speechToken:0,hintTimer:0};
     let audioContext;
     let lifecycle=0;
@@ -432,6 +434,7 @@
     function startGame(){
         abandonRound();
         state.mode=document.querySelector('input[name="mode"]:checked')?.value||"easy";
+        elements.circusBg.src=MODE_BACKGROUNDS[state.mode]||DEFAULT_BACKGROUND;
         const config=MODES[state.mode];
         state.targets=config.options ? sampleOptions(config.options,config.rounds) : sample(config.min,config.max,config.rounds); state.round=0; state.hearts=config.hearts;
         elements.modePanel.classList.add("hidden"); elements.gamePanel.classList.remove("hidden"); elements.resultOverlay.classList.add("hidden");
@@ -445,7 +448,6 @@
         state.speechToken++; state.word=numberWord(target).toUpperCase(); state.letters=[...state.word].filter(c=>/[A-Z]/.test(c)); state.index=0; state.locked=false;
         elements.roundStatus.textContent=`Number ${state.round+1} of ${config.rounds}`; elements.targetNumber.textContent=target;
         const wordMode=state.mode!=="difficult";
-        elements.circusBg.src=MODE_BACKGROUNDS[state.mode]||DEFAULT_BACKGROUND;
         elements.circus.classList.toggle("word-mode",wordMode); renderWordChoices(); updateHearts();
         if(wordMode) renderWordStage(false); else renderSlots();
         elements.hint.classList.remove("mistake"); elements.circus.classList.remove("mistake-flash"); elements.hint.textContent=wordMode?"Choose the matching number word.":"Choose the first letter.";

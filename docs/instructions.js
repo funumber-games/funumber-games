@@ -1,30 +1,17 @@
 (() => {
     const dialog = document.getElementById("instructionsDialog");
-    const openButton = document.querySelector("[data-open-instructions]");
-    const closeButton = document.querySelector("[data-close-instructions]");
-    if (!dialog || !openButton || !closeButton) return;
+    const opener = document.querySelector("[data-open-instructions]");
+    const close = dialog?.querySelector("[data-close-instructions]");
+    if (!(dialog instanceof HTMLDialogElement) || !opener || !close) return;
 
-    let previousFocus = null;
-
-    function openInstructions() {
-        previousFocus = document.activeElement;
-        dialog.classList.remove("hidden");
-        document.body.style.overflow = "hidden";
-        closeButton.focus();
-    }
-
-    function closeInstructions() {
-        dialog.classList.add("hidden");
-        document.body.style.overflow = "";
-        previousFocus?.focus();
-    }
-
-    openButton.addEventListener("click", openInstructions);
-    closeButton.addEventListener("click", closeInstructions);
+    opener.addEventListener("click", () => {
+        if (!dialog.open) dialog.showModal();
+    });
+    close.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => {
-        if (event.target === dialog) closeInstructions();
+        if (event.target === dialog) dialog.close();
     });
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && !dialog.classList.contains("hidden")) closeInstructions();
-    });
+    // Keep document-level game shortcuts out of help. Native Escape still closes it.
+    dialog.addEventListener("keydown", event => event.stopPropagation());
+    dialog.addEventListener("close", () => opener.focus({ preventScroll: true }));
 })();

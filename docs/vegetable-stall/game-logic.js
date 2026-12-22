@@ -141,14 +141,14 @@
         return mode !== "difficult" && activeVegetableId === basketVegetableId;
     }
 
-    async function withBusyLock(state, task) {
+    async function withBusyLock(state, task, isCurrent = () => true) {
         if (!state || state.busy || typeof task !== "function") return false;
         state.busy = true;
         try {
             await task();
             return true;
         } finally {
-            state.busy = false;
+            if (isCurrent()) state.busy = false;
         }
     }
 

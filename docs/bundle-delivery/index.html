@@ -7,15 +7,15 @@
     <script defer src="../analytics.js?v=game-events"></script>
     <link rel="stylesheet" href="../touch-gestures.css">
     <meta name="theme-color" content="#073b4c">
-    <meta name="description" content="Build two-digit orders with bundles of ten and loose colour pencils.">
-    <title>Bundle Delivery — FuNumber Games</title>
-    <link rel="stylesheet" href="../site.css?v=game-art">
+    <meta name="description" content="Pack colourful pencils into bundles of ten and single units. Help your child understand two-digit numbers and discover how place value works.">
+    <title>Tens and Ones Game for Kids | Bundle Delivery</title>
+    <link rel="stylesheet" href="../site.css?v=modal">
     <link rel="stylesheet" href="bundle-delivery.css">
     <script src="game-logic.js" defer></script>
     <link rel="stylesheet" href="../ray-stars.css">
     <script src="../ray-stars.js?v=direct-play"></script>
     <script src="bundle-delivery.js?v=game-events" defer></script>
-    <script src="../instructions.js" defer></script>
+    <script src="../instructions.js?v=modal" defer></script>
     <script defer src="../game-progress.js?v=game-events" data-game="bundle-delivery"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../penguin-win.js"></script>
@@ -24,6 +24,7 @@
     <script defer src="../how-to-play-clip.js?v=skills"></script>
     <link rel="stylesheet" href="../mode-start.css">
     <script defer src="../mode-start.js"></script>
+    <link rel="stylesheet" href="../learning-subtitle.css?v=3">
 </head>
 <body class="site-page bundle-page">
 <header class="global-header">
@@ -39,8 +40,9 @@
 
 <main class="bundle-main">
     <header class="page-heading">
-        <p class="eyebrow">PACK • BUILD • DELIVER</p>
+        <p class="eyebrow" data-original-game-tagline>PACK • BUILD • DELIVER</p>
         <h1>Bundle Delivery</h1>
+        <p class="learning-subtitle">Discover tens and ones</p>
     </header>
 
     <section class="mode-panel" id="modePanel" aria-labelledby="modeHeading">
@@ -111,7 +113,7 @@
     </section>
 </main>
 
-<div class="instruction-overlay hidden" id="instructionsDialog" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+<dialog class="instruction-overlay" id="instructionsDialog" aria-labelledby="instructionsTitle">
     <section class="instruction-card help-window">
         <button type="button" class="instruction-close" data-close-instructions aria-label="Close instructions">×</button>
         <p class="eyebrow">BUNDLE DELIVERY</p>
@@ -143,7 +145,7 @@
             </dl>
         </section>
     </section>
-</div>
+</dialog>
 
 <footer class="site-footer">© 2026 FuNumber Games</footer>
     <script defer src="../direct-play.js?v=welcome" data-welcome=""></script>

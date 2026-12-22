@@ -10,11 +10,11 @@
     <meta name="description" content="Spin the letter rollers and find hidden words before time runs out in Word Wheels.">
     <title>Word Wheels Team — FuNumber Games</title>
     <link rel="stylesheet" href="../style.css?v=game-art">
-    <link rel="stylesheet" href="../site.css?v=game-art">
+    <link rel="stylesheet" href="../site.css?v=modal">
     <link rel="stylesheet" href="../word-wheels/word-wheels.css">
     <link rel="stylesheet" href="../number-match-team/team.css">
     <script src="../word-wheels/game-logic.js" defer></script>
-    <script src="../instructions.js" defer></script>
+    <script src="../instructions.js?v=modal" defer></script>
     <script defer src="../game-progress.js?v=map-links" data-game="word-wheels-team"></script>
     <link rel="stylesheet" href="../penguin-win.css">
     <script defer src="../team-setup.js"></script>
@@ -122,7 +122,7 @@
     </div>
 </div>
 
-<div class="instruction-overlay hidden" id="instructionsDialog" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle">
+<dialog class="instruction-overlay" id="instructionsDialog" aria-labelledby="instructionsTitle">
     <section class="instruction-card help-window">
         <button type="button" class="instruction-close" data-close-instructions aria-label="Close instructions">×</button>
         <p class="eyebrow">WORD WHEELS</p>
@@ -134,7 +134,7 @@
         <p>Choose two to five teams. Each team gets a fresh word on every turn, with ten turns per team. Spin when your team is ready. Find as many of the four copies as you can before time runs out.</p>
         <p>Each tile starts at 10 points and loses one point every three seconds. Every match adds its tile values. The highest total wins after all teams have played.</p>
     </section>
-</div>
+</dialog>
 <footer class="site-footer">© 2026 FuNumber Games</footer>
     <script defer src="../direct-play.js?v=welcome" data-welcome="Let’s play Word Wheels together."></script>
 </body>
