@@ -34,6 +34,7 @@ const stars = RayStars({
         return [1, Math.ceil(blocks / 2), blocks];
     },
     unit: "3 by 3 blocks", action: "Empty",
+    getMode: () => currentMode,
     bestKey: () => `funumber:challenge:equation:${currentMode}`,
     nextGame: "../spell-the-number/index.html", nextLabel: "Try Spell the Number"
 });

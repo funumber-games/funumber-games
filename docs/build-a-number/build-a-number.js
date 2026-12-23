@@ -29,6 +29,8 @@
 
   function showChallenge(stars, onClose) {
     const final = stars === 3;
+    challenge.classList.toggle('ray-final', final);
+    byId('build-challenge-copy').hidden = final;
     const lines = [
       ['Ray’s challenge', 'Build 3 numbers to earn your first star!'],
       ['Nice work! You earned your first star!', 'Build 3 more numbers to earn your second star!'],
@@ -43,6 +45,10 @@
     continueChallenge.hidden = final;
     continueChallenge.textContent = stars ? 'Keep Playing' : 'Let’s Build';
     resumeChallenge = onClose;
+    if (final) {
+      const link = challenge.querySelector('.build-challenge-next');
+      link.href = RayStars.nextGameUrl(link.href, state.mode);
+    }
     challenge.showModal();
     const effectsEnd = Date.now() + (stars >= 2 ? RayStarEffects.duration : 0);
     RayStarEffects.play(challenge, stars);
@@ -86,7 +92,9 @@
     resumeChallenge = null;
     resume?.();
   });
+  challenge.querySelector('.ray-continue').addEventListener('click', () => challenge.close());
   byId('build-challenge-replay').addEventListener('click', () => {
+    resumeChallenge = undefined;
     challenge.close();
     byId('modeOverlay').hidden = false;
     byId('modeOverlay').querySelector('[data-mode]').focus();
@@ -258,7 +266,7 @@
     pendingStar = false;
     celebration.hidden = true;
     const stars = renderStars();
-    showChallenge(stars, stars < 3 ? next : undefined);
+    showChallenge(stars, next);
   }
   function next(){
     if (pendingStar) return;

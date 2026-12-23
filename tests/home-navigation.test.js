@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +10,39 @@ const homeMarkup = readFileSync(homePath, "utf8");
 const homeStyles = readFileSync(resolve(projectRoot, "docs/site.css"), "utf8");
 
 describe("home page game navigation", () => {
+  it("carries the current difficulty into the next game on hosted and local pages", () => {
+    const script = readFileSync(resolve(dirname(homePath), "ray-stars.js"), "utf8");
+    for (const root of ["https://example.org/", "file:///docs/"]) {
+      const document = { currentScript: { src: root + "ray-stars.js" }, baseURI: root + "memory-box/" };
+      const context = { document, URL };
+      runInNewContext(script, context);
+      const target = new URL("../build-a-number/index.html", document.baseURI);
+      const page = root + "build-a-number/" + (root.startsWith("file:") ? "index.html" : "");
+      for (const mode of ["moderate", "easy", "simple", "difficult"]) {
+        const expected = page + "?mode=" + (mode === "easy" ? "simple" : mode);
+        expect(context.RayStars.nextGameUrl(target, mode)).toBe(expected);
+        expect(context.RayStars.nextGameUrl("../build-a-number/", mode)).toBe(expected);
+      }
+    }
+  });
+
+  it("links every three-star banner to the next solo stop, wrapping back to the first", () => {
+    const soloMap = homeMarkup.split('id="team-games"')[0];
+    const games = [...soloMap.matchAll(/<a class="game-list-card[^"]*" href="([^"]+)"/g)]
+      .map(match => resolve(dirname(homePath), match[1]));
+    expect(games.length).toBeGreaterThan(1);
+    games.forEach((game, index) => {
+      const page = readFileSync(resolve(game, "index.html"), "utf8");
+      const scripts = [...page.matchAll(/<script[^>]* src="([^"?]+)(?:\?[^"]*)?"/g)]
+        .map(match => match[1]).filter(src => !src.startsWith("../") || src === "../game.js");
+      const source = [page, ...scripts.map(src => readFileSync(resolve(game, src), "utf8"))].join("\n");
+      const target = source.match(/nextGame:\s*["']([^"']+)["']/)?.[1]
+        ?? page.match(/class="build-challenge-next" href="([^"]+)"/)?.[1];
+      expect(target, game).toBeTruthy();
+      expect(resolve(game, target.replace(/index\.html$/, "")), game).toBe(games[(index + 1) % games.length]);
+    });
+  });
+
   it("includes a concise search description and learning-skills summary", () => {
     expect(homeMarkup).toContain("<title>Free Maths &amp; Number Games for Kids Ages 3–7 | FuNumber Games</title>");
     expect(homeMarkup).toContain("Big smiles.<br><span>Bigger learning.</span>");

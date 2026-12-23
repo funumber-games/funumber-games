@@ -224,8 +224,8 @@
     </style>
     <script defer src="../game-progress.js?v=game-events" data-game="memory-box"></script>
     <link rel="stylesheet" href="../penguin-win.css">
-    <link rel="stylesheet" href="../ray-stars.css">
-    <script src="../ray-stars.js?v=direct-play"></script>
+    <link rel="stylesheet" href="../ray-stars.css?v=star-final">
+    <script src="../ray-stars.js?v=next-mode"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
@@ -433,8 +433,9 @@
     const stars = RayStars({
         progress: document.getElementById("challengeProgress"),
         goals: () => [1, Math.ceil(pieces.length / 2), pieces.length], unit: "pairs",
+        getMode: () => mode,
         bestKey: () => `funumber:challenge:memory-box:${mode}`,
-        nextGame: "../index.html#games", nextLabel: "Choose Another Game", action: "Match"
+        nextGame: "../build-a-number/index.html", nextLabel: "Try Build a Number", action: "Match"
     });
     let gameVersion = 0;
 

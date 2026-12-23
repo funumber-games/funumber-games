@@ -126,7 +126,7 @@
   </style>
     <script defer src="../game-progress.js?v=game-events" data-game="skipping-frog"></script>
     <link rel="stylesheet" href="../penguin-win.css">
-    <link rel="stylesheet" href="../ray-stars.css">
+    <link rel="stylesheet" href="../ray-stars.css?v=star-final">
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
@@ -200,7 +200,7 @@
     </div>
   </dialog>
   <script src="game-logic.js"></script>
-  <script src="../ray-stars.js?v=direct-play"></script>
+  <script src="../ray-stars.js?v=next-mode"></script>
   <script>
     "use strict";
     const byId=id=>document.getElementById(id),{MAX_STONE,MAX_ERRORS,MODES,expectedStone,isCorrectStone,isRoundComplete,mistakesRemaining}=window.SkippingFrogLogic,WHEEL_COLORS=["#ff6b6b","#39aaf0","#52c79f","#9d6ee2","#f6bd3f","#eb5ba6","#49c6d8","#91cf4f"];
@@ -485,6 +485,7 @@
     const stars = RayStars({
         progress: document.getElementById("challengeProgress"),
         goals: () => [4, Math.round(MODES[state.mode].jumps * 2 / 3), MODES[state.mode].jumps], unit: "jumps",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:skipping-frog:${state.mode}`,
         nextGame: "../word-wheels/index.html", nextLabel: "Try Word Wheels"
     });

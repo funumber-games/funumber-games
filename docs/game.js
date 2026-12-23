@@ -38,6 +38,7 @@ const stars = RayStars({
     action: "Empty",
     nextGame: "../vegetable-stall/index.html",
     nextLabel: "Try Vegetable Stall",
+    getMode: () => currentMode,
     bestKey: () => `funumber:challenge:program:${currentMode}`
 });
 

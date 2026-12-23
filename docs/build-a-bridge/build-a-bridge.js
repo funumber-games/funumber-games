@@ -326,6 +326,7 @@
         unit: "crossings",
         nextGame: "../find-the-kitten/index.html",
         nextLabel: "Try Find the Kitten",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:build-a-bridge:${state.mode}`
     });
     let crossingTimer;

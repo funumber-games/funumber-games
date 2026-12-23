@@ -182,8 +182,8 @@
     </style>
     <script defer src="../game-progress.js?v=game-events" data-game="spell-the-number"></script>
     <link rel="stylesheet" href="../penguin-win.css">
-    <link rel="stylesheet" href="../ray-stars.css">
-    <script src="../ray-stars.js?v=direct-play"></script>
+    <link rel="stylesheet" href="../ray-stars.css?v=star-final">
+    <script src="../ray-stars.js?v=next-mode"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
@@ -303,6 +303,7 @@
             return [1, Math.round(total * 2 / 3), total];
         },
         unit: "number words", action: "Complete",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:spell-the-number:${state.mode}`,
         nextGame: "../shape-escape/index.html", nextLabel: "Try Shape Escape"
     });

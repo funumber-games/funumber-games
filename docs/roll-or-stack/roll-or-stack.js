@@ -90,6 +90,7 @@
     const stars = RayStars({
         progress: document.getElementById("challengeProgress"),
         goals: () => [1, Math.min(7, state.deck.length), Math.min(7, state.deck.length)], unit: "toys",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:roll-or-stack:${state.mode}`,
         nextGame: "../sort-and-send/index.html", nextLabel: "Try Sort & Send",
         nextTarget: rating => rating === 1 ? "Try both stations to earn your next star!" : rating === 2 ? `Test ${Math.min(7, state.deck.length)} different toys to earn your third star!` : undefined

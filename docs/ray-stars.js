@@ -50,7 +50,7 @@ globalThis.RayStarEffects = (() => {
     };
 })();
 
-globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame, nextLabel, bestKey, action = "Complete", nextTarget }) {
+globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame, nextLabel, getMode, bestKey, action = "Complete", nextTarget }) {
     const dialog = document.createElement("dialog");
     dialog.className = "ray-star-dialog";
     dialog.setAttribute("aria-labelledby", "ray-star-title");
@@ -62,8 +62,8 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
                 <p></p>
             </div>
             <div class="ray-star-actions">
+                <button type="button" class="ray-continue"></button>
                 <a class="ray-star-next" hidden></a>
-                <button type="button"></button>
                 <button type="button" hidden>Play Again</button>
                 <a hidden>Return to Map</a>
             </div>
@@ -77,14 +77,14 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
     dialog.querySelector("img").src = new URL("./map-art/penguin.png", rayStarsScriptUrl).href;
     const local = rayStarsScriptUrl.startsWith("file:");
     mapLink.href = new URL(local ? "./index.html#games" : "./#games", rayStarsScriptUrl).href;
-    nextLink.href = local ? nextGame : nextGame.replace(/index\.html(?=#|$)/, "");
+    const destination = new URL(nextGame, document.baseURI);
     nextLink.textContent = nextLabel;
     const audio = new Audio();
     const phrases = [
         "Ray’s challenge",
         "Nice work! You earned your first star!",
         "Brilliant work! You earned two stars!",
-        "Wow! Three stars! You’re a challenge champion!"
+        "Wow! Three stars!"
     ];
     let count = 0;
     let stars = 0;
@@ -115,17 +115,19 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
         }
         const ceremony = { stars: earned, resume, replay, effectsEnd: Date.now() + (earned >= 2 ? RayStarEffects.duration : 0) };
         current = ceremony;
+        const final = earned === 3;
+        dialog.classList.toggle("ray-final", final);
+        message.hidden = final;
         title.textContent = phrases[earned];
         icons.textContent = "★".repeat(earned) + "☆".repeat(3 - earned);
-        message.textContent = nextTarget?.(earned) ?? (earned === 3
-            ? "You completed Ray’s challenge! Ready for the next game?"
-            : earned === 0
+        message.textContent = final ? "" : nextTarget?.(earned) ?? (earned === 0
                 ? `${action} ${goals()[0]} ${goals()[0] === 1 ? unit.slice(0, -1) : unit} to earn your first star!`
                 : `${action} ${goals()[earned] - goals()[earned - 1]} more ${goals()[earned] - goals()[earned - 1] === 1 ? unit.slice(0, -1) : unit} to earn your next star!`);
-        continueButton.textContent = earned ? "Keep Playing" : "Let’s Play";
-        continueButton.hidden = earned === 3 && !resume;
-        replayButton.hidden = mapLink.hidden = earned !== 3;
-        nextLink.hidden = earned !== 3 || nextLink.href === mapLink.href;
+        continueButton.textContent = final ? "Continue Playing" : earned ? "Keep Playing" : "Let’s Play";
+        mapLink.hidden = !final;
+        replayButton.hidden = !final || !resume || !replay || replay === resume;
+        if (final) nextLink.href = RayStars.nextGameUrl(destination, getMode());
+        nextLink.hidden = !final;
         dialog.showModal();
         RayStarEffects.play(dialog, earned);
         if (earned === 0) {
@@ -145,7 +147,11 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
         audio.play().catch(fallback);
     }
 
-    continueButton.addEventListener("click", () => dialog.close());
+    continueButton.addEventListener("click", () => {
+        // A finished board has no remaining moves. Use its existing same-mode restart.
+        if (current?.stars === 3 && !current.resume) current.resume = current.replay;
+        dialog.close();
+    });
     replayButton.addEventListener("click", () => {
         if (current) current.resume = current.replay;
         dialog.close();
@@ -200,4 +206,14 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
             else resume?.();
         }
     };
+};
+
+// Direct play accepts "simple" for both Simple and Easy. Resolve the mode
+// when the banner opens, since the player can switch levels without navigating.
+globalThis.RayStars.nextGameUrl = function nextGameUrl(destination, mode) {
+    const url = new URL(destination, document.baseURI);
+    if (url.protocol === "file:" && url.pathname.endsWith("/")) url.pathname += "index.html";
+    if (url.protocol !== "file:") url.pathname = url.pathname.replace(/index\.html$/, "");
+    url.searchParams.set("mode", mode === "easy" ? "simple" : mode);
+    return url.href;
 };

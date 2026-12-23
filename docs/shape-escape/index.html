@@ -261,8 +261,8 @@
     </style>
     <script defer src="../game-progress.js?v=game-events" data-game="shape-escape"></script>
     <link rel="stylesheet" href="../penguin-win.css">
-    <link rel="stylesheet" href="../ray-stars.css">
-    <script src="../ray-stars.js?v=direct-play"></script>
+    <link rel="stylesheet" href="../ray-stars.css?v=star-final">
+    <script src="../ray-stars.js?v=next-mode"></script>
     <script defer src="../penguin-win.js"></script>
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
@@ -384,6 +384,7 @@
         progress: document.getElementById("challengeProgress"),
         goals: () => [2, Math.ceil(MODES[mode].length / 2), MODES[mode].length],
         unit: "shapes", action: "Free",
+        getMode: () => mode,
         bestKey: () => `funumber:challenge:shape-escape:${mode}`,
         nextGame: "../roll-or-stack/index.html", nextLabel: "Try Roll or Stack?"
     });

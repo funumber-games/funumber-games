@@ -56,19 +56,16 @@
 }
 
 .game-panel[data-theme] {
-  --scene: url("themes/woodland.jpg");
   --frame: #66381f;
   --trim: #edbf68;
   --paint: #87502c;
   --paint-light: #c98b4a;
   --opening: #2f1c11;
   --roller-face: #fff0cc;
-  background: linear-gradient(#24161033, #24161055), var(--scene) center / cover #594023;
   border: 3px solid var(--trim);
 }
 
 .game-panel[data-theme="factory"] {
-  --scene: url("themes/factory.jpg");
   --frame: #164159;
   --trim: #eacc78;
   --paint: #265f7d;
@@ -78,7 +75,6 @@
 }
 
 .game-panel[data-theme="market"] {
-  --scene: url("themes/market.jpg");
   --frame: #632c16;
   --trim: #ffcb72;
   --paint: #9f572a;
@@ -154,7 +150,7 @@
 }
 
 /* Positions follow the painted roller windows, plaques and openings in each scene. */
-@media (min-width: 761px) and (min-height: 540px) {
+
   #gamePanel {
     --art: url("themes/woodland-scene.jpg");
     --reel-x: 9.68%;
@@ -275,12 +271,17 @@
     isolation: isolate;
     display: block;
     width: min(100%, calc((100vh - 170px) * 1672 / 941));
-    width: min(100%, calc((100dvh - 170px) * 1672 / 941));
     margin-inline: auto;
     aspect-ratio: 1672 / 941;
     border-radius: 14px;
     background: var(--art) center / 100% 100% no-repeat;
     container-type: inline-size;
+  }
+
+  @supports (height: 100dvh) {
+    #gamePanel .play-layout {
+      width: min(100%, calc((100dvh - 170px) * 1672 / 941));
+    }
   }
 
   #gamePanel .zone > h2,
@@ -493,8 +494,6 @@
 
   #gamePanel .hear-question:disabled { opacity: .65; }
   #gamePanel .controls { margin-top: 8px; padding-top: 0; border: 0; }
-}
-
 @keyframes painted-roller {
   to { background-position: 0 26px; }
 }
@@ -515,18 +514,21 @@
 .reel-emoji[data-art="dropping-rubbish-on-the-ground"] { background-position: 100% 100%; }
 
 .reel.fly {
+  --item-travel: 880ms;
+  --fly-x: 0px;
+  --fly-y: 0px;
   z-index: 5;
-  animation: send-to-door var(--item-travel, 880ms) ease-in-out both;
+  animation: send-to-door var(--item-travel) ease-in-out both;
 }
 
 @keyframes send-to-door {
   0% { transform: translate(0, 0); opacity: 1; }
   80% {
-    transform: translate(calc(var(--fly-x, 0px) * .87), calc(var(--fly-y, 0px) * .87)) scale(.78);
+    transform: translate(calc(var(--fly-x) * .87), calc(var(--fly-y) * .87)) scale(.78);
     opacity: 1;
   }
   100% {
-    transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) scale(.35);
+    transform: translate(var(--fly-x), var(--fly-y)) scale(.35);
     opacity: 0;
   }
 }
@@ -546,44 +548,6 @@
 .playing .pill { padding: 3px 8px; font-size: 13px; }
 .playing .controls button { min-height: 40px; padding-block: 4px; }
 
-@media (max-width: 760px), (max-height: 539px) {
-  #gamePanel .play-layout { gap: 6px; }
-  #gamePanel .zone { min-width: 0; }
-  #gamePanel .zone > h2 { font-size: 15px; margin-bottom: 4px; }
-  #gamePanel .roller-caption,
-  #gamePanel .sort-box h3 { display: none; }
-  #gamePanel .roller-stack { width: 100%; margin: 0; gap: 5px; perspective: none; }
-  #gamePanel .roller-shell.reel {
-    height: clamp(52px, 10vh, 76px);
-    padding: 3px;
-    border-width: 3px;
-  }
-  #gamePanel .reel-emoji { font-size: clamp(24px, 5vh, 38px); }
-  #gamePanel .reel-name { font-size: clamp(13px, 3.6vw, 18px); }
-  #gamePanel .spin-button,
-  #gamePanel .hear-question {
-    display: inline-block;
-    min-height: 40px;
-    min-width: 0;
-    margin: 5px 2px 0;
-    padding: 3px 10px;
-    font-size: 13px;
-  }
-  #gamePanel .zone:first-child { text-align: center; }
-  #gamePanel .sort-box { padding: 5px; border-width: 4px; }
-  #gamePanel .door-columns { gap: 5px; }
-  #gamePanel .door-column { gap: 3px; }
-  #gamePanel .door-label { min-height: 30px; padding: 2px; }
-  #gamePanel .door-column .door { min-height: clamp(45px, 10vh, 76px); }
-  #gamePanel .door-frame { inset: 4px; }
-  #gamePanel .feedback { min-height: 36px; margin-top: 6px; padding: 4px; font-size: 13px; }
-  #gamePanel .controls { margin-top: 8px; padding-top: 0; border: 0; }
-}
-
-@media (min-width: 481px) and (max-height: 539px) {
-  #gamePanel .play-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 .reel-placeholder {
   color: #35221a;
   font-weight: 900;
@@ -597,12 +561,214 @@
 
 #gamePanel .controls button {
   padding: 4px 12px;
-  border: 2px solid var(--trim);
-  border-radius: 12px;
-  background: linear-gradient(var(--paint-light), var(--frame));
-  color: #fff8e2;
-  box-shadow: inset 0 1px #fff6, 0 3px var(--frame);
-  text-shadow: 0 1px 2px #241610;
+  border: 2px solid #ffffffc9;
+  border-radius: 16px;
+  color: white;
   font-weight: 900;
-  cursor: pointer;
+  background: linear-gradient(135deg, #13b6a3, #078ca8);
+  box-shadow: 0 4px #064c57;
+}
+#gamePanel #changeModeButton {
+  background: linear-gradient(135deg, #865dd7, #ae51af);
+  box-shadow: 0 4px #553680;
+}
+#gamePanel .roller-window > span[hidden] { display: none; }
+
+.compact-name { display: none; }
+
+/* Keep the score and navigation outside the illustration. */
+@media (max-width: 760px), (max-height: 539px) {
+  .playing .global-header { min-height: 44px; padding: 3px 2%; gap: 4px; }
+  .playing .brand { font-size: clamp(15px, 4.4vw, 20px); }
+  .playing .main-nav { gap: 4px; }
+  .playing .main-nav > * { padding: 9px 8px; font-size: 13px; white-space: nowrap; }
+  .playing main { width: 100%; display: grid; align-items: center; padding: 0; }
+  #gamePanel {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+  #gamePanel .status-row {
+    margin: 0;
+    align-items: center;
+    justify-content: space-evenly;
+    font-size: clamp(12px, 3.4vw, 16px);
+    padding: 7px 0;
+    gap: 3px;
+  }
+  #gamePanel .pill { border: 0; padding: 0; background: none; font-size: inherit; }
+  #gamePanel .pill b { margin: 0; }
+  #gamePanel .controls { margin: 0; padding: 8px 0; gap: 8px; }
+  #gamePanel .controls button { min-height: 40px; font-size: 14px; }
+  #gamePanel .reel-name,
+  #gamePanel .door-label,
+  #gamePanel .feedback { text-wrap: balance; padding: 0; }
+  #gamePanel .roller-shell .roller-window > span { padding: 0; }
+  #gamePanel .spin-button:disabled { background: transparent; }
+  #gamePanel .hear-question { opacity: 1; }
+  #gamePanel .spin-button, #gamePanel .hear-question { line-height: 1.05; padding: 0; }
+  #gamePanel .spin-button::after, #gamePanel .hear-question::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
+
+/* Landscape keeps the whole scene, with the status and actions in the side margins. */
+@media (orientation: landscape) and (max-height: 539px),
+       (orientation: landscape) and (max-width: 760px) {
+  #gamePanel {
+    display: grid;
+    grid-template-columns: 1fr min(76vw, calc((100dvh - 52px) * 1.777)) 1fr;
+    align-items: center;
+  }
+  #gamePanel .status-row, #gamePanel .controls {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: clamp(12px, 5dvh, 24px);
+    font-size: 13px;
+  }
+  #gamePanel .status-row b, #gamePanel .ray-star-progress strong { display: block; font-size: 15px; }
+  #gamePanel .controls { align-items: center; }
+  #gamePanel .controls button { width: 92%; padding: 4px 1px; font-size: clamp(12px, 1.65vw, 15px); }
+  #gamePanel .play-layout { width: 100%; }
+  #gamePanel .reel-name { font-size: 2.05cqw; line-height: 1; }
+  #gamePanel .reel-emoji { font-size: 4cqw; }
+  #gamePanel .reel-emoji[data-art] { font-size: 3.2cqw; }
+  #gamePanel .roller-shell .roller-window > span { gap: 0; }
+  .compact-name { display: inline; }
+  .full-name, .feedback .previous-item { display: none; }
+  #gamePanel .long-name .reel-name { font-size: 1.85cqw; }
+  #gamePanel .long-name .reel-emoji { font-size: 3.15cqw; }
+  #gamePanel .long-name .reel-emoji[data-art] { font-size: 2.5cqw; }
+  #gamePanel .feedback.success { font-size: 2cqw; line-height: 1.02; }
+
+  #gamePanel[data-theme="factory"] .roller-shell.reel { width: 14%; margin-left: -.55%; }
+  #gamePanel .door-column .door-label, #gamePanel .feedback { font-size: min(2.18cqw, 16px); padding: 0; line-height: 1; }
+  #gamePanel .feedback { padding-inline: 1.7cqw; }
+  #gamePanel .spin-button { font-size: 2.55cqw; }
+  #gamePanel .hear-question { font-size: 2cqw; }
+}
+
+/* Each portrait illustration is one continuous scene. Coordinates refer to
+   the painted roller faces, door plaques, openings and lower control panel. */
+@media (orientation: portrait) and (max-width: 760px) {
+  #gamePanel {
+    --art: url("themes/woodland-portrait.jpg");
+    --reel-x: 12%;
+    --reel-width: 33%;
+    --reel-height: 16%;
+    --reel-one-y: 25.3%;
+    --first-label-x: 11%;
+    --first-label-y: 54%;
+    --first-label-w: 33%;
+    --first-label-h: 5.2%;
+    --first-door-x: 9%;
+    --first-door-y: 62%;
+    --first-door-w: 36%;
+    --first-door-h: 15%;
+    --prompt-box-x: 6%;
+    --prompt-box-y: 85%;
+    --prompt-box-w: 57%;
+    --prompt-box-h: 7.7%;
+    --hear-box-x: 65%;
+    --hear-box-y: 86.3%;
+    --hear-box-w: 29%;
+    --hear-box-h: 5%;
+  }
+  #gamePanel[data-theme="factory"] {
+    --art: url("themes/factory-portrait.jpg");
+    --reel-x: 14.5%;
+    --reel-width: 28.5%;
+    --reel-height: 14%;
+    --reel-one-y: 21.5%;
+    --first-label-x: 12%;
+    --first-label-y: 52.2%;
+    --first-label-w: 31%;
+    --first-label-h: 5.8%;
+    --first-door-x: 10%;
+    --first-door-y: 61%;
+    --first-door-w: 34%;
+    --first-door-h: 18%;
+    --prompt-box-x: 5%;
+    --prompt-box-y: 86.3%;
+    --prompt-box-w: 60%;
+    --prompt-box-h: 7.5%;
+    --hear-box-x: 68%;
+    --hear-box-y: 87.4%;
+    --hear-box-w: 26%;
+    --hear-box-h: 5.4%;
+  }
+  #gamePanel[data-theme="market"] {
+    --art: url("themes/market-portrait.jpg");
+    --reel-x: 13%;
+    --reel-width: 33%;
+    --reel-height: 17.5%;
+    --reel-one-y: 23.6%;
+    --first-label-x: 7%;
+    --first-label-y: 49.4%;
+    --first-label-w: 37%;
+    --first-label-h: 6.5%;
+    --first-door-x: 5%;
+    --first-door-y: 57%;
+    --first-door-w: 40%;
+    --first-door-h: 18%;
+    --prompt-box-x: 4%;
+    --prompt-box-y: 87%;
+    --prompt-box-w: 58%;
+    --prompt-box-h: 7%;
+    --hear-box-x: 65%;
+    --hear-box-y: 88%;
+    --hear-box-w: 30%;
+    --hear-box-h: 5.2%;
+  }
+  #gamePanel .play-layout {
+    width: min(100%, max(290px, (100dvh - 148px) * 941 / 1672));
+    aspect-ratio: 941 / 1672;
+    max-height: max(400px, 100dvh - 148px);
+    container-type: size;
+  }
+  #gamePanel #item1 {
+    left: auto;
+    right: var(--reel-x);
+    top: var(--reel-one-y);
+  }
+  #gamePanel #doorLabel1 {
+    left: auto;
+    right: var(--first-label-x);
+    top: var(--first-label-y);
+    width: var(--first-label-w);
+    height: var(--first-label-h);
+  }
+  #gamePanel #door1 {
+    left: auto;
+    right: var(--first-door-x);
+    top: var(--first-door-y);
+    width: var(--first-door-w);
+    height: var(--first-door-h);
+  }
+  #gamePanel[data-theme="market"] .roller-shell .roller-window { background: none; box-shadow: none; }
+  #gamePanel .roller-shell .roller-window > span { gap: 0; }
+  #gamePanel .reel-emoji { font-size: min(12cqw, 8cqh); }
+  #gamePanel .reel-name { font-size: min(4.2cqw, 2.6cqh); line-height: 1; }
+  #gamePanel .long-name .reel-emoji, #gamePanel .reel-emoji[data-art] { font-size: 5.6cqh; }
+  #gamePanel .long-name .reel-name { font-size: 2.15cqh; }
+  .compact-name { display: inline; }
+  .full-name, .feedback .previous-item { display: none; }
+  #gamePanel .door-column .door-label { font-size: 2.25cqh; line-height: 1; padding: 0; }
+  #gamePanel .feedback { font-size: 2.2cqh; line-height: 1.04; }
+  #gamePanel .spin-button, #gamePanel .hear-question {
+    left: var(--hear-box-x);
+    top: var(--hear-box-y);
+    width: var(--hear-box-w);
+    height: var(--hear-box-h);
+    font-size: 2.1cqh;
+    line-height: 1;
+  }
+  #gamePanel .hear-question:disabled,
+  #gamePanel .zone:has(.hear-question:enabled) .spin-button { display: none; }
 }

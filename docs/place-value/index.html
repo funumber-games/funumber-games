@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#073b4c">
   <meta name="description" content="Explore three-digit numbers using colourful building blocks. Help your child understand place value, zero and how changing digit positions changes a number.">
   <title>Hundreds, Tens and Ones Game | Place Value Builder</title>
-  <link rel="stylesheet" href="../ray-stars.css">
-    <script src="../ray-stars.js?v=direct-play"></script>
+  <link rel="stylesheet" href="../ray-stars.css?v=star-final">
+    <script src="../ray-stars.js?v=next-mode"></script>
     <script src="game-logic.js"></script>
   <!-- Tower, selection, and feedback selectors also match elements and classes created by the game script. -->
   <!--suppress CssUnusedSymbol -->
@@ -326,6 +326,7 @@
         progress: document.getElementById("challengeProgress"),
         goals: () => [2, Math.ceil(MODES[state.mode].rounds / 2), MODES[state.mode].rounds],
         unit: "rounds", action: "Complete",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:place-value:${state.mode}`,
         nextGame: "../number-line-up/index.html", nextLabel: "Try Number Line-Up"
     });

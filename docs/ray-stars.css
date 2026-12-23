@@ -109,3 +109,69 @@
     .ray-star-confetti { display:none; }
     .ray-figure.dancing, .ray-figure.dancing img { animation:none; }
 }
+
+
+/* The final ceremony shares a layout with Build a Number's own dialog. */
+:is(#build-challenge, .ray-star-dialog).ray-final {
+    width: min(430px, 94vw);
+    max-width: 96vw;
+    max-height: 96dvh;
+    margin: auto;
+    padding: 0;
+    text-align: center;
+}
+.ray-final header { padding: 8px; }
+.ray-final header :is(div, #build-challenge-stars) {
+    display: block;
+    font-size: clamp(32px, 6dvh, 48px);
+    line-height: 1.1;
+    letter-spacing: .1em;
+    text-shadow: 0 2px #7b311b;
+}
+dialog.ray-final header h2 { margin: 3px 0 0; font-size: clamp(20px, 4dvh, 28px); line-height: 1.1; }
+.ray-final :is(section, .build-challenge-body) {
+    display: grid;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+}
+.ray-final :is(.ray-star-message, .build-challenge-message) { justify-content: center; }
+.ray-final :is(.ray-star-message, .build-challenge-message) > :is(img, .ray-figure) {
+    width: min(36vw, 21dvh, 156px);
+}
+.ray-final :is(.ray-star-actions, #build-challenge-choices) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin: 0;
+}
+:is(#build-challenge, .ray-star-dialog).ray-final :is(#build-challenge-choices, .ray-star-actions) > :is(a,button) {
+    box-sizing: border-box;
+    min-height: 44px;
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #b88b48;
+    border-radius: 12px;
+    color: #163750;
+    background: #fff9e9;
+    font: 800 clamp(15px, 3dvh, 18px)/1.15 "Trebuchet MS", sans-serif;
+    text-shadow: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+:is(#build-challenge, .ray-star-dialog).ray-final :is(#build-challenge-choices, .ray-star-actions) > .ray-continue {
+    color: white;
+    background: #08696a;
+}
+@media (orientation: landscape), (max-height: 490px) {
+    :is(#build-challenge, .ray-star-dialog).ray-final { width: min(580px, 94vw); }
+    .ray-final :is(section, .build-challenge-body) { grid-template-columns: 32% 1fr; padding: 8px; }
+    .ray-final :is(.ray-star-message, .build-challenge-message) > :is(img, .ray-figure) {
+        width: min(28vw, 42dvh, 150px);
+    }
+}
+/* Keep transparent corners of Ray's rotating layers out of the dialog's scroll area. */
+.ray-final :is(.ray-star-message, .build-challenge-message) {
+    overflow: clip;
+    padding-block: 8px;
+}

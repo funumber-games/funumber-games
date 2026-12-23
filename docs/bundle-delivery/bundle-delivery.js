@@ -411,6 +411,7 @@
         progress: $("#challengeProgress"),
         goals: () => [1, 3, 5],
         unit: "orders", action: "Deliver",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:bundle-delivery:${state.mode}`,
         nextGame: "../place-value/index.html", nextLabel: "Try Place Value Builder"
     });

@@ -21,6 +21,7 @@
         unit: "orders",
         nextGame: "../bundle-delivery/index.html",
         nextLabel: "Try Bundle Delivery",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:vegetable-stall:${state.mode}`
     });
     let gameRun = 0;

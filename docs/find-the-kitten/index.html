@@ -315,7 +315,7 @@
     <link rel="stylesheet" href="../instruction-close.css">
     <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
     <script defer src="../how-to-play-clip.js?v=skills"></script>
-    <link rel="stylesheet" href="../ray-stars.css">
+    <link rel="stylesheet" href="../ray-stars.css?v=star-final">
     <link rel="stylesheet" href="../learning-subtitle.css?v=3">
 </head>
 <body>
@@ -396,7 +396,7 @@
     <section class="dialog"><div class="big-cat" aria-hidden="true">🐱🎉</div><h2 id="endTitle">You found the kitten!</h2><p>You followed every clue and discovered all the digits in <strong id="endScene"></strong>.</p><div class="dialog-actions"><button class="action-button secondary" id="playAgainButton" type="button">Play Again</button><button class="action-button violet" id="chooseAgainButton" type="button">Choose Another Scene</button></div></section>
 </div>
 
-<script src="../ray-stars.js?v=direct-play"></script>
+<script src="../ray-stars.js?v=next-mode"></script>
 <script src="game-logic.js?v=game-art"></script>
 <script>
 (() => {
@@ -428,6 +428,7 @@
         unit: "digits",
         nextGame: "../program/index.html",
         nextLabel: "Try Number Match",
+        getMode: () => state.mode,
         bestKey: () => `funumber:challenge:find-the-kitten:${state.mode}`
     });
 
