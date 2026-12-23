@@ -69,15 +69,49 @@
 .team-board-picker span { display: block; font-size: .76rem; }
 .team-board-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-block: 8px; }
 .team-board-panel h2 { margin: 10px 0 6px; font-size: 1.2rem; overflow-wrap: anywhere; }
-.team-board { width: 100%; table-layout: fixed; border-spacing: 2px; margin-block: 6px 12px; }
+#teamTables { container-type: inline-size; }
+.team-board {
+    --block-step: 50%;
+    --columns: 6;
+    position: relative;
+    width: 100%;
+    table-layout: fixed;
+    border-spacing: 3px;
+    margin-block: 6px 12px;
+    background: #070f19;
+    border: 1px solid #a17a3b;
+    border-radius: 14px;
+    box-shadow: inset 0 0 12px #000, 0 0 18px #0006;
+}
+.team-board:has(td:nth-child(9)) {
+    --block-step: 33.333333%;
+    --columns: 9;
+}
+/* Draw the solo board's continuous 3×3 dividers without intercepting taps. */
+.team-board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        repeating-linear-gradient(to right, #ffe1a0 0 1px, transparent 1px calc(var(--block-step) - 1px), #ffe1a0 calc(var(--block-step) - 1px) var(--block-step)),
+        repeating-linear-gradient(to bottom, #ffe1a0 0 1px, transparent 1px calc(var(--block-step) - 1px), #ffe1a0 calc(var(--block-step) - 1px) var(--block-step));
+    clip-path: inset(3px);
+    pointer-events: none;
+}
 .team-board td {
     position: relative;
     width: auto;
     height: auto;
-    border-radius: 4px;
-    font-size: clamp(.85rem, 3vw, 1.3rem);
+    border: 1px solid #ffffff60;
+    border-radius: 7px;
+    background-image: linear-gradient(145deg, #ffffff45, transparent 60%, #00000018);
+    background-clip: padding-box;
+    font-size: clamp(16px, 64cqw / var(--columns), 42px);
     font-style: normal;
-    box-shadow: none;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: inset 0 2px 2px #fff6, inset 0 -2px 2px #0002, 0 2px 0 #0008;
     transform: none;
     cursor: default;
 }
@@ -94,8 +128,6 @@
     touch-action: manipulation;
 }
 .team-board td button:focus-visible { outline: 3px solid #102537; outline-offset: -4px; }
-.team-board tr:nth-child(3n):not(:last-child) td { box-shadow: 0 2px #fff0bd; }
-.team-board td:nth-child(3n):not(:last-child)::after { content: ""; position: absolute; top: 0; bottom: -2px; right: -2px; width: 2px; background: #fff0bd; pointer-events: none; }
 .team-help { max-width: 780px; margin: 16px auto; }
 @media (max-width: 560px) {
     .team-play { grid-template-columns: minmax(0, 1fr); }
