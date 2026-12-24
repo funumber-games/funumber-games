@@ -235,21 +235,11 @@ function buildTable(config) {
 }
 
 function populateRandomNumbers(config) {
-    const blockCount = config.gridSize / 3;
-    for (let blockRow = 0; blockRow < blockCount; blockRow++) {
-        for (let blockCol = 0; blockCol < blockCount; blockCol++) {
-            const positions = Array.from({ length: 9 }, (_, index) => index);
-            for (let i = positions.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [positions[i], positions[j]] = [positions[j], positions[i]];
-            }
-            for (const position of positions.slice(0, 4)) {
-                const row = blockRow * 3 + Math.floor(position / 3);
-                const col = blockCol * 3 + position % 3;
-                table.rows[row].cells[col].textContent = Math.floor(Math.random() * config.startingNumbers) + 1;
-            }
-        }
-    }
+    GameRules.createNumberMatchBoard(config.gridSize, config.startingNumbers).forEach((line, row) => {
+        line.forEach((number, column) => {
+            if (number !== null) table.rows[row].cells[column].textContent = String(number);
+        });
+    });
 }
 
 function beginNextRound() {
@@ -315,9 +305,7 @@ function revealPuzzle({ operator, first, second, solution }) {
     solutionButton.disabled = false;
 
     const board = getBoard();
-    const hasPlaceableCell = board.some((row, rowIndex) => row.some((_, colIndex) =>
-        GameRules.canPlaceNumber(board, rowIndex, colIndex, answer)
-    ));
+    const hasPlaceableCell = GameRules.hasSafeMove(board, answer);
     equationHint.textContent = hasPlaceableCell
         ? "Click a matching empty cell. The game will fill connected spaces to complete the match."
         : "Work out the answer and look for it on the board.";
@@ -343,7 +331,7 @@ function revealPuzzle({ operator, first, second, solution }) {
 
 function missedSpinMessage(board, remainingSpins) {
     if (remainingSpins === 2) return "2 rolls left. Good luck!";
-    const numbers = [...new Set(board.flat().filter(value => value !== null).map(Number))].sort((a, b) => a - b);
+    const numbers = GameRules.getSafeNumbers(board, 3);
     if (!remainingChoiceGuidanceSpoken && numbers.length > 0 && numbers.length <= 3) {
         remainingChoiceGuidanceSpoken = true;
         if (numbers.length === 1) return `The number you need is ${numbers[0]}. Good luck!`;
@@ -414,6 +402,13 @@ table.addEventListener("click", event => {
         return;
     }
 
+    if (!GameRules.canSafelyPlaceNumber(board, row, column, answer)) {
+        equationHint.textContent = GameRules.hasSafeMove(board, answer)
+            ? "That would block a match. Try another square!"
+            : "That would block a match. Roll again.";
+        speakInstruction(equationHint.textContent);
+        return;
+    }
     cell.textContent = String(answer);
     board[row][column] = answer;
     const autoFillCells = GameRules.getAutoFillCells(board, row, column, answer);

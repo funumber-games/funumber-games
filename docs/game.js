@@ -234,13 +234,13 @@ wheel.addEventListener("transitionend", event => {
     updateWheelSelection();
     const selectedNumber = GameRules.getWheelNumber(rotation, modes[currentMode].wheelNumbers);
     GameRules.rememberSpinResult(recentNumbers, selectedNumber);
-    const remainingNumbers=[...new Set([...table.querySelectorAll("td")]
-        .map(cell=>cell.textContent.trim()).filter(Boolean).map(Number))].sort((a,b)=>a-b);
-    const numberStillAvailable=remainingNumbers.includes(selectedNumber);
+    const board = [...table.rows].map(row => [...row.cells].map(td => td.textContent.trim() || null));
+    const numberStillAvailable = GameRules.hasSafeMove(board, selectedNumber);
+    const remainingNumbers = numberStillAvailable ? [] : GameRules.getSafeNumbers(board, 3);
     const remainingSpins=Math.max(0,modes[currentMode].rotationLimit-rotationsWithoutClick);
     if(numberStillAvailable){
         speakInstruction(`Find ${selectedNumber} in the table.`);
-    }else if(remainingNumbers.length<=3&&!remainingChoiceGuidanceSpoken){
+    }else if(remainingNumbers.length && remainingNumbers.length<=3&&!remainingChoiceGuidanceSpoken){
         remainingChoiceGuidanceSpoken=true;
         if(remainingNumbers.length===1){
             speakInstruction(`The number you need is ${remainingNumbers[0]}. Good luck!`);
@@ -282,6 +282,12 @@ table.addEventListener("click", event => {
     const board = [...table.rows].map(row => [...row.cells].map(td => td.textContent.trim() || null));
     if (!GameRules.canPlaceNumber(board, startRow, startCol, number)) {
         speakInstruction(`Choose an empty square beside another ${number}.`);
+        return;
+    }
+    if (!GameRules.canSafelyPlaceNumber(board, startRow, startCol, number)) {
+        speakInstruction(GameRules.hasSafeMove(board, number)
+            ? "That would block a match. Try another square!"
+            : "That would block a match. Spin again.");
         return;
     }
     cell.textContent = number;

@@ -137,9 +137,9 @@ it("uses the cleared block colour and waits for its announcement before winning"
 
 it("announces late-game choices once and gives the two-spin warning", () => {
   const game = gameWithBoard(["1"]);
-  expect(game.run('missedSpinMessage([["1","2","4"]], 4)')).toBe("You need one of these numbers: 1, 2 or 4. Roll again.");
-  expect(game.run('missedSpinMessage([["1","2","4"]], 3)')).toBe("Roll again");
-  expect(game.run('missedSpinMessage([["1","2","4"]], 2)')).toBe("2 rolls left. Good luck!");
+  expect(game.run('missedSpinMessage([["1","2","4"],[null,null,null],[null,null,null]], 4)')).toBe("You need one of these numbers: 1, 2 or 4. Roll again.");
+  expect(game.run('missedSpinMessage([["1","2","4"],[null,null,null],[null,null,null]], 3)')).toBe("Roll again");
+  expect(game.run('missedSpinMessage([["1","2","4"],[null,null,null],[null,null,null]], 2)')).toBe("2 rolls left. Good luck!");
 });
 
 it.each(["simple", "moderate", "difficult"])("keeps four intervening solutions in %s", mode => {

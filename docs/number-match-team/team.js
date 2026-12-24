@@ -45,8 +45,8 @@
     function spinGuidance() {
         return game.teams.map(team => {
             if (team.round !== "skipped" || team.out) return "";
-            const numbers = [...new Set(team.board.flat().filter(Number.isInteger))].sort((a, b) => a - b);
-            if (!maths && numbers.length <= 3 && !team.guided) {
+            const numbers = maths ? [] : GameRules.getSafeNumbers(team.board, 3);
+            if (numbers.length && numbers.length <= 3 && !team.guided) {
                 team.guided = true;
                 if (numbers.length === 1) return `${team.name}, the number you need is ${numbers[0]}. Good luck!`;
                 return `${team.name}, you need one of these numbers: ${numbers.slice(0, -1).join(", ")} or ${numbers.at(-1)}.`;
@@ -72,7 +72,9 @@
         const previouslyOut = game.teams.map(team => team.out);
         const match = TeamNumberMatch.place(game, row, column);
         if (!match) {
-            const message = maths ? "Choose an empty square beside a number that matches the equation’s answer." : `Choose an empty square beside another ${game.number}.`;
+            const adjacent = GameRules.canPlaceNumber(game.teams[index].board, row, column, game.number);
+            const message = adjacent ? "That would block a match. Try another square!"
+                : maths ? "Choose an empty square beside a number that matches the equation’s answer." : `Choose an empty square beside another ${game.number}.`;
             status.textContent = message;
             speakInstruction(message);
             return;

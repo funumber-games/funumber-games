@@ -57,25 +57,96 @@
         return { niceJobMs: 1100, finalDelayMs: 1150 };
     }
 
+    function dealBlock(wheelNumbers, random) {
+        const positions = Array.from({ length: 9 }, (_, index) => index);
+        for (let i = positions.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            [positions[i], positions[j]] = [positions[j], positions[i]];
+        }
+        // Bound retries even for a deterministic random source.
+        for (let attempt = 0; attempt < 16; attempt++) {
+            const block = Array.from({ length: 3 }, () => Array(3).fill(null));
+            for (const position of positions.slice(0, 4)) {
+                block[Math.floor(position / 3)][position % 3] = Math.floor(random() * wheelNumbers) + 1;
+            }
+            if (isSolvableBlock(block)) return block;
+        }
+        return [[1, null, 2], [null, null, null], [3, null, 4]];
+    }
+
     function createNumberMatchBoard(gridSize, wheelNumbers, random = Math.random) {
         const board = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
-        const blockCount = gridSize / 3;
-        for (let blockRow = 0; blockRow < blockCount; blockRow++) {
-            for (let blockCol = 0; blockCol < blockCount; blockCol++) {
-                const positions = Array.from({ length: 9 }, (_, index) => index);
-                for (let i = positions.length - 1; i > 0; i--) {
-                    const j = Math.floor(random() * (i + 1));
-                    [positions[i], positions[j]] = [positions[j], positions[i]];
-                }
-
-                for (const position of positions.slice(0, 4)) {
-                    const row = blockRow * 3 + Math.floor(position / 3);
-                    const col = blockCol * 3 + position % 3;
-                    board[row][col] = Math.floor(random() * wheelNumbers) + 1;
-                }
+        for (let row = 0; row < gridSize; row += 3) {
+            for (let column = 0; column < gridSize; column += 3) {
+                dealBlock(wheelNumbers, random).forEach((line, offset) => {
+                    board[row + offset].splice(column, 3, ...line);
+                });
             }
         }
         return board;
+    }
+
+    function shouldClearGroup(groupSize, number) {
+        return groupSize >= Number(number);
+    }
+
+    // Simulate one legal tap on a private 3×3 copy, including partial placements.
+    function afterPlacement(block, row, column, number) {
+        const next = block.map(line => line.slice());
+        next[row][column] = number;
+        for (const cell of getAutoFillCells(next, row, column, number) ?? []) {
+            next[cell.row][cell.column] = number;
+        }
+        const group = findConnectedGroup(next, row, column, number);
+        if (shouldClearGroup(group.length, number)) {
+            for (const cell of group) next[cell.row][cell.column] = null;
+        }
+        return next;
+    }
+
+    // Search only this block. Spins affect when a move is available, not its geometry.
+    function isSolvableBlock(block, visited = new Set()) {
+        const cells = block.flat();
+        const numbers = [...new Set(cells.filter(Boolean))].sort((a, b) => a - b);
+        if (!numbers.length) return true;
+        const key = cells.join(",");
+        if (visited.has(key)) return false;
+        visited.add(key);
+
+        // Until the first clear, a number can only occupy its own cells and blanks.
+        if (!numbers.some(n => cells.filter(value => !value || value === n).length >= n)) return false;
+        for (const number of numbers) {
+            for (let row = 0; row < 3; row++) {
+                for (let column = 0; column < 3; column++) {
+                    if (!canPlaceNumber(block, row, column, number)) continue;
+                    const next = afterPlacement(block, row, column, number);
+                    if (isSolvableBlock(next, visited)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function canSafelyPlaceNumber(board, row, column, number) {
+        if (!canPlaceNumber(board, row, column, number)) return false;
+        const top = row - row % 3;
+        const left = column - column % 3;
+        // Solo cells come from DOM text, team cells already contain numbers.
+        const block = board.slice(top, top + 3).map(line =>
+            line.slice(left, left + 3).map(value => Number(value) || null));
+        return isSolvableBlock(afterPlacement(block, row % 3, column % 3, Number(number)));
+    }
+
+    function hasSafeMove(board, number) {
+        return board.some((line, row) => line.some((_, column) =>
+            canSafelyPlaceNumber(board, row, column, number)));
+    }
+
+    function getSafeNumbers(board, maxRemaining = Infinity) {
+        const numbers = [...new Set(board.flat().filter(Boolean).map(Number))];
+        // Late-game hints depend on how many distinct digits remain on the board.
+        if (numbers.length > maxRemaining) return [];
+        return numbers.filter(number => hasSafeMove(board, number)).sort((a, b) => a - b);
     }
 
     function inSameBlock(row, column, startRow, startColumn, blockSize) {
@@ -263,7 +334,10 @@
         canPlaceNumber,
         findConnectedGroup,
         getAutoFillCells,
-        shouldClearGroup: (groupSize, number) => groupSize >= Number(number),
+        shouldClearGroup,
+        canSafelyPlaceNumber,
+        hasSafeMove,
+        getSafeNumbers,
         hasReachedSpinLimit: (spins, limit) => spins >= limit,
         getNextSpinStreak: (streak, numbersCleared) => numbersCleared ? 0 : streak,
         reduceToSingleDigit,

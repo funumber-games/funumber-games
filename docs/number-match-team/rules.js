@@ -27,10 +27,6 @@
         return game.winner !== null || game.teams.every(team => team.out);
     }
 
-    function canPlay(board, number) {
-        return board.some((row, r) => row.some((_, c) => rules.canPlaceNumber(board, r, c, number)));
-    }
-
     function advance(game) {
         game.turn = game.queue.shift() ?? null;
     }
@@ -45,7 +41,7 @@
             if (team.out) continue;
             team.spins++;
             team.streak = rules.updateMatchStreak(team.streak, "spin").count;
-            if (canPlay(team.board, number)) {
+            if (rules.hasSafeMove(team.board, number)) {
                 team.round = "waiting";
                 game.queue.push(index);
             } else {
@@ -62,7 +58,7 @@
         const team = game.teams[game.turn];
         const board = team.board;
         const number = game.number;
-        if (!rules.canPlaceNumber(board, row, column, number)) return false;
+        if (!rules.canSafelyPlaceNumber(board, row, column, number)) return false;
 
         board[row][column] = number;
         for (const cell of rules.getAutoFillCells(board, row, column, number) ?? []) {
@@ -70,7 +66,7 @@
         }
         const group = rules.findConnectedGroup(board, row, column, number);
         if (!rules.shouldClearGroup(group.length, number)) {
-            if (!canPlay(board, number)) finishTurn(game);
+            if (!rules.hasSafeMove(board, number)) finishTurn(game);
             return { group: null };
         }
         const startRow = Math.floor(row / 3) * 3;
@@ -100,7 +96,7 @@
             game.winner = game.turn;
             game.turn = null;
             game.queue = [];
-        } else if (!canPlay(board, game.number)) {
+        } else if (!rules.hasSafeMove(board, game.number)) {
             finishTurn(game);
         }
         return true;
