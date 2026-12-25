@@ -22,7 +22,7 @@
         goals: () => [2, 4, TOTAL_ROUNDS], unit: 'rounds',
         getMode: () => mode,
         bestKey: () => `funumber:challenge:number-line-up:${mode}`,
-        nextGame: '../equation/index.html', nextLabel: 'Try Maths Spin'
+        nextGame: '../balance-the-scale/index.html', nextLabel: 'Try Balance the Scale'
     });
 
     function cancelSpeech() {

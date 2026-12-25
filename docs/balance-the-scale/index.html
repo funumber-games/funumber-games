@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <link rel="canonical" href="https://www.funumbergames.com/balance-the-scale/">
+    <title>Balance the Scale | Heavier, Lighter and Equal | FuNumber Games</title>
+    <meta name="description" content="Compare weights in kilograms with Ray the penguin. Add, remove and combine weights to balance two pans in this free maths game for children.">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <link rel="stylesheet" href="scale.css">
+    <script defer src="../analytics.js?v=game-events"></script>
+    <script defer src="../game-progress.js?v=map-anchors" data-game="balance-the-scale"></script>
+    <script defer src="../penguin-win.js"></script>
+    <script defer src="../ray-stars.js?v=next-mode"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="game.js?v=tutorial"></script>
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
+</head>
+<body class="site-page scale-page">
+<header class="global-header">
+    <a class="brand" href="../" aria-label="FuNumber Games home"><img class="nav-logo" src="../logo-nav.webp" alt=""><span>FuNumber <strong>Games</strong><sup class="registered-mark">®</sup></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../">Home</a><button class="how-to-play-trigger" id="help">How to Play</button></nav>
+</header>
+<main>
+    <section id="modes">
+        <h1>Balance the Scale</h1>
+        <p class="learning-subtitle">Compare weights. Make both sides equal.</p>
+        <div class="choices">
+            <button data-mode="simple"><span aria-hidden="true">⚖️</span><strong>Simple</strong><small>Count 1 kg weights on both sides.</small></button>
+            <button data-mode="moderate"><span aria-hidden="true">🔒</span><strong>Moderate</strong><small>Add or remove weights to match the locked pan.</small></button>
+            <button data-mode="difficult"><span aria-hidden="true">🧩</span><strong>Difficult</strong><small>Combine different weights to match a total.</small></button>
+        </div>
+    </section>
+    <section id="game" hidden aria-label="Balance the Scale">
+        <div class="status"><b id="mode"></b><b id="round"></b><span class="ray-star-progress" id="stars" role="img"><span></span> <strong></strong></span></div>
+        <div class="board">
+            <div id="stage">
+                <div class="stand"></div><div class="base"></div>
+                <div id="beam">
+                    <div class="arm"></div>
+                    <div class="pivot">★</div>
+                </div>
+                <img id="ray" src="../map-art/penguin.png" alt="Ray the penguin" width="294" height="320" draggable="false">
+            </div>
+            <div class="dock">
+                <div class="prompt"><b id="goal"></b><div id="caption" role="status"></div></div>
+                <div id="tray" data-zone="tray" role="group" aria-label="Weight tray">
+                    <div id="supply"></div>
+                    <button id="back" class="control">↩ Return</button>
+                </div>
+                <button class="control" id="check">Check Balance</button>
+                <button class="control" id="next" hidden>Next Round →</button>
+            </div>
+        </div>
+        <div class="controls">
+            <button id="hear">🔊 Hear Again</button><button id="count">Recount</button>
+            <button id="undo">↶ Undo</button><button id="reset">Reset Round</button>
+            <button id="change">Change Mode</button>
+        </div>
+    </section>
+</main>
+<template id="panTemplate">
+    <div class="pan" data-zone="">
+        <svg class="cords" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 98 L50 1 L97 98" stroke="#572d17" stroke-width="5" fill="none" vector-effect="non-scaling-stroke"/>
+            <path d="M3 98 L50 1 L97 98" stroke="#ffe390" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <button class="drop"><span></span></button>
+        <div class="pieces"></div>
+        <div class="dish"></div>
+    </div>
+</template>
+<dialog class="help-window" id="guide" aria-labelledby="guideTitle">
+    <button class="instruction-close" id="closeHelp" aria-label="Close instructions">×</button>
+    <h2 id="guideTitle">How to play</h2>
+    <div class="tutorial-guide">
+        <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+        <p>Watch me balance both pans in all three modes!</p>
+    </div>
+    <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="How to play Balance the Scale in all three modes">
+        <source data-src="how-to-play.mp4?v=ray" type="video/mp4">
+        <a href="how-to-play.mp4?v=ray">Watch the Balance the Scale tutorial</a>
+    </video>
+    <p>The heavier pan goes down. The lighter pan goes up. When both weigh the same, the beam is level.</p>
+    <ol>
+        <li>Listen to Ray’s goal. A lock means that pan stays as it is.</li>
+        <li>Choose a tray weight once. Tap a pan or its label each time you want to add one. Tap another weight to switch. You can also drag weights.</li>
+        <li>Move a weight back to the tray or select it and press Return. In Simple you can also move it across.</li>
+        <li>Check Balance when you’re ready. Try as many times as you like!</li>
+    </ol>
+    <h3>Educational Skills and Benefits</h3>
+    <p>Compare mass in kilograms, count objects and discover how different sums can make the same total.</p>
+</dialog>
+<script defer src="../direct-play.js?v=welcome" data-welcome=""></script>
+</body>
+</html>

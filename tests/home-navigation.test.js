@@ -105,7 +105,7 @@ describe("home page game navigation", () => {
 
   it("makes every game tile one link to a playable page", () => {
     const tiles = [...homeMarkup.matchAll(/<a class="game-list-card[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    expect(tiles).toHaveLength(20);
+    expect(tiles).toHaveLength(21);
     expect(homeMarkup).not.toContain("game-launch");
     tiles.forEach(([, href, content]) => {
       expect(content).toContain("<h3>");
@@ -116,11 +116,15 @@ describe("home page game navigation", () => {
 });
 
 
-it("places Number Line-Up between Place Value Builder and Maths Spin", () => {
+it("places Balance the Scale immediately before Maths Spin", () => {
   const place=homeMarkup.indexOf('href="place-value/"');
   const lineup=homeMarkup.indexOf('href="number-line-up/"');
   const maths=homeMarkup.indexOf('href="equation/"');
-  expect(lineup).toBeGreaterThan(place); expect(lineup).toBeLessThan(maths);
+  const balance=homeMarkup.indexOf('href="balance-the-scale/"');
+  expect(lineup).toBeGreaterThan(place);
+  expect(balance).toBeGreaterThan(lineup);
+  expect(maths).toBeGreaterThan(balance);
+  expect(homeMarkup.slice(balance, maths).match(/<a class="game-list-card/g)).toHaveLength(1);
   expect(existsSync(resolve(projectRoot,"docs/number-line-up/index.html"))).toBe(true);
 });
 
