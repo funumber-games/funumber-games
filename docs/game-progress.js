@@ -10,16 +10,17 @@
         try { localStorage.setItem(key, value); } catch { /* Play still works with storage disabled. */ }
     }
     const script = document.currentScript;
+    // Keep canonical map links on the same site when previewing a local or nested build.
+    if (script?.src) {
+        const home = new URL(".", script.src);
+        document.querySelectorAll('a[href^="https://www.funumbergames.com/#"]').forEach(link => {
+            link.href = new URL(link.hash, home).href;
+        });
+    }
     // When opened from disk there is no web server to resolve a directory link.
     if (script?.src.startsWith("file:")) {
         document.querySelectorAll("a[href]").forEach(link => {
             if (link.protocol === "file:" && link.pathname.endsWith("/")) link.pathname += "index.html";
-        });
-    } else if (script) {
-        // Keep explicit file targets in the markup, but use the canonical homepage online.
-        const home = new URL(".", script.src);
-        document.querySelectorAll('a[href^="../index.html#"]').forEach(link => {
-            link.pathname = home.pathname;
         });
     }
     const game = script?.dataset.game;
@@ -63,14 +64,16 @@
     };
     if (game) {
         globalThis.FuNumberProgress.visit(game);
-        const homeUrl = new URL("index.html", script.src);
-        const homeRoot = new URL(".", homeUrl);
-        document.querySelectorAll("a[href]").forEach(link => {
-            const target = new URL(link.href);
-            if (target.origin !== homeUrl.origin || ![homeUrl.pathname, homeRoot.pathname].includes(target.pathname)) return;
-            target.searchParams.set("fromGame", game);
-            link.href = target.href;
-        });
+        // Hosted links stay canonical. Local files have no reliable HTTP referrer.
+        if (script.src.startsWith("file:")) {
+            const home = new URL("index.html", script.src);
+            document.querySelectorAll("a[href]").forEach(link => {
+                if (link.protocol !== "file:" || link.pathname !== home.pathname) return;
+                const target = new URL(link.href);
+                target.searchParams.set("fromGame", game);
+                link.href = target.href;
+            });
+        }
         try { sessionStorage.setItem(returnKey, game); } catch { /* Referrer detection still works. */ }
     }
 })();

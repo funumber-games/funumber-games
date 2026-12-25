@@ -94,8 +94,10 @@ describe("home page game navigation", () => {
       expect(head.match(/<link rel="canonical"[^>]*>/g)).toEqual([`<link rel="canonical" href="${url}">`]);
       expect(head).not.toContain("noindex");
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
-        if (!href.includes("index.html") && !href.startsWith("../#")) continue;
-        expect(href).toMatch(/^\.\.\/index\.html#(games|team-games)$/);
+        expect(href).not.toContain("index.html");
+        expect(href).not.toMatch(/^\.\.\/#/);
+        if (!href.startsWith(home + "#")) continue;
+        expect([home + "#games", home + "#team-games"]).toContain(href);
         expect(homeMarkup).toContain('id="' + new URL(href, url).hash.slice(1) + '"');
       }
     }

@@ -4,12 +4,12 @@ import { expect, it } from "vitest";
 
 const script = readFileSync(new URL("../docs/game-progress.js", import.meta.url), "utf8");
 
-function page(game, localStorage, links = [], trackGame) {
+function page(game, localStorage, links = [], trackGame, root = "https://example.test/games/") {
     const context = {
         document: {
-            currentScript: { src: "https://example.test/games/game-progress.js", dataset: { game } },
+            currentScript: { src: root + "game-progress.js", dataset: { game } },
             querySelectorAll: selector => selector === "a[href]" ? links
-                : links.filter(link => link.href.includes("/index.html#")),
+                : links.filter(link => link.href.startsWith("https://www.funumbergames.com/#")),
         },
         URL,
         localStorage,
@@ -40,20 +40,29 @@ it("keeps the game usable when browser storage is blocked", () => {
     expect(() => progress.complete()).not.toThrow();
 });
 
-it("keeps the FAQ team link on the canonical homepage without a game return", () => {
-    const teams = new URL("https://example.test/games/index.html#team-games");
-    page(undefined, {}, [teams]);
-    expect(teams.href).toBe("https://example.test/games/#team-games");
+it("keeps hosted Home and map links canonical on games and the FAQ", () => {
+    const urls = ["", "#games", "#team-games", "how-to-play/"].map(path => "https://example.test/games/" + path);
+    for (const game of [undefined, "place-value", "memory-box-team"]) {
+        const links = urls.map(url => new URL(url));
+        page(game, { setItem() {} }, links);
+        expect(links.map(link => link.href)).toEqual(urls);
+    }
 });
 
-it("marks links from a game to its homepage", () => {
-    const home = { href: "https://example.test/games/index.html" };
-    const map = new URL("https://example.test/games/index.html#games");
-    const help = { href: "https://example.test/games/how-to-play/" };
-    page("build-a-bridge", { setItem() {} }, [home, map, help]);
-    expect(map.href).toBe("https://example.test/games/?fromGame=build-a-bridge#games");
-    expect(home.href).toBe("https://example.test/games/index.html?fromGame=build-a-bridge");
-    expect(help.href).toBe("https://example.test/games/how-to-play/");
+it.each(["https://www.funumbergames.com/", "http://localhost:8000/docs/", "file:///docs/"])(
+    "keeps both map shortcuts on the preview or production site at %s", root => {
+        const hashes = ["#games", "#team-games"];
+        const links = hashes.map(hash => new URL("https://www.funumbergames.com/" + hash));
+        page(undefined, {}, links, undefined, root);
+        const home = root.startsWith("file:") ? root + "index.html" : root;
+        expect(links.map(link => link.href)).toEqual(hashes.map(hash => home + hash));
+    }
+);
+
+it("keeps local file previews navigable with the return greeting", () => {
+    const map = new URL("https://www.funumbergames.com/#games");
+    page("place-value", { setItem() {} }, [map], undefined, "file:///docs/");
+    expect(map.href).toBe("file:///docs/index.html?fromGame=place-value#games");
 });
 
 it("reports only the first gameplay action and successful completion on a game page", () => {
