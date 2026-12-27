@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <link rel="canonical" href="https://www.funumbergames.com/shape-picture-builder/">
+    <link rel="icon" type="image/png" href="../map-art/penguin.png">
+    <title>Shape Picture Builder | Shape Games for Kids | FuNumber Games</title>
+    <meta name="description" content="Build 15 wooden pictures with Ray. Learn shape names, sides and corners as you match and rotate pieces in three free puzzle modes.">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <link rel="stylesheet" href="game.css">
+    <script defer src="../analytics.js?v=game-events"></script>
+    <script defer src="../game-progress.js?v=map-anchors" data-game="shape-picture-builder"></script>
+    <script defer src="../penguin-win.js"></script>
+    <script defer src="../ray-stars.js?v=shared-intro"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="voice.js?v=shape-facts"></script>
+    <script defer src="game.js?v=video"></script>
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
+</head>
+<body class="site-page picture-page">
+<header class="global-header">
+    <a class="brand" href="../" aria-label="FuNumber Games home"><img class="nav-logo" src="../logo-nav.webp" alt=""><span>FuNumber <strong>Games</strong><sup class="registered-mark">®</sup></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="../">Home</a><button class="how-to-play-trigger" id="help">How to Play</button></nav>
+</header>
+<main>
+    <section id="menu" class="frame">
+        <h1>Shape Picture Builder</h1>
+        <p>Build 15 wooden pictures with Ray. Learn shape names, count corners and turn pieces to fit.</p>
+        <div class="choices">
+            <button data-mode="simple"><img src="web/house.jpg" alt=""><strong>Simple</strong>Follow the glowing outline with 3 to 5 pieces.</button>
+            <button data-mode="moderate"><img src="web/rocket.jpg" alt=""><strong>Moderate</strong>Turn pieces to fit the outline. Watch for extras!</button>
+            <button data-mode="difficult"><img src="web/circus-train.jpg" alt=""><strong>Difficult</strong>Build on a blank board. Ask for an outline anytime.</button>
+        </div>
+        <p>★ Build 2, 4 and 6 pictures to earn stars.</p>
+    </section>
+    <section hidden id="play" aria-label="Picture workshop">
+        <div class="status"><span id="level"></span><strong id="name"></strong><span id="stars" class="ray-star-progress" role="img"><span></span> <strong></strong></span></div>
+        <div class="workshop">
+            <div class="guide">
+                <svg id="reference" viewBox="0 0 300 240" role="img" aria-label="Picture to build"></svg>
+                <img id="ray" src="../map-art/penguin.png" width="294" height="320" alt="Ray">
+                <b id="caption" role="status"></b>
+                <button id="hear" aria-label="Hear again">🔊</button>
+            </div>
+            <div class="frame" id="board">
+                <svg viewBox="0 0 300 240" id="scene" aria-label="Building board" role="group"></svg>
+            </div>
+            <section id="shelf" aria-label="Shape tray">
+                <div id="tray"></div>
+                <div class="tools">
+                    <button id="rotate">↻ Turn</button><button id="undo">↶ Undo</button>
+                    <button id="outline">Show Outline</button><button id="check">Check Picture</button>
+                    <button id="next" hidden>Next Picture →</button>
+                </div>
+            </section>
+        </div>
+        <div class="tools bottom"><button id="reset">Reset Picture</button><button id="change">Change Mode</button></div>
+    </section>
+</main>
+<dialog id="guide" class="help-window" aria-labelledby="instructions">
+    <button class="instruction-close" id="close" aria-label="Close instructions">×</button>
+    <h2 id="instructions">How to Play</h2>
+    <div class="tutorial-guide">
+        <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+        <p>Let’s build a house, a rocket and a flower!</p>
+    </div>
+    <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="How to play Shape Picture Builder in all three modes">
+        <source data-src="how-to-play.mp4?v=ray" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="how-to-play.vtt">
+        <a href="how-to-play.mp4?v=ray">Watch the Shape Picture Builder tutorial</a>
+    </video>
+    <p>Look at the picture. Drag a piece onto the board, or tap a piece and then its spot. With a keyboard, use Tab and Enter to choose each one.</p>
+    <p>In Simple, try the glowing spot first. In Moderate and Difficult, select a piece and tap Turn to rotate it. Some pieces are extras.</p>
+    <p>In Difficult, try building from memory. Check Picture gives a clue. Show Outline reveals the plan.</p>
+    <p>Tap a placed piece to put it back, or undo the last move. After you finish, answer Ray’s question or go straight to the next picture.</p>
+    <button id="listen">🔊 Hear instructions</button>
+    <h3>Educational Skills and Benefits</h3>
+    <p>Recognise shapes, count straight sides and corners, and practise turning shapes to match a picture.</p>
+</dialog>
+<script defer src="../direct-play.js?v=shared-welcome" data-welcome="Let’s make pictures with shapes!"></script>
+</body>
+</html>
