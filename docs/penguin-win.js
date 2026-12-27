@@ -7,17 +7,13 @@ globalThis.PenguinWin = (() => {
         active = undefined;
         clearTimeout(timeout);
         banner.classList.remove("is-speaking");
-        window.speechSynthesis.cancel();
+        if (globalThis.FuNumberNarration) FuNumberNarration.stop();
+        else window.speechSynthesis.cancel();
     }
 
     function speak(banner, message, onFinished) {
         stop();
         if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { onFinished?.(); return; }
-        const voice = window.speechSynthesis;
-        voice.cancel();
-        const line = new SpeechSynthesisUtterance(message);
-        line.rate = .88;
-        line.pitch = 1.12;
         const current = { banner };
         active = current;
         const finish = () => {
@@ -27,10 +23,20 @@ globalThis.PenguinWin = (() => {
             active = undefined;
             onFinished?.();
         };
-        line.onstart = () => { if (active === current) banner.classList.add("is-speaking"); };
+        const onStart = () => { if (active === current) banner.classList.add("is-speaking"); };
+        current.timeout = setTimeout(finish, 12000);
+        if (globalThis.FuNumberNarration) {
+            FuNumberNarration.speak(message, { rate: .88, onStart, onFinish: finish });
+            return;
+        }
+        const voice = window.speechSynthesis;
+        voice.cancel();
+        const line = new SpeechSynthesisUtterance(message);
+        line.rate = .88;
+        line.pitch = 1.12;
+        line.onstart = onStart;
         line.onend = finish;
         line.onerror = finish;
-        current.timeout = setTimeout(finish, 12000);
         voice.speak(line);
     }
 

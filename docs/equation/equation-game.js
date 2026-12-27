@@ -36,7 +36,7 @@ const stars = RayStars({
     unit: "3 by 3 blocks", action: "Empty",
     getMode: () => currentMode,
     bestKey: () => `funumber:challenge:equation:${currentMode}`,
-    nextGame: "../spell-the-number/index.html", nextLabel: "Try Spell the Number"
+    nextGame: "../build-an-alphabet/index.html", nextLabel: "Try Build an Alphabet"
 });
 let currentOperations = [];
 let currentOperator = null;

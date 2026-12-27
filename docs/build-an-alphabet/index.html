@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Build an Alphabet – Learn Capital Letters A to Z | FuNumber Games</title>
+    <meta name="description" content="Help children build capital letters A to Z with standing lines, sleeping lines, slanting lines and curves. Fix mixed-up letters and collect the alphabet.">
+    <link rel="canonical" href="https://www.funumbergames.com/build-an-alphabet/">
+    <meta property="og:title" content="Build an Alphabet | FuNumber Games">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.funumbergames.com/build-an-alphabet/">
+    <meta property="og:image" content="https://www.funumbergames.com/build-an-alphabet/cover.jpg">
+    <meta property="og:description" content="Join Ray at the circus. Build, repair and transform capital letters A to Z.">
+    <link rel="icon" href="../map-art/penguin.png">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <link rel="stylesheet" href="../instruction-close.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <link rel="stylesheet" href="circus.css">
+    <link rel="stylesheet" href="game.css">
+    <script defer src="../analytics.js"></script>
+    <script defer src="../game-progress.js" data-game="build-an-alphabet"></script>
+    <script defer src="narration.js"></script>
+    <script defer src="../penguin-win.js"></script>
+    <script defer src="../ray-stars.js"></script>
+    <script defer src="letters.js"></script>
+    <script defer src="rules.js"></script>
+    <script defer src="game.js"></script>
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
+    <script defer src="../direct-play.js" data-welcome="Let’s build capital letters!"></script>
+</head>
+<body class="site-page alphabet">
+<header class="global-header">
+    <a class="brand" href="../" aria-label="FuNumber Games home"><img class="nav-logo" src="../logo-nav.webp" alt=""><span>FuNumber <strong>Games</strong><sup class="registered-mark">®</sup></span></a>
+    <nav class="main-nav" aria-label="Game navigation"><a href="../">Home</a><button id="help">How to Play</button></nav>
+</header>
+<main>
+    <section id="menu">
+        <h1>Build an Alphabet</h1>
+        <p>Join Ray at the circus! Build capital letters A to Z with lines and curves.</p>
+        <div class="modes">
+            <button data-mode="simple"><strong>Simple</strong>Follow the glowing lines.<small>5 letters</small></button>
+            <button data-mode="moderate"><strong>Moderate</strong>Turn pieces and fix letters.<small>8 letters</small></button>
+            <button data-mode="difficult"><strong>Difficult</strong>Build from memory and transform letters.<small>10 letters</small></button>
+        </div>
+        <button id="collection">📖 Alphabet Collection</button>
+    </section>
+    <section id="play" aria-label="Build an Alphabet" hidden>
+        <div class="status"><span id="mode"></span><strong id="round"></strong>
+            <span id="stars" class="ray-star-progress" role="img"><span></span> <strong></strong></span>
+            <button id="hear" aria-label="Hear again"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+        </div>
+        <div class="stage">
+            <div id="sample"></div>
+            <svg id="board" viewBox="0 0 100 100" role="group" aria-label="Letter board" tabindex="0"></svg>
+            <img id="ray" src="../map-art/penguin.png" alt="Ray the penguin">
+            <div id="reward"></div>
+        </div>
+        <div id="shelf">
+            <div id="tray"></div>
+            <button id="action" hidden></button>
+            <button id="next" hidden>Next Letter →</button>
+        </div>
+        <div class="controls">
+            <div id="cue" role="status"></div>
+            <div class="tools">
+                <button id="undo">Undo</button><button id="hint">Hint</button>
+                <button id="outline">Show Outline</button>
+                <button id="book">My ABC</button>
+                <div class="actions">
+                    <button id="reset" class="reset-button">Start / Reset</button>
+                    <button id="change" class="change-mode-button">Change Mode</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<dialog class="help-window" id="guide" aria-labelledby="how">
+    <button class="instruction-close" aria-label="Close instructions">×</button>
+    <h2 id="how">How to Play</h2>
+    <div class="tutorial-guide">
+        <img src="../map-art/penguin.png" width="294" height="320" alt="Ray the penguin">
+        <p>Let’s build L, fix A and turn F into E!</p>
+    </div>
+    <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="How to play Build an Alphabet in all three modes">
+        <source data-src="how-to-play.mp4?v=ray" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="how-to-play.vtt">
+        <a href="how-to-play.mp4?v=ray">Watch the Build an Alphabet tutorial</a>
+    </video>
+    <div class="alphabet-instructions">
+        <p>Look at the letter in lights. Drag a piece onto the board, or tap a piece and then its spot. With a keyboard, choose a piece and press Enter on the board.</p>
+        <ol>
+            <li><b>Simple</b> — Follow the glow. A standing line goes up and down. A sleeping line goes across. A slanting line leans.</li>
+            <li><b>Moderate</b> — Pick the pieces you need. Tap ↻ under a piece to turn it. Fix the letters the monkey has broken.</li>
+            <li><b>Difficult</b> — Copy the little letter. Add, remove or move pieces to change one letter into another. Try Show Outline if you need help.</li>
+        </ol>
+        <p>Hint shows a piece and its place. Undo takes back one move. Start / Reset starts this letter again. Try as often as you like.</p>
+        <p>Earn three stars by finishing a session. Open My ABC to practise any letter separately. Your collection stays in this browser.</p>
+        <h3>Educational Skills and Benefits</h3>
+        <p>Recognise capital letters, connect letters to familiar words and practise matching, turning and positioning shapes.</p>
+    </div>
+</dialog>
+<dialog class="help-window" id="album" aria-labelledby="bookTitle">
+    <button class="instruction-close" aria-label="Close collection">×</button>
+    <h2 id="bookTitle">Alphabet Collection</h2>
+    <p id="total"></p><div id="pages"></div>
+</dialog>
+</body>
+</html>

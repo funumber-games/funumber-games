@@ -1,0 +1,18 @@
+.act{display:inline-grid;place-items:center;position:relative;width:1.45em;height:1.5em;line-height:1;vertical-align:middle}
+.act b{font-weight:400;animation:hop .75s ease-in-out 3;transform-origin:50% 85%}
+.act svg{display:block;width:1.26em;height:1.26em}
+.act[data-letter=A] b,.act[data-letter=Y] b{animation:drop 1.1s ease-in-out 2}
+.act:is([data-letter=B],[data-letter=K],[data-letter=R]) b{animation:rise 2.3s ease-out}
+.act:is([data-letter=F],[data-letter=V],[data-letter=Z],[data-letter=O]) b{animation:drive 2.4s ease-in-out}
+.act:is([data-letter=S],[data-letter=X],[data-letter=H]) b{animation:shine 1.1s 2}
+.act:is([data-letter=M],[data-letter=P],[data-letter=C],[data-letter=Q],[data-letter=D]) b{animation:sway .8s 3}
+.act[data-letter=M] b{transform-origin:50% 0}
+.act[data-letter=J] b{animation:wobble .5s 5}
+@keyframes hop{50%{transform:translateY(-.16em) scale(1.08,1.14)}}
+@keyframes drop{0%,100%{transform:translateY(-.32em)}60%{transform:translateY(.04em)}}
+@keyframes rise{0%{transform:translateY(.32em) scale(.6)}80%{transform:translateY(-.28em) rotate(8deg)}}
+@keyframes shine{50%{filter:drop-shadow(0 0 .12em #ffaa00);transform:scale(1.17)}}
+@keyframes drive{0%{transform:translateX(.18em)}80%{transform:translateX(-.1em) rotate(-7deg)}}
+@keyframes sway{25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+@keyframes wobble{50%{transform:scale(1.18,.83) skew(6deg)}}
+@media(prefers-reduced-motion:reduce){.act b{animation:none!important}}

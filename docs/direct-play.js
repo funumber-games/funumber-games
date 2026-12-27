@@ -66,9 +66,7 @@
         }
 
         dialog.querySelector("button").disabled = true;
-        const speech = new SpeechSynthesisUtterance(
-            ["Welcome to Fun Number Games dot com!", welcomeLine].filter(Boolean).join(" ")
-        );
+        const text = ["Welcome to Fun Number Games dot com!", welcomeLine].filter(Boolean).join(" ");
         const finish = () => {
             if (!dialog.open) return;
             clearTimeout(timeout);
@@ -76,6 +74,11 @@
             startWhenReady();
         };
         const timeout = setTimeout(finish, 10000);
+        if (globalThis.FuNumberNarration) {
+            FuNumberNarration.speak(text, { rate: 1, pitch: 1, onFinish: finish });
+            return;
+        }
+        const speech = new SpeechSynthesisUtterance(text);
         speech.addEventListener("end", finish, { once: true });
         speech.addEventListener("error", finish, { once: true });
         window.speechSynthesis.speak(speech);

@@ -105,8 +105,9 @@ describe("home page game navigation", () => {
 
   it("makes every game tile one link to a playable page", () => {
     const tiles = [...homeMarkup.matchAll(/<a class="game-list-card[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-    expect(tiles).toHaveLength(22);
+    expect(tiles).toHaveLength(23);
     const routes = tiles.map(tile => tile[1]);
+    expect(routes.slice(routes.indexOf("spell-the-number/")-2,routes.indexOf("spell-the-number/"))).toEqual(["equation/","build-an-alphabet/"]);
     expect(routes.indexOf("shape-picture-builder/")).toBeGreaterThan(0);
     expect(routes[routes.indexOf("shape-picture-builder/") + 1]).toBe("shape-escape/");
     expect(homeMarkup).not.toContain("game-launch");
