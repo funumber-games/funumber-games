@@ -17,6 +17,7 @@
         && url.pathname.replace(/index\.html$/, "") === referrer.pathname.replace(/index\.html$/, ""));
     const store = globalThis.FuNumberProgress;
     const walkingSpeed = 200;
+    const desktopWalkingSpeed = 1200;
     let mainRoad;
     let branches = [];
     let position = { branch: null, fraction: 0 };
@@ -212,11 +213,12 @@ const middle = map.clientWidth / 2;
         }
         penguin.dataset.pose = "walk";
         let previousTime;
+        const speed = split.classList.contains("trail") ? desktopWalkingSpeed : walkingSpeed;
         function step(now) {
             if (selected !== stop) return;
             previousTime ??= now;
             const previousPoint = paint();
-            const arrived = advance(target, Math.min(now - previousTime, 50) * (split.classList.contains("trail") ? 1700 : walkingSpeed) / 1000);
+            const arrived = advance(target, Math.min(now - previousTime, 50) * speed / 1000);
             previousTime = now;
             paint(previousPoint);
             if (arrived) arrive(stop, target, false);
