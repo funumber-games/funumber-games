@@ -15,7 +15,17 @@
     <link rel="stylesheet" href="home-map.css?v=selected-game">
     <script defer src="game-progress.js?v=star-card-2"></script>
     <link rel="stylesheet" href="star-card.css?v=2">
-    <script defer src="home-map.js?v=start-playing"></script>
+    <link rel="stylesheet" href="number-board.css">
+    <link rel="stylesheet" href="home-try.css">
+    <script defer src="game-logic.js"></script>
+    <script defer src="number-board.js"></script>
+    <script defer src="home-try.js"></script>
+    <script defer src="board-keyboard.js"></script>
+    <script defer src="build-a-number/game-logic.js"></script>
+    <script defer src="skipping-frog/game-logic.js"></script>
+    <script defer src="home-boards.js?v=local-links"></script>
+    <script defer src="home-map.js?v=trail"></script>
+
 </head>
 <body class="site-page home-page">
 <header class="global-header">
@@ -30,26 +40,32 @@
 </header>
 
 <main class="home-content">
-    <section class="hero page-shell">
-        <div class="hero-copy">
-            <p class="eyebrow"><span>✦</span> PLAY • SPIN • LEARN</p>
-            <h1>Big smiles.<br><span>Bigger learning.</span></h1>
-            <a id="start-playing" href="build-a-number/">Start Playing <span aria-hidden="true">▶</span></a>
-            <p class="hero-description">Play colourful online maths and number games that help children practise counting, number recognition, addition, subtraction, place value, shapes, sorting and number spelling.</p>
-            <p class="age-note">A playful challenge for ages 3–7</p>
-        </div>
-        <div class="home-right-column">
+    <div class="split"><section class="hero page-shell"><div class="lead"><div class="home-right-column">
             <div class="hero-art" aria-label="FuNumber Games with children playing">
                 <div class="hero-art-glow"></div>
-                <img src="FuNumber-logo.jpg" srcset="logo-hero.webp 900w, FuNumber-logo.jpg 1408w" sizes="(max-width: 760px) 300px, 390px" alt="Children playing with numbers, a puzzle table, and a colorful wheel">
+                <img src="FuNumber-logo.jpg" srcset="logo-hero.webp 900w, FuNumber-logo.jpg 1408w" srcset="logo-hero.webp 900w, FuNumber-logo.jpg 1408w" sizes="(max-width: 760px) 300px, 390px" alt="Children playing with numbers, a puzzle table, and a colorful wheel">
                 <span class="float-bubble bubble-one" aria-hidden="true">1</span>
                 <span class="float-bubble bubble-two" aria-hidden="true">8</span>
                 <span class="float-bubble bubble-three" aria-hidden="true">★</span>
             </div>
         </div>
-    </section>
-
-    <section class="games-section page-shell" id="games" aria-label="Game map">
+<div class="hero-copy">
+            <p class="eyebrow"><span>✦</span> PLAY • SPIN • LEARN</p>
+            <h1>Big smiles.<br><span>Bigger learning.</span></h1>
+            <a id="start-playing" href="build-a-number/">Start Playing <span aria-hidden="true">▶</span></a>
+            </div></div><div class="details"><p class="hero-description">Play colourful online maths and number games that help children practise counting, number recognition, addition, subtraction, place value, shapes, sorting and number spelling.</p>
+            <p class="age-note">A playful challenge for ages 3–7</p>
+        </div>
+        </section><div class="quest"><div class="board program-page">
+<div class="program-main">
+<div class="question"><b>Number Match</b><h2>Can you find all three 5s?</h2>
+<div id="count">0 of 3 found</div>
+<div class="status" role="status">Tap each 5 to play.</div></div>
+<table id="grid" role="grid" aria-label="Number grid. Use arrow keys to move and Enter or Space to select."></table>
+</div>
+<div class="result" hidden><span>★ ★ ★</span><strong>You found all three 5s!</strong><a href="program/?mode=simple">Play Number Match ▶</a><button>Try again</button></div>
+</div></div>
+<section class="games-section page-shell" id="games" aria-label="Game map">
         <div class="adventure-map">
             <div class="map-start">
                 <p id="map-welcome-text" class="map-welcome-text">Welcome to FuNumber Games! I’m Ray, your penguin guide. Pick your stop on the map to begin your journey!</p>
@@ -141,7 +157,7 @@
         </div>
     </section>
 
-    <section class="home-bottom page-shell">
+    </div><section class="home-bottom page-shell">
         <p>New games are on the way!</p>
         <span aria-hidden="true">🌟</span>
     </section>

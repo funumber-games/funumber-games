@@ -1,19 +1,9 @@
+const {modes, buildTable, populateRandomNumbers} = NumberBoard(document.getElementById("grid"));
 const { showMatchCelebration, showBlockConfetti } = NumberMatchEffects;
-const blockColors = [
-    "#ea4d4d", "#ecbb46", "#f1efa8",
-    "#6df16d", "#4fa9e3", "#d9d0f0",
-    "#ed73e6", "#48e8a2", "#ef9224"
-];
 const wheelColors = [
     "#ed2d2d", "#eab127", "#838007", "#0ec50e", "#36abf6",
     "#7344ea", "#ec61e3", "#56eaa9", "#f1ab57"
 ];
-const modes = {
-    simple: { name: "Simple", gridSize: 6, wheelNumbers: 6, rotationLimit: 6 },
-    moderate: { name: "Moderate", gridSize: 9, wheelNumbers: 6, rotationLimit: 10 },
-    difficult: { name: "Difficult", gridSize: 9, wheelNumbers: 9, rotationLimit: 10 }
-};
-
 const table = document.getElementById("grid");
 const wheel = document.getElementById("wheel");
 const game = document.getElementById("game");
@@ -141,26 +131,6 @@ function startGame(modeKey) {
     const instruction = "Press Spin. Listen for the number, then tap an empty square beside the same number in its three by three block.";
     stars.intro(() => {
         if (run === gameRun) speakInstruction(instruction);
-    });
-}
-
-function buildTable(config) {
-    table.replaceChildren();
-    for (let row = 0; row < config.gridSize; row++) {
-        const tr = table.insertRow();
-        for (let col = 0; col < config.gridSize; col++) {
-            const cell = tr.insertCell();
-            const blockIndex = Math.floor(row / 3) * (config.gridSize / 3) + Math.floor(col / 3);
-            cell.style.backgroundColor = blockColors[blockIndex % blockColors.length];
-        }
-    }
-}
-
-function populateRandomNumbers(config) {
-    GameRules.createNumberMatchBoard(config.gridSize, config.wheelNumbers).forEach((row, rowIndex) => {
-        row.forEach((number, column) => {
-            table.rows[rowIndex].cells[column].textContent = number ?? "";
-        });
     });
 }
 

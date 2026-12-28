@@ -70,10 +70,49 @@
             return { x: rect.left + rect.width / 2 - bounds.left - map.clientLeft,
                 y: rect.top + rect.height / 2 - bounds.top - map.clientTop };
         };
-        const middle = map.clientWidth / 2;
+                if (split.classList.contains('trail')) {
+          const startPoint=center(map.querySelector('.map-start'));
+          let point={x:startPoint.x,y:startPoint.y+21};
+          const nodes=[point], lengths=[], turns=[];
+          let distanceSoFar=0;
+          function add(p){distanceSoFar+=distance(point,p);point=p;nodes.push(p)}
+          const stages=Array.from(map.querySelectorAll('.bend'));
+          stages.forEach((stage,i)=>{
+            const x=center(stage.querySelector('.stops')).x;
+            if(i){
+              const a=stages[i-1].getBoundingClientRect().bottom-bounds.top+33;
+              const b=stage.getBoundingClientRect().top-bounds.top-18;
+              const prev=point.x;
+              add({x:prev,y:a});
+              for(let k=1;k<=60;k++){
+                const t=k/60;
+                add({x:prev+(x-prev)*t*t*(3-2*t),y:a+(b-a)*(t*t*t+3*t*(1-t)*.52)});
+              }
+            }
+            for(const list of stage.querySelectorAll('.game-list')){const cards=Array.from(list.querySelectorAll('.game-list-card'));
+            for(let n=0;n<cards.length;n+=4){
+              const row=cards.slice(n,n+4);
+              const ends=row.map(s=>center(s.querySelector('.map-entrance')));
+              const y=Math.max(...ends.map(p=>p.y));
+              add({x,y});
+              ends.forEach((end,j)=>{
+                const index=stops.indexOf(row[j]);
+                lengths[index]=distanceSoFar;
+                turns[index]=[point,{x:end.x,y},end];
+              })
+            }
+          }});
+          mainRoad=makeRoad(nodes);
+          branches=turns.map((pts,i)=>({...makeRoad(pts),junction:lengths[i]/mainRoad.length}));
+          const path=[mainRoad,...branches].map(road=>'M'+road.points.map(p=>p.x+','+p.y).join(' L')).join(' ');
+          map.querySelectorAll('.map-road path').forEach(p=>p.setAttribute('d',path));
+          paint();return;
+        }
+
+const middle = map.clientWidth / 2;
         const start = { x: middle, y: center(map.querySelector(".map-start")).y + 21 };
         const endpoints = stops.map(stop => center(stop.querySelector(".map-entrance")));
-        const columns = matchMedia("(max-width: 620px)").matches ? 2 : 4;
+        const columns = matchMedia("(max-width: 950px) and (min-height: 551px), (max-width: 620px) and (orientation:portrait)").matches ? 2 : 4;
         const junctions = endpoints.map((point, index) => {
             const lane = index % columns;
             const offset = columns === 2 ? (lane === 0 ? -8 : 8) : [-11, 8, -8, 11][lane];
@@ -177,7 +216,7 @@
             if (selected !== stop) return;
             previousTime ??= now;
             const previousPoint = paint();
-            const arrived = advance(target, Math.min(now - previousTime, 50) * walkingSpeed / 1000);
+            const arrived = advance(target, Math.min(now - previousTime, 50) * (split.classList.contains("trail") ? 1700 : walkingSpeed) / 1000);
             previousTime = now;
             paint(previousPoint);
             if (arrived) arrive(stop, target, false);
@@ -206,7 +245,32 @@
         if (selected) openGame(selected);
     }));
     stops.forEach(stop => stop.addEventListener("click", event => select(event, stop)));
-    new ResizeObserver(drawRoad).observe(map);
+        const split=map.closest('.split'), original=map.querySelector(':scope > .game-list'), team=map.querySelector('.map-team');
+    const single=Array.from(original.children),desktop=matchMedia('(min-width: 980px) and (hover:hover) and (pointer:fine) and (min-height:551px)');
+    let stages=[];
+    function arrange(){
+      stopJourney();
+      position={branch:null,fraction:0};
+      const wide=desktop.matches;
+      split.classList.toggle('trail',wide);
+      if(wide && !stages.length){
+        original.remove();
+        ['Build a Number','Spell the Number','Skipping Frog'].forEach((game,i)=>{
+          const stage=document.createElement('div'),holder=document.createElement('div'),group=document.createElement('div');
+          stage.className='bend'+(i===1?' reverse':'');holder.className='stops';group.className='game-list';
+          group.append(...single.slice(i*8,i*8+8));holder.append(group);
+          if(i===2)holder.append(team);
+          stage.append(holder);map.append(stage);miniBoard(game,i,stage);stages.push(stage);
+        })
+      }else if(!wide && stages.length){
+        original.append(...single);map.append(original,team);stages.forEach(s=>s.remove());stages=[];
+      }
+      drawRoad();
+    }
+    desktop.addEventListener('change',arrange);
+    arrange();
+
+ new ResizeObserver(drawRoad).observe(map);
     hearRay.hidden = false;
     hearRay.addEventListener("click", speakWelcome);
     window.addEventListener("pageshow", event => {
