@@ -8,19 +8,20 @@
     <link rel="stylesheet" href="../site.css?v=game-art">
     <link rel="stylesheet" href="../number-match-team/team.css">
     <link rel="stylesheet" href="../countdown-bar.css">
-    <link rel="stylesheet" href="team.css?v=bonus-guesses">
+    <link rel="stylesheet" href="team.css?v=team-cards">
     <script defer src="../team-setup.js"></script>
     <script defer src="../memory-box/rules.js"></script>
     <script defer src="../memory-box/announcements.js"></script>
     <script defer src="rules.js"></script>
-    <script defer src="team.js?v=game-events"></script>
+    <script defer src="team.js?v=team-cards"></script>
     <script defer src="../game-progress.js?v=map-anchors" data-game="memory-box-team"></script>
     <script defer src="../analytics.js?v=game-events"></script>
 </head>
 <body class="site-page team-match memory-team">
 <header class="global-header">
-    <a class="brand" href="../"><img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="">FuNumber <strong>Games</strong></a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="https://www.funumbergames.com/#team-games">Team Games</a></nav>
+    <a class="brand" href="../"><img class="nav-logo" src="../FuNumber-logo.jpg" srcset="../logo-nav.webp 360w, ../FuNumber-logo.jpg 1408w" sizes="(max-width: 600px) 76px, 105px" alt="FuNumber Games"><span>FuNumber <strong>Games</strong></span></a>
+    <div class="game-title">Memory Box Team <span id="level"></span></div>
+    <nav class="main-nav" aria-label="Main navigation"><a href="https://www.funumbergames.com/#team-games">Team Games</a><button id="help" type="button">How to Play</button></nav>
 </header>
 <main class="page-shell">
     <h1>Memory Box Team</h1>
@@ -35,22 +36,42 @@
         <button class="team-primary" type="submit">Let’s Go!</button>
     </form>
     <section id="memoryGame" hidden>
-        <p id="status" class="team-status" role="status" tabindex="-1"></p>
-        <div class="memory-team-layout">
-            <section id="boardPanel" class="team-panel memory-team-board" aria-label="Memory board">
-                <div class="countdown-bar" id="countdownBar" role="timer" aria-label="Time remaining" hidden><span>Time</span><span class="countdown-track" aria-hidden="true"></span><strong><span id="timeLeft"></span>s</strong></div>
-                <div id="grid"></div>
-            </section>
-            <section class="team-panel team-spinner" aria-label="Turn controls">
-                <div class="memory-team-wheel-frame" id="wheelFrame" hidden><div id="wheel" aria-hidden="true"></div></div>
-                <p id="target" class="memory-target" aria-live="polite"></p>
-                <button id="action" class="team-primary" type="button"></button>
-                <ul id="scores" class="memory-team-scores" aria-label="Team scores"></ul>
-            </section>
+        <div class="prompt">
+            <img src="../map-art/penguin.png" width="294" height="320" alt="Ray">
+            <p id="status" role="status"></p>
+            <button id="hear" type="button" aria-label="Hear again" title="Hear again">🔊</button>
         </div>
-        <p class="team-help" id="gameHelp"></p>
-        <button id="reset" class="team-primary" type="button">New Game</button>
+        <section id="boardPanel" class="team-panel" aria-label="Memory board">
+            <div id="grid"></div>
+        </section>
+        <section class="team-panel turn-panel" aria-label="Turn controls">
+            <div class="countdown-bar" id="countdownBar" role="timer" aria-label="Time remaining" hidden><span>Time</span><span class="countdown-track" aria-hidden="true"></span><strong><span id="timeLeft"></span>s</strong></div>
+            <div id="wheelFrame">
+                <div id="wheel" aria-hidden="true" hidden></div>
+                <button id="action" class="team-primary" type="button"></button>
+            </div>
+            <p id="target" aria-live="polite"></p>
+        </section>
+        <ul id="scores" aria-label="Team scores"></ul>
+        <div class="game-actions">
+            <button id="reset" type="button">Start / Reset</button>
+            <button id="change" type="button">Change Mode</button>
+        </div>
     </section>
+    <dialog id="instructions" class="team-panel" aria-labelledby="guideTitle">
+        <form method="dialog"><button aria-label="Close instructions">×</button></form>
+        <h2 id="guideTitle">How to Play</h2>
+        <h3>Simple, Moderate and Difficult</h3>
+        <p>Each team gets 10 seconds to remember its own board. Spin the wheel, then tap the spot where you saw the matching number and picture.</p>
+        <p>Green cards are matches. After a miss, remember the card shown before spinning again. Your turn ends when you find every card or reach the miss limit shown on your scorecard.</p>
+        <p>The team with the most matches wins. If teams tie, the one with fewer misses wins.</p>
+        <h3>Super Difficult</h3>
+        <p>Find your team’s number and picture on the scoreboard. Everyone has 20 seconds to remember their card in all nine rows.</p>
+        <p>Spin for a row. Each team takes a turn to find its card there. Already solved that row? Save a bonus guess for a future miss. After all guesses are used, watch for the highlighted hint.</p>
+        <p>Completed rows leave the wheel. Find your card in every row to win.</p>
+        <p>✓ Matches or rows · ✕ Misses · + Bonus guesses</p>
+        <p>Start / Reset restarts the match with the same teams. Change Mode returns to setup.</p>
+    </dialog>
     <dialog id="result" class="team-panel" aria-labelledby="resultTitle">
         <h2 id="resultTitle"></h2>
         <ul id="finalScores" class="memory-team-scores"></ul>

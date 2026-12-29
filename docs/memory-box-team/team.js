@@ -9,7 +9,8 @@
     const status = byId("status");
     const targetText = byId("target");
     const grid = byId("grid");
-    const boardPanel = byId("boardPanel");
+    const help = byId("help");
+    let lastSpoken;
     const wheel = byId("wheel");
     const countdown = byId("countdownBar");
     const result = byId("result");
@@ -19,7 +20,44 @@
 
     function cardText(card) { return `${card.number}${card.emoji}`; }
 
-    function renderScores(list) {
+    function showCard(element, card) {
+        const picture = document.createElement("span");
+        picture.textContent = card.emoji;
+        element.replaceChildren(String(card.number), picture);
+    }
+
+    function updateScores(active = game.superMode && phase !== "guess" ? null : game.teams[game.turn]) {
+        const scores = byId("scores");
+        scores.replaceChildren();
+        for (const team of game.teams) {
+            const line = document.createElement("li");
+            const name = document.createElement("strong");
+            name.textContent = team.name;
+            line.title = team.name;
+            if (team === active) line.setAttribute("aria-current", "true");
+            const score = document.createElement("span");
+            if (game.superMode) {
+                const assignment = document.createElement("b");
+                assignment.className = "assignment";
+                assignment.textContent = cardText(team.card);
+                assignment.setAttribute("aria-hidden", "true");
+                line.append(assignment);
+                score.textContent = `✓${team.rows.size}/9  +${team.bonus}`;
+                score.setAttribute("aria-label", `${narrator.pair(team.card)}, ${team.rows.size} rows, ${team.bonus} bonus guesses`);
+            } else {
+                const live = team === active && phase !== "handoff";
+                const matched = live ? found.size : team.matches;
+                const missed = live ? misses : team.misses;
+                score.textContent = `✓ ${matched}/${pieces.length}  ✕ ${missed}/${pieces.length}`;
+                score.setAttribute("aria-label", `${matched} matches, ${missed} misses`);
+            }
+            line.append(name, score);
+            scores.append(line);
+        }
+    }
+
+    function renderFinalScores() {
+        const list = byId("finalScores");
         list.replaceChildren();
         for (const team of game.teams) {
             const line = document.createElement("li");
@@ -37,7 +75,10 @@
         action.disabled = !enabled;
     }
 
-    function announce(message, spoken = message, append = false) {
+    function announce(message, spoken = message, append = false, active) {
+        lastSpoken = spoken;
+        updateScores(active);
+        help.disabled = phase === "preview" || phase === "hint";
         status.textContent = message;
         narrator.speak(spoken, append);
     }
@@ -46,7 +87,8 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "memory-tile";
-        button.textContent = shown ? cardText(card) : "?";
+        if (shown) showCard(button, card);
+        else button.textContent = "?";
         button.toggleAttribute("data-concealed", !shown);
         button.toggleAttribute("data-recalled", !game.superMode && found.has(card.id));
         button.setAttribute("aria-label", `${game.superMode ? `Row ${row + 1}, column ${column + 1}` : `Card ${column + 1}`}${shown ? `: ${cardText(card)}` : ""}`);
@@ -56,10 +98,11 @@
     }
 
     function renderGrid() {
-        boardPanel.hidden = false;
         grid.replaceChildren();
         if (game.superMode) {
             grid.className = "memory-row-grid";
+            grid.style.removeProperty("--columns");
+            grid.style.removeProperty("--rows");
             const headings = document.createElement("div");
             headings.className = "memory-row memory-column-headings";
             headings.setAttribute("aria-hidden", "true");
@@ -90,24 +133,29 @@
         } else {
             grid.className = "memory-grid";
             grid.style.setProperty("--columns", pieces.length === 4 ? 2 : 3);
+            grid.style.setProperty("--rows", pieces.length === 9 ? 3 : 2);
             grid.append(...pieces.map((card, index) => tile(card, 0, index,
                 phase === "preview" || found.has(card.id), phase === "guess" && !found.has(card.id))));
         }
     }
 
     function buildWheel(values) {
-        rotation = 0;
-        wheel.style.transform = "none";
+        wheel.classList.remove("spinning");
+        wheel.dataset.count = values.length;
         wheel.replaceChildren();
         const slice = 360 / values.length;
-        wheel.style.background = `conic-gradient(${values.map((_, i) =>
+        rotation = -slice / 2;
+        wheel.style.transform = `rotate(${rotation}deg)`;
+        wheel.style.background = values.length === 1 ? memory.PALETTE[0] : `conic-gradient(${values.map((_, i) =>
             `${memory.PALETTE[i]} ${i * slice}deg ${(i + 1) * slice}deg`).join(",")})`;
         for (let i = 0; i < values.length; i++) {
             const { x, y } = memory.getSegmentGeometry(i, values.length);
             const label = document.createElement("span");
             label.style.left = `${50 + x * 36}%`;
             label.style.top = `${50 + y * 36}%`;
-            label.textContent = values[i];
+            label.style.transform = `translate(-50%, -50%) rotate(${-rotation}deg)`;
+            if (game.superMode) label.textContent = values[i];
+            else showCard(label, values[i]);
             wheel.append(label);
         }
     }
@@ -126,9 +174,10 @@
         phase = "preview";
         const total = game.superMode ? 20 : 10;
         const deadline = Date.now() + total * 1000;
-        byId("wheelFrame").hidden = true;
+        wheel.hidden = true;
         targetText.textContent = "";
-        announce(game.superMode ? "Everyone, you have twenty seconds to memorise your card’s position in each row." : `${game.teams[game.turn].name}, you have ten seconds to memorise your cards.`);
+        announce(game.superMode ? "Remember your card in each row." : "Remember the numbers and pictures.",
+            game.superMode ? "Everyone, you have twenty seconds to memorise your card’s position in each row." : `${game.teams[game.turn].name}, you have ten seconds to memorise your cards.`);
         setAction("Memorising…", false);
         renderGrid();
         countdown.style.setProperty("--duration", `${total}s`);
@@ -146,10 +195,11 @@
             clearTimers();
             phase = "spin";
             renderGrid();
-            buildWheel(game.superMode ? rules.availableRows(game).map(row => String(row + 1)) : pieces.map(cardText));
-            byId("wheelFrame").hidden = false;
+            buildWheel(game.superMode ? rules.availableRows(game).map(row => String(row + 1)) : pieces);
+            wheel.hidden = false;
             setAction("Spin", true);
-            announce(game.superMode ? "Time is up. Spin to choose a row." : `Time is up. ${game.teams[game.turn].name}, spin to choose a pair.`);
+            announce(game.superMode ? "Spin for a row." : "Spin to choose a card.",
+                game.superMode ? "Time is up. Spin to choose a row." : `Time is up. ${game.teams[game.turn].name}, spin to choose a pair.`);
             action.focus({ preventScroll: true });
         }, 100);
     }
@@ -159,20 +209,23 @@
         pieces = memory.createRound(game.mode);
         found = new Set();
         misses = 0;
-        grid.replaceChildren();
-        boardPanel.hidden = true;
-        byId("wheelFrame").hidden = true;
+        renderGrid();
+        wheel.hidden = true;
         targetText.textContent = "";
-        announce(`${game.teams[game.turn].name}’s turn. Start when your team is ready.`);
+        announce(`${game.teams[game.turn].name}, ready?`, `${game.teams[game.turn].name}’s turn. Start when your team is ready.`);
         setAction("Start 10-second preview", true);
         action.focus({ preventScroll: true });
     }
 
     function spin() {
         phase = "spinning";
-        setAction("Spinning…", false);
+        help.disabled = true;
+        setAction("…", false);
+        targetText.textContent = "";
+        status.textContent = "Spinning…";
+        wheel.classList.add("spinning");
         target = game.superMode ? null : memory.chooseTarget(pieces, found);
-        let index = pieces?.indexOf(target);
+        let index = game.superMode ? null : pieces.indexOf(target);
         let bonusMessage = "";
         if (game.superMode) {
             const rows = rules.availableRows(game);
@@ -180,7 +233,7 @@
             index = rows.indexOf(row);
             bonusMessage = game.teams.filter(team => team.rows.has(row))
                 .map(team => `${team.name} banked a bonus guess. `).join("");
-            renderScores(byId("scores"));
+            updateScores();
         }
         const desired = ((-memory.getSegmentGeometry(index, wheel.children.length).angle % 360) + 360) % 360;
         rotation += 1440 + (desired - rotation % 360 + 360) % 360;
@@ -188,11 +241,12 @@
         for (const label of wheel.children) label.style.transform = `translate(-50%, -50%) rotate(${-rotation}deg)`;
         spinTimer = setTimeout(() => {
             phase = "guess";
+            setAction(game.superMode ? String(game.row + 1) : cardText(target), false);
             renderGrid();
             if (game.superMode) showRowTurn(bonusMessage);
             else {
                 targetText.textContent = `Find ${cardText(target)}`;
-                announce(`${game.teams[game.turn].name}, choose the card that showed this pair.`, `${game.teams[game.turn].name}, find ${narrator.pair(target)}.`);
+                announce(`${game.teams[game.turn].name}, find the card.`, `${game.teams[game.turn].name}, find ${narrator.pair(target)}.`);
             }
             grid.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
         }, motion.matches ? 0 : 650);
@@ -200,8 +254,10 @@
 
     function showRowTurn(previous = "", append = false) {
         const team = game.teams[game.turn];
-        targetText.textContent = `Row ${game.row + 1} · Find ${cardText(team.card)}`;
-        announce(`${previous}${team.name}, choose a card in row ${game.row + 1}.`, `${previous}${team.name}, find ${narrator.pair(team.card)} in row ${game.row + 1}.`, append);
+        const pair = document.createElement("span");
+        pair.textContent = cardText(team.card);
+        targetText.replaceChildren(`Row ${game.row + 1} · Find `, pair);
+        announce(`${team.name}, ${game.tried.size ? "try your bonus guess!" : `pick in row ${game.row + 1}.`}`, `${previous}${team.name}, find ${narrator.pair(team.card)} in row ${game.row + 1}.`, append);
     }
 
     function pickRowCard(row, column) {
@@ -209,7 +265,6 @@
         const pick = rules.pickCard(game, row, column);
         if (!pick) return;
         const feedback = `${pick.team.name}: ${pick.correct ? "correct!" : "missed."} `;
-        renderScores(byId("scores"));
         if (pick.retry) {
             renderGrid();
             showRowTurn(feedback + "Use your bonus guess now. ");
@@ -227,7 +282,7 @@
             }
             phase = "spin";
             targetText.textContent = "";
-            announce(feedback + "Spin for the next row.", pick.hint === null ? feedback + "Spin for the next row." : "Spin for the next row.", pick.hint !== null);
+            announce("Spin for the next row.", pick.hint === null ? feedback + "Spin for the next row." : "Spin for the next row.", pick.hint !== null);
             setAction("Spin", true);
             renderGrid();
             buildWheel(rules.availableRows(game).map(available => String(available + 1)));
@@ -238,7 +293,7 @@
         renderGrid();
         const hint = grid.querySelector(`[data-row="${row}"]`).querySelectorAll("button")[pick.hint];
         hint.setAttribute("data-hint", "");
-        announce(`${feedback}Remember row ${row + 1}, column ${pick.hint + 1} for next time.`);
+        announce(`Remember row ${row + 1}, column ${pick.hint + 1}.`, `${feedback}Remember row ${row + 1}, column ${pick.hint + 1} for next time.`, false, pick.team);
         hintTimer = setTimeout(continueRow, 1600);
     }
 
@@ -250,20 +305,22 @@
         const outcome = memory.getOutcome(pieces.length - found.size, misses, pieces.length);
         phase = "spin";
         renderGrid();
-        targetText.textContent = `${found.size}/${pieces.length} matches · ${misses}/${pieces.length} misses`;
+        targetText.textContent = "";
         if (outcome !== "continue") {
             rules.saveStandardTurn(game, found.size, misses);
-            renderScores(byId("scores"));
             if (game.finished) showWinner();
             else {
                 phase = "handoff";
-                announce(`Turn complete. ${game.teams[game.turn].name} is next.`);
+                wheel.hidden = true;
+                announce(`Next up: ${game.teams[game.turn].name}.`);
                 setAction("Next Team", true);
             }
         } else {
             if (!check.correct) {
                 const reminder = grid.children[check.reminderIndex];
-                reminder.textContent = cardText(target);
+                showCard(reminder, target);
+                reminder.setAttribute("aria-label", cardText(target));
+                reminder.setAttribute("data-hint", "");
                 reminder.removeAttribute("data-concealed");
             }
             announce(check.correct ? "Great match! Spin again." : "Missed. Remember the highlighted card, then spin again.");
@@ -274,11 +331,13 @@
 
     function showWinner() {
         phase = "finished";
+        updateScores(null);
+        wheel.hidden = true;
         renderGrid();
         setAction("Game complete", false);
         const names = rules.winners(game).map(team => team.name);
         byId("resultTitle").textContent = names.length === 1 ? `${names[0]} wins!` : `Tie: ${names.join(", ")}`;
-        renderScores(byId("finalScores"));
+        renderFinalScores();
         globalThis.FuNumberProgress?.complete();
         result.showModal();
         const spokenResult = names.length === 1 ? `Congratulations, ${names[0]}! You win!` : `It is a tie between ${names.join(" and ")}. Well played!`;
@@ -288,6 +347,8 @@
     function reset() {
         clearTimers();
         phase = "setup";
+        document.body.classList.remove("playing");
+        help.disabled = false;
         if (result.open) result.close();
         byId("memoryGame").hidden = true;
         setup.hidden = false;
@@ -298,16 +359,17 @@
         event.preventDefault();
         const names = teamSetup.readNames();
         if (!names) return;
+        clearTimers();
+        pieces = null;
+        document.body.classList.add("playing");
+        byId("level").textContent = byId("mode").selectedOptions[0].textContent;
         game = rules.createGame(names, byId("mode").value);
         setup.hidden = true;
         byId("memoryGame").hidden = false;
-        renderScores(byId("scores"));
-        byId("gameHelp").textContent = game.superMode
-            ? "Memorise your assigned number and image in all nine rows. After each spin, teams that still need the row get a guess. Teams that already found their card bank a bonus guess. A bonus is used after a miss before a hint appears. Match your card in all nine rows to win."
-            : "Each team gets 10 seconds to memorise a fresh board. Then spin and find the pairs. Most matches wins, with fewer misses breaking a tie.";
+        window.scrollTo({ top: 0, behavior: "instant" });
         if (game.superMode) {
             phase = "ready";
-            byId("wheelFrame").hidden = true;
+            wheel.hidden = true;
             targetText.textContent = "";
             announce("Check your assigned card in the team list.", game.teams.map(team => `${team.name}, your card is ${narrator.pair(team.card)}.`).join(" "));
             setAction("Start 20-second preview", true);
@@ -321,7 +383,10 @@
         else if (phase === "spin") { renderGrid(); spin(); }
         else if (phase === "handoff") readyStandardTurn();
     });
-    byId("reset").addEventListener("click", reset);
+    byId("hear").addEventListener("click", () => narrator.speak(lastSpoken));
+    help.addEventListener("click", () => byId("instructions").showModal());
+    byId("reset").addEventListener("click", () => setup.requestSubmit());
+    byId("change").addEventListener("click", reset);
     byId("replay").addEventListener("click", reset);
     result.addEventListener("cancel", event => event.preventDefault());
 })();
