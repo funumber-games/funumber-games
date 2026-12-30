@@ -43,6 +43,7 @@
     border-top: 17px solid #ffdf88;
 }
 .team-wheel {
+    container-type: inline-size;
     position: relative;
     aspect-ratio: 1;
     border: 4px solid #e6b75e;
@@ -52,7 +53,9 @@
 .team-wheel span {
     position: absolute;
     display: grid;
-    width: 15%;
+    width: 26%;
+    font-size: max(19px, 20cqw);
+    line-height: .75;
     aspect-ratio: 1;
     place-items: center;
     transform: translate(-50%, -50%) rotate(var(--counter-rotation, 0deg));
@@ -61,6 +64,10 @@
     background: #fff6df;
     color: #082b3a;
     font-weight: 900;
+}
+.team-wheel:has(> span:nth-child(9)) span {
+    width: 21%;
+    font-size: max(17px, 17cqw);
 }
 .team-board-picker { display: flex; flex-wrap: wrap; gap: 6px; }
 .team-board-picker button { background: #cdece6; overflow-wrap: anywhere; }
@@ -140,4 +147,4 @@
 .team-board-picker button:disabled { cursor: default; }
 .team-result::backdrop { background: rgba(0, 0, 0, .58); }
 .team-result button { margin-top: 18px; }
-.team-wheel span.selected { background: #ffdf65; box-shadow: 0 0 0 2px #fff8dd; }
+.team-wheel span.selected { background: #ffdf65; box-shadow: 0 0 0 min(1cqw, 2px) #fff8dd; }

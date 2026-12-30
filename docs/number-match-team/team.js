@@ -132,7 +132,7 @@
         for (let index = 0; index < game.numbers; index++) {
             stops.push(`${colors[index]} ${index * angle}deg ${(index + 1) * angle}deg`);
             const label = document.createElement("span");
-            const position = GameRules.getWheelLabelPosition(index, game.numbers, 37);
+            const position = GameRules.getWheelLabelPosition(index, game.numbers, game.numbers === 9 ? 34 : 32);
             label.style.left = `${position.left}%`;
             label.style.top = `${position.top}%`;
             label.textContent = index + 1;

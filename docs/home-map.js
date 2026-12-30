@@ -213,11 +213,11 @@ const middle = map.clientWidth / 2;
         }
         penguin.dataset.pose = "walk";
         let previousTime;
-        const speed = split.classList.contains("trail") ? desktopWalkingSpeed : walkingSpeed;
         function step(now) {
             if (selected !== stop) return;
             previousTime ??= now;
             const previousPoint = paint();
+            const speed = split.classList.contains("trail") ? desktopWalkingSpeed : walkingSpeed;
             const arrived = advance(target, Math.min(now - previousTime, 50) * speed / 1000);
             previousTime = now;
             paint(previousPoint);
@@ -247,29 +247,76 @@ const middle = map.clientWidth / 2;
         if (selected) openGame(selected);
     }));
     stops.forEach(stop => stop.addEventListener("click", event => select(event, stop)));
-        const split=map.closest('.split'), original=map.querySelector(':scope > .game-list'), team=map.querySelector('.map-team');
-    const single=Array.from(original.children),desktop=matchMedia('(min-width: 980px) and (hover:hover) and (pointer:fine) and (min-height:551px)');
-    let stages=[];
-    function arrange(){
-      stopJourney();
-      position={branch:null,fraction:0};
-      const wide=desktop.matches;
-      split.classList.toggle('trail',wide);
-      if(wide && !stages.length){
-        original.remove();
-        ['Build a Number','Spell the Number','Skipping Frog'].forEach((game,i)=>{
-          const stage=document.createElement('div'),holder=document.createElement('div'),group=document.createElement('div');
-          stage.className='bend'+(i===1?' reverse':'');holder.className='stops';group.className='game-list';
-          group.append(...single.slice(i*8,i*8+8));holder.append(group);
-          if(i===2)holder.append(team);
-          stage.append(holder);map.append(stage);miniBoard(game,i,stage);stages.push(stage);
-        })
-      }else if(!wide && stages.length){
-        original.append(...single);map.append(original,team);stages.forEach(s=>s.remove());stages=[];
-      }
-      drawRoad();
+
+    const split = map.closest(".split");
+    const original = map.querySelector(":scope > .game-list");
+    const team = map.querySelector(".map-team");
+    const portrait = matchMedia("(max-width: 620px) and (orientation: portrait)");
+    const shortScreen = matchMedia("(orientation: landscape) and (max-height: 550px)");
+    const phone = matchMedia("(max-width: 979px), (pointer: coarse)");
+    const hero = split.querySelector(".hero");
+    const quest = split.querySelector(".quest");
+    const trigger = document.getElementById("quick-match");
+    const dialog = document.getElementById("match-dialog");
+    trigger.addEventListener("click", () => dialog.showModal());
+
+    // Keep the same playable grid and its progress when rotating the phone.
+    function arrangeChallenge() {
+        const mobile = portrait.matches || (shortScreen.matches && phone.matches);
+        trigger.hidden = !mobile;
+        if (mobile) {
+            if (!dialog.contains(quest)) dialog.append(quest);
+        } else {
+            if (dialog.open) dialog.close();
+            if (dialog.contains(quest)) hero.after(quest);
+        }
     }
-    desktop.addEventListener('change',arrange);
+
+    const single = Array.from(original.children);
+    const desktop = matchMedia('(min-width: 980px) and (hover:hover) and (pointer:fine) and (min-height:551px)');
+    const stages = [];
+
+    function createStage(title, index) {
+        const stage = document.createElement("div");
+        const holder = document.createElement("div");
+        const group = document.createElement("div");
+        stage.className = index === 1 ? "bend reverse" : "bend";
+        holder.className = "stops";
+        group.className = "game-list";
+        group.append(...single.slice(index * 8, index * 8 + 8));
+        holder.append(group);
+        if (index === 2) holder.append(team);
+        stage.append(holder);
+        // Build the SVG puzzles while visible so their piece bounds can be measured.
+        map.append(stage);
+        miniBoard(title, index, stage);
+        stages.push({ stage, holder, group });
+    }
+
+    function arrange() {
+        arrangeChallenge();
+        const wide = desktop.matches || (shortScreen.matches && phone.matches);
+        split.classList.toggle("trail", wide);
+        if (wide && original.isConnected) {
+            original.remove();
+            if (!stages.length) {
+                ["Build a Number", "Spell the Number", "Skipping Frog"].forEach(createStage);
+            } else {
+                stages.forEach(({ stage, group }, index) => {
+                    group.append(...single.slice(index * 8, index * 8 + 8));
+                    map.append(stage);
+                });
+                stages.at(-1).holder.append(team);
+            }
+        } else if (!wide && !original.isConnected) {
+            original.append(...single);
+            map.append(original, team);
+            // Detach the puzzles without resetting them when returning to portrait.
+            stages.forEach(({ stage }) => stage.remove());
+        }
+        drawRoad();
+    }
+    for (const query of [desktop, portrait, shortScreen, phone]) query.addEventListener("change", arrange);
     arrange();
 
  new ResizeObserver(drawRoad).observe(map);

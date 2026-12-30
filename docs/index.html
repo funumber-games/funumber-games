@@ -17,14 +17,15 @@
     <link rel="stylesheet" href="star-card.css?v=2">
     <link rel="stylesheet" href="number-board.css">
     <link rel="stylesheet" href="home-try.css">
+    <link rel="stylesheet" href="home-mobile.css">
     <script defer src="game-logic.js"></script>
     <script defer src="number-board.js"></script>
-    <script defer src="home-try.js"></script>
+    <script defer src="home-try.js?v=mobile-map"></script>
     <script defer src="board-keyboard.js"></script>
     <script defer src="build-a-number/game-logic.js"></script>
     <script defer src="skipping-frog/game-logic.js"></script>
     <script defer src="home-boards.js?v=local-links"></script>
-    <script defer src="home-map.js?v=trail-2"></script>
+    <script defer src="home-map.js?v=mobile-map"></script>
 
 </head>
 <body class="site-page home-page">
@@ -53,7 +54,14 @@
             <p class="eyebrow"><span>✦</span> PLAY • SPIN • LEARN</p>
             <h1>Big smiles.<br><span>Bigger learning.</span></h1>
             <a id="start-playing" href="build-a-number/">Start Playing <span aria-hidden="true">▶</span></a>
-            </div></div><div class="details"><p class="hero-description">Play colourful online maths and number games that help children practise counting, number recognition, addition, subtraction, place value, shapes, sorting and number spelling.</p>
+            </div>
+            <button type="button" id="quick-match" aria-haspopup="dialog" aria-controls="match-dialog" hidden>
+                Number Match
+                <span aria-hidden="true">
+                    <i>5</i><i>2</i><i>1</i><i>3</i><i>5</i><i>6</i><i>4</i><i>1</i><i>5</i>
+                </span>
+            </button>
+        </div><div class="details"><p class="hero-description">Play colourful online maths and number games that help children practise counting, number recognition, addition, subtraction, place value, shapes, sorting and number spelling.</p>
             <p class="age-note">A playful challenge for ages 3–7</p>
         </div>
         </section><div class="quest"><div class="board program-page">
@@ -184,6 +192,9 @@
     <a href="faq/">FAQs</a>
     <a href="privacy/">Privacy Policy</a>
 </footer>
+    <dialog id="match-dialog" aria-label="Number Match">
+        <form method="dialog"><button type="submit" autofocus>× Close</button></form>
+    </dialog>
     <dialog class="star-card" id="star-card" aria-labelledby="star-card-title">
         <header>
             <h2 id="star-card-title">Star Card</h2>

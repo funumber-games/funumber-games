@@ -36,11 +36,11 @@ play();
 })();
 (()=>{
 const portrait=matchMedia('(max-width:620px) and (orientation:portrait)'), landscape=matchMedia('(orientation:landscape) and (max-height:550px)');
-const el=s=>document.querySelector(s), start=el('#start-playing'), details=el('.details'), free=document.createElement('div');
+const el=s=>document.querySelector(s), details=el('.details'), free=document.createElement('div');
 free.className='free';free.textContent='Free to play • No sign-up needed';
 function layout(){
- if(portrait.matches){el('.quest').after(start);el('.program-main').append(free)}
- else{el('.hero-copy').append(start);el('.question').append(free)}
+ if(portrait.matches)el('.lead').after(free);
+ else el('.question').append(free);
  if(portrait.matches||landscape.matches)el('#games').after(details);
  else el('.hero').append(details);
 }
