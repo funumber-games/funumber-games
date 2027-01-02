@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Jumbled Words – 3 and 4 Letter Spelling Game | FuNumberGames</title>
+    <meta name="description" content="Play Jumbled Words with Ray. Use picture clues and colourful letter blocks to spell three- and four-letter words in three free modes for ages 4–7.">
+    <link rel="canonical" href="https://www.funumbergames.com/jumbled-words/">
+    <meta property="og:title" content="Jumbled Words | FuNumber Games">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.funumbergames.com/jumbled-words/">
+    <meta property="og:image" content="https://www.funumbergames.com/jumbled-words/cover.jpg">
+    <meta property="og:description" content="Can you put Ray’s letters in order? Spell 40 picture words at the circus.">
+    <link rel="icon" href="../map-art/penguin.png">
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="../ray-stars.css">
+    <link rel="stylesheet" href="../how-to-play-clip.css?v=skills">
+    <link rel="stylesheet" href="game.css?v=tutorial">
+    <script defer src="../analytics.js"></script>
+    <script defer src="../game-progress.js" data-game="jumbled-words"></script>
+    <script defer src="../build-an-alphabet/narration.js"></script>
+    <script defer src="../penguin-win.js"></script>
+    <script defer src="../ray-stars.js?v=quiet"></script>
+    <script defer src="words.js"></script>
+    <script defer src="rules.js?v=unique-words"></script>
+    <script defer src="game.js"></script>
+    <script defer src="../how-to-play-clip.js?v=skills"></script>
+    <script defer src="../direct-play.js" data-welcome="Let’s play Jumbled Words!"></script>
+</head>
+<body class="site-page">
+<header class="global-header">
+    <a class="brand" href="../" aria-label="FuNumber Games home"><img class="nav-logo" src="../logo-nav.webp" alt=""><span>FuNumber <strong>Games</strong></span></a>
+    <nav class="main-nav" aria-label="Game navigation"><a href="../">Home</a><button id="help">How to Play</button></nav>
+</header>
+<main>
+    <section id="setup">
+        <h1>Jumbled Words</h1>
+        <p>Look at the picture and put the letters in order. Use every block once.</p>
+        <h2>Choose a mode</h2>
+        <div class="modes">
+            <button data-mode="simple"><b>Simple</b>Follow the glow.<small>5 three-letter words</small></button>
+            <button data-mode="moderate"><b>Moderate</b>Keep the letters that fit.<small>8 mixed words</small></button>
+            <button data-mode="difficult"><b>Difficult</b>Swap and check.<small>10 four-letter words</small></button>
+        </div>
+    </section>
+    <section id="game" aria-label="Jumbled Words" hidden>
+        <div id="stage">
+            <div class="score"><b id="level"></b><b id="round"></b>
+                <span id="stars" class="ray-star-progress" role="img"><span></span> <strong></strong></span>
+            </div>
+            <div id="picture"><img id="clue" alt=""><button id="hear" aria-label="Hear again">🔊</button></div>
+            <div id="slots" aria-label="Your word"></div>
+            <div id="tray" aria-label="Letter blocks"></div>
+        </div>
+        <div class="tools">
+            <p id="feedback" role="status"></p>
+            <div class="actions">
+                <button id="check">Check</button><button id="undo">Undo</button>
+                <button id="hint">Hint</button><button id="mute" aria-label="Mute sound" aria-pressed="false">🔉</button>
+                <button id="reset">Reset Word</button><button id="change">Change Mode</button>
+            </div>
+        </div>
+    </section>
+</main>
+<dialog id="guide" class="help-window" aria-labelledby="guide-title">
+    <form method="dialog" class="guide-heading">
+        <h2 id="guide-title">How to play Jumbled Words</h2>
+        <button aria-label="Close instructions" autofocus>×</button>
+    </form>
+    <video class="tutorial-clip" controls playsinline preload="metadata" aria-label="How to play Jumbled Words in all three modes">
+        <source data-src="how-to-play.mp4?v=ray" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="how-to-play.vtt">
+        <a href="how-to-play.mp4?v=ray">Watch the Jumbled Words tutorial</a>
+    </video>
+    <p>Look at Ray’s picture. Tap the speaker to hear the word. Tap a block or drag it into a space. With a keyboard, use Tab and Enter or Space.</p>
+    <p><b>Simple</b> — Fill the glowing space first. After two tries, look for the pointed block.</p>
+    <p><b>Moderate</b> — Fill all the spaces. Correct letters stay in place. Tap a letter to return it, or drag one onto another to swap.</p>
+    <p><b>Difficult</b> — Watch for repeated letters. Rearrange the blocks and press Check. Try Hint after your first check.</p>
+    <p>Undo takes back a move. Reset Word clears this word. Spell every word to earn all three stars, then tap your pictures to hear them again.</p>
+    <h3>Educational skills and benefits</h3>
+    <p>Children connect sounds to letters, practise spelling and spot the order of letters in familiar words.</p>
+    <form method="dialog"><button>Close</button></form>
+</dialog>
+</body>
+</html>

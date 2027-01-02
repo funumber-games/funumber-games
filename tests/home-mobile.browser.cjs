@@ -33,7 +33,7 @@ async function checkRoutes(page) {
         } finally { window.requestAnimationFrame = raf; }
         return stops.length;
     });
-    assert.equal(count, 23);
+    assert.equal(count, 24);
 }
 
 async function run(engine) {

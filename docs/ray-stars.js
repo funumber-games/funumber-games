@@ -50,7 +50,7 @@ globalThis.RayStarEffects = (() => {
     };
 })();
 
-globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame, nextLabel, getMode, bestKey, action = "Complete", nextTarget }) {
+globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame, nextLabel, getMode, bestKey, action = "Complete", nextTarget, isMuted = () => false }) {
     const dialog = document.createElement("dialog");
     dialog.className = "ray-star-dialog";
     dialog.setAttribute("aria-labelledby", "ray-star-title");
@@ -130,6 +130,10 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
         nextLink.hidden = !final;
         dialog.showModal();
         RayStarEffects.play(dialog, earned);
+        if (isMuted()) {
+            if (earned) closeSoon(ceremony);
+            return;
+        }
         if (earned === 0) {
             globalThis.PenguinWin?.speak(dialog, message.textContent);
             return;
@@ -170,6 +174,11 @@ globalThis.RayStars = function createRayStars({ progress, goals, unit, nextGame,
     });
 
     return {
+        silence() {
+            audio.onended = audio.onerror = null;
+            audio.pause();
+            globalThis.PenguinWin?.stop();
+        },
         reset() {
             count = stars = 0;
             render();

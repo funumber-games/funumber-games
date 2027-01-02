@@ -62,7 +62,7 @@
         goals: () => [2, 5, 10], unit: "rounds",
         getMode: () => difficulty,
         bestKey: () => `funumber:challenge:word-wheels:${difficulty}`,
-        nextGame: "../memory-box/index.html", nextLabel: "Try Memory Box"
+        nextGame: "../jumbled-words/", nextLabel: "Try Jumbled Words"
     });
     let gameVersion = 0;
 
